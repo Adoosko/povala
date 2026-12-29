@@ -32,7 +32,7 @@ export const PICS = [
 ];
 // Čo sem nepatrí. Hrá sa každý párny deň, dve štvorice. [prvé slovo nepatrí, nápoveda po chybe, vysvetlenie]
 export const ODD = [
-  [['Veľryba', 'Žralok', 'Tuniak', 'Kapor'], 'Tri z nich dýchajú žiabrami.', 'Veľryba je cicavec. Dýcha pľúcami a mláďa kŕmi mliekom.'],
+  [['Veľryba', 'Žralok', 'Tuniak', 'Makrela'], 'Tri z nich dýchajú žiabrami.', 'Veľryba je cicavec. Dýcha pľúcami a mláďa kŕmi mliekom.'],
   [['Viedeň', 'Sydney', 'New York', 'Istanbul'], 'Slávne sú všetky. Hlavné je len jedno.', 'Viedeň je hlavné mesto. Austrália má Canberru, USA Washington a Turecko Ankaru.'],
   [['Pavúk', 'Mravec', 'Včela', 'Komár'], 'Spočítaj im nohy.', 'Pavúk má osem nôh. Hmyz ich má šesť.'],
   [['Inzulín', 'Paracetamol', 'Ibuprofén', 'Aspirín'], 'Tri z nich pomôžu, keď bolí hlava.', 'Inzulín znižuje cukor v krvi. Ostatné tíšia bolesť.'],

@@ -39,3 +39,18 @@ export const WRONG_EN = {
   '12-globe': ['flat', 'flock'], '12-chest': ['fridge', 'bride'], '12-ward': ['warehouse', 'bathrobe'], '13-radio': ['delicious', 'superstitious'], '13-globe': ['Austria', 'Latvia'],
   '13-chest': ['mouth', 'moose'], '14-trap': ['actual', 'currency'], '14-ward': ['certain', 'carton'], '14-globe': ['red and black', 'rat and wheat'], '14-chest': ['corner / colonel / uncle', 'car / carnival / nuclear']
 };
+// Dve nesprávne slovenské možnosti pre pripomenutie (Babka si pamätá). Majú sedieť tvarom, aby správnu neprezradila gramatika.
+export const WRONG_SK = {
+  '1-ward': ['Na posteľ', 'Na schod'], '2-radio': ['Skvelé', 'Smutné'], '2-trap': ['Možno', 'Večer'], '3-ward': ['Rukavice', 'Čiapku'],
+  '4-radio': ['Že zmešká vlak domov', 'Že ho niekto vyfotí'], '4-ward': ['Topánky', 'Opasok'], '5-trap': ['Šéfom', 'Kominárom'], '5-radio': ['Spoiler', 'Boomer'],
+  '6-ward': ['Noviny', 'Lampu'], '7-trap': ['Továreň', 'Farba'], '7-radio': ['Hlučného človeka', 'Bohatého človeka'], '7-ward': ['V umývačke', 'V komore na zemi'],
+  '8-ward': ['Pod matracom', 'V banke'], '9-radio': ['Koľko stojí lístok', 'Kto to natočil'], '9-trap': ['Citlivá', 'Hanblivá'], '10-ward': ['Gumené čižmy', 'Teplé papuče'],
+  '10-radio': ['Hnevá sa', 'Zaspáva'], '11-trap': ['Na gymnáziu', 'V telefóne'], '11-ward': ['Rukavice', 'Nohavice'], '12-ward': ['Do chladničky', 'Do pivnice'],
+  '13-radio': ['Veselý', 'Unavený'], '14-trap': ['Aktuálny', 'Znížený'], '14-ward': ['Dvere na balkón', 'Bránu na dvore'], '15-radio': ['Šetrí', 'Cvičí'],
+  '16-trap': ['Na záchode', 'V čistiarni'], '16-ward': ['Jablká', 'Mandarínky'], '17-ward': ['V papučiach', 'V obleku'], '17-radio': ['Kto mu dlhuje peniaze', 'Kto ho naučil čítať'],
+  '18-trap': ['Ambulanciu', 'Taxík'], '18-radio': ['Známy', 'Nebezpečný'], '19-ward': ['Uterák okolo pása', 'Šál na ruku'], '20-ward': ['Do hrnca', 'Do pohára'],
+  '21-trap': ['Z penziónu', 'Z lotérie'], '21-radio': ['Všetko chváli', 'Všetko kupuje'], '22-trap': ['Dres', 'Kabelku'], '22-ward': ['Na streche stodoly', 'V kuchyni pri peci'],
+  '23-ward': ['Šnúrky', 'Šatku'], '23-radio': ['Kávu', 'Polohu'], '24-trap': ['Skončil školu', 'Vyhral v lotérii'], '24-ward': ['V tanieri', 'V termoske'],
+  '25-trap': ['Bilión', 'Milión'], '25-ward': ['Ponožky', 'Rukavice'], '26-trap': ['Novinový článok', 'Báseň'], '26-radio': ['Uspáva ho', 'Teší ho'],
+  '27-ward': ['Podkúval kone', 'Predával kone na trhu'], '28-trap': ['Skontrolovať ho', 'Opraviť ho'], '28-ward': ['Predá ho na trhu', 'Roztaví ho na lyžice']
+};

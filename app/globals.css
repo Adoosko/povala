@@ -31,7 +31,7 @@ button.t{background:none;color:inherit;text-decoration:underline;text-underline-
 .tre{font-size:26px;color:#f3cf73;background:none;box-shadow:none;border:2px dashed #b98a5a;line-height:1}.tre.b3{background:#ffcf4a;border:0}
 #panel{position:absolute;left:0;right:0;bottom:0;background:#f3dcae;border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));max-height:66%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 [data-m=task] #panel{top:clamp(176px,31%,280px);max-height:none}
-#x{position:absolute;right:10px;top:10px;background:none;color:#33180c;display:none}[data-m=task] #x,[data-m=story] #x,[data-m=duel] #x{display:grid}
+#x{position:absolute;right:10px;top:10px;background:none;color:#33180c;display:none}[data-m=task] #x,[data-m=story] #x,[data-m=duel] #x,[data-m=pic] #x{display:grid}
 h1,h2{line-height:1.14;font-weight:800;margin:0}h2{font-size:22px;margin-bottom:10px;text-wrap:balance}
 p{margin:0 0 12px}ul{list-style:none;margin:0;padding:0}
 [data-m=task] #pq{padding-right:42px}
@@ -163,3 +163,8 @@ input{box-shadow:inset 0 3px 6px #6b3a1a38}.soft{box-shadow:inset 0 -3px 0 #c99c
 .tabs{grid-template-columns:1fr 1fr!important}.dr em{grid-column:2/7;font-style:normal;font-weight:500;font-size:15px;text-align:center;opacity:.75}.dr .rm{grid-column:2/-2;min-height:40px;font-size:15px}.wkt .dr{grid-template-columns:minmax(0,1fr) repeat(7,22px) 36px;gap:3px}.wkt i{font-style:normal;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 .huge #main,.huge #menu>div{zoom:1.16}.huge #bub{font-size:20px}.huge .th span{font-size:15.5px}@media(max-height:600px){.huge #main{zoom:1.06}}
 .q4{grid-template-columns:1fr 1fr}.q4 button{text-align:center!important;hyphens:auto}.res~.q4 button:disabled{text-decoration:none!important;opacity:.7}.res~.q4 .good:disabled{opacity:1}
+.due{background:linear-gradient(#26717a,#1a4c53)}#panel :focus-visible,#menu :focus-visible{outline-color:#17606b}
+.wk{flex-wrap:wrap}.wk b{margin-left:auto;white-space:nowrap}[data-m=pic] .tag{margin-right:48px}
+#menu{z-index:5}@media(orientation:portrait){.huge #panel{max-height:calc(100% - 66px)!important}.huge[data-m=end] #panel{max-height:calc(100% - 150px)!important}}
+@media(prefers-reduced-motion:no-preference){.duel .lb{animation:lbo .35s backwards}.duel .lb:nth-of-type(2){animation-delay:.12s}.duel .lb:nth-of-type(3){animation-delay:.24s}.duel .lb:nth-of-type(4){animation-delay:.36s}.duel .lb:nth-of-type(5){animation-delay:.48s}}
+@keyframes lbo{from{background:#4a2a1e;opacity:.28;box-shadow:none}}
