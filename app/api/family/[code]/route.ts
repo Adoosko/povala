@@ -1,4 +1,4 @@
-import { auth, Bad, board, codeOf, handle, join, nick, remove, row, score } from '@/server/family';
+import { auth, Bad, board, codeOf, handle, join, nick, remove, rename, row, score } from '@/server/family';
 
 type Ctx = { params: Promise<{ code: string }> };
 
@@ -20,6 +20,13 @@ export function PUT(req: Request, { params }: Ctx) {
     if (!Number.isInteger(body.n)) throw new Bad(400, 'Neplatný deň.');
     await score(db, code, a.id, body.n as number, row(body));
     return board(db, code, a.id, a.all);
+  });
+}
+/** Zmena prezývky. */
+export function PATCH(req: Request, { params }: Ctx) {
+  return handle(req, ['write', 60, 60], async (db, body) => {
+    const code = codeOf((await params).code), a = await auth(db, code, req.headers.get('authorization'));
+    await rename(db, code, a, nick(body.nick));
   });
 }
 /** Odchod z rodiny, zakladateľ môže odobrať aj iného člena: ?id=… */

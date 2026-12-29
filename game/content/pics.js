@@ -23,7 +23,7 @@ export const PICS = [
   ['👸', '🍎', 'Snehulienka, Snehulienka a sedem trpaslíkov', 'Je to rozprávka. Jablko bolo otrávené.', 'Snehulienka zahryzla do otráveného jablka.'],
   ['👠', '🎃', 'Popoluška', 'Je to rozprávka. O polnoci sa kúzlo skončilo.', 'Popoluška stratila črievičku a koč bol z tekvice.'],
   ['💻', '🤧', 'Vírus, vírusy', 'Napadne telo aj počítač.', 'Počítačový vírus sa volá podľa toho skutočného, lebo sa tiež šíri.'],
-  ['🏠', '💻', 'Okno, okná, Windows', 'V dome sa umýva, na obrazovke sa zatvára krížikom.', 'Okno je v dome aj v počítači. Odtiaľ je aj názov Windows.'],
+  ['🪟', '💻', 'Okno, okná, Windows', 'V byte sa umýva, na obrazovke sa zatvára krížikom.', 'Okno je v dome aj v počítači. Odtiaľ je aj názov Windows.'],
   ['🔋', '🔦', 'Baterka, batéria, baterky', 'Jedna dáva energiu, druhá svieti.', 'Bežne tak voláme batériu aj svietidlo.'],
   ['💧', '⬇️', 'Vodopád', 'Spoj obrázky. Nájdeš ho v horách.', 'Voda, ktorá padá, je vodopád.'],
   ['💻', '🐛', 'Bug, chyba, chyba v programe, červ, chrobák', 'Programátori ho hľadajú a opravujú. Je to anglické slovo.', 'Bug je po anglicky chrobák a v programe chyba.'],

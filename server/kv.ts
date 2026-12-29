@@ -4,8 +4,9 @@ export interface Kv {
   hgetall(key: string): Promise<Record<string, string>>;
   hget(key: string, field: string): Promise<string | null>;
   hset(key: string, field: string, value: string): Promise<void>;
-  hdel(key: string, field: string): Promise<void>;
-  del(key: string): Promise<void>;
+  /** Zapíše len vtedy, keď pole ešte nie je. Vráti, či zapísalo. */
+  hsetnx(key: string, field: string, value: string): Promise<boolean>;
+  hdel(key: string, ...fields: string[]): Promise<void>;
   expire(key: string, seconds: number): Promise<void>;
   /** Zvýši počítadlo a pri prvom použití mu nastaví platnosť. */
   hit(key: string, seconds: number): Promise<number>;
@@ -32,8 +33,8 @@ class Upstash implements Kv {
   }
   async hget(key: string, field: string) { return (await this.run<string | null>(['HGET', key, field]))[0]; }
   async hset(key: string, field: string, value: string) { await this.run(['HSET', key, field, value]); }
-  async hdel(key: string, field: string) { await this.run(['HDEL', key, field]); }
-  async del(key: string) { await this.run(['DEL', key]); }
+  async hsetnx(key: string, field: string, value: string) { return (await this.run<number>(['HSETNX', key, field, value]))[0] === 1; }
+  async hdel(key: string, ...fields: string[]) { await this.run(['HDEL', key, ...fields]); }
   async expire(key: string, seconds: number) { await this.run(['EXPIRE', key, seconds]); }
   async hit(key: string, seconds: number) { return (await this.run<number>(['INCR', key], ['EXPIRE', key, seconds, 'NX']))[0]; }
 }
@@ -49,8 +50,8 @@ class Memory implements Kv {
   async hgetall(key: string) { return { ...this.at(key)?.h }; }
   async hget(key: string, field: string) { return this.at(key)?.h[field] ?? null; }
   async hset(key: string, field: string, value: string) { this.at(key, true)!.h[field] = value; }
-  async hdel(key: string, field: string) { const e = this.at(key); if (e) delete e.h[field]; }
-  async del(key: string) { this.data.delete(key); }
+  async hsetnx(key: string, field: string, value: string) { const h = this.at(key, true)!.h; if (field in h) return false; h[field] = value; return true; }
+  async hdel(key: string, ...fields: string[]) { const e = this.at(key); if (e) for (const f of fields) delete e.h[f]; }
   async expire(key: string, seconds: number) { const e = this.at(key); if (e) e.till = Date.now() + seconds * 1000; }
   async hit(key: string, seconds: number) {
     const e = this.at(key, true)!; const n = Number(e.h.n ?? 0) + 1; e.h.n = String(n);
