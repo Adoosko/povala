@@ -8,6 +8,7 @@ const caveat = Caveat({ subsets: ['latin', 'latin-ext'], weight: '600', variable
 export const metadata: Metadata = {
   title: 'Povala, denná hra',
   description: 'Posvieť si na babkinej povale a uhádni, čo sa v nej skrýva. Každý deň nové vlajky, staré slová, slang, IT a medicína.',
+  appleWebApp: { capable: true, title: 'Povala', statusBarStyle: 'black-translucent' },
   openGraph: { title: 'Povala, denná hra', description: 'Každý deň nové hádanky na babkinej povale.', locale: 'sk_SK', type: 'website' },
 };
 

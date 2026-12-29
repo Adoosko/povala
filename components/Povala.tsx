@@ -6,6 +6,9 @@ import { startGame } from '@/game/engine';
 // React vykreslí len kostru. Obsah prvkov s id potom riadi game/engine.js, preto sa komponent už neprekresľuje.
 export default function Povala() {
   useEffect(() => startGame(), []);
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') navigator.serviceWorker?.register('/sw.js').catch(() => {});
+  }, []);
   return (
     <>
       <div id="stage"><svg id="world" viewBox="0 0 1200 700" role="group" aria-label="Povala"></svg><canvas id="cv"></canvas>
@@ -19,11 +22,12 @@ export default function Povala() {
       <div id="kb" hidden role="group" aria-label="Klávesnica"></div>
       <div id="menu" hidden role="dialog" aria-label="Menu"><div><h2>Povala</h2><button id="mx" className="ic" aria-label="Zavrieť"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <h3>Obtiažnosť</h3><div id="mlv"></div><div className="line"><h3>Zvuk</h3><button id="snd" className="soft"></button></div>
-      <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
+      <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line"><h3>Písmo</h3><button id="big" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
       <div className="line"><h3>Prezývka</h3><button id="nck" className="soft"></button></div>
       <div className="line" id="fml"><h3>Rodina</h3><button id="fms" className="soft"></button></div>
       <h3 id="mcol"></h3><div id="mit"></div>
+      <details id="old"><summary>Staršie povaly</summary><p>Vynechaný deň sa dá dohrať aj neskôr. Séria sa tým nemení.</p><div id="ols" className="test"></div></details>
       <details><summary>Ako sa hrá</summary><p>Pri IT a Lekárovi vyberáš z možností, inde odpoveď píšeš. Správny smer je za 1 bod, blízka odpoveď za 2, presná za najviac. Anglické slovo pridá 1. Pri vlajkách a slangu je za rýchlosť bonus 2. Prvý deň je bez časomiery a stávky. Potom si raz za deň môžeš veriť: presná odpoveď je za dvojnásobok, inak nič. A občas je tu chyták. Keď je povala hotová, otvorí sa minútová bleskovka a hlavolam s obrázkami.</p></details>
       <details><summary>Záloha a kódy</summary><p>Postup je uložený len v tomto prehliadači. Kódom ho prenesieš na iný telefón.</p><div className="test"><button id="bak" className="soft">Zálohovať</button><button id="cod" className="soft">Vložiť kód</button></div><p id="mcp" role="status"></p></details>
       <details id="tst"><summary>Na skúšanie</summary><div className="test"><button id="prev" className="soft">Predošlý deň</button><button id="nxt" className="soft">Ďalší deň</button><button id="now" className="soft">Dnešok</button><button id="again" className="soft">Vymazať deň</button><button id="sall" className="soft">Celé tajomstvo</button></div></details></div></div>
