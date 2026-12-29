@@ -160,7 +160,7 @@ Object.assign(DAYS[2][2], {
 export const TWIST = [
   {t:'bluff',h:'Babka si občas vymýšľa',s:'„Nepál má vlajku, ktorá nie je obdĺžnik.“ Veríš jej?',yes:true,f:'Je to pravda. Nepálska vlajka sú dva trojuholníky nad sebou.',say:'Počúvaj, toto ti poviem. A hádaj, či si nevymýšľam.'},
   {t:'mouse',h:'Myš ti ukradla baterky!',s:'Svetlo zhaslo. V tme jej vidno oči, tak na ne ťukni, kým utečie.',f:'Baterky sú späť.',say:'Jaj! Kto zhasol? Chyť ju!'},
-  {t:'riddle',h:'Polica má dvojité dno',s:'Vypadol lístok s hádankou: Čím viac z nej berieš, tým je väčšia. Čo je to?',x:'jama,diera,jamu,dieru,vykop,hole,pit',a:'Jama',f:'Jama. Po anglicky hole.',say:'Tento lístok hľadal ešte dedko!'}
+  {t:'riddle',h:'Polica má dvojité dno',s:'Vypadol lístok s hádankou: Čím viac z nej berieš, tým je väčšia. Čo je to?',x:'jama,jamka,jamy,priekopa,ryha,diera,jamu,dieru,vykop,hole,pit',a:'Jama',f:'Jama. Po anglicky hole.',say:'Tento lístok hľadal ešte dedko!'}
 ];
 
 // ---------- ďalšie uznávané odpovede: [deň, výzva, {x, c, w, en}] ----------
@@ -173,7 +173,7 @@ export const TWIST = [
  [1,3,{x:'mysi,mysicka,pocitacova mys,mysou',c:'krtko,krtek,piesok,trackpad,krecik',w:'macka,klb,meniskus,pero,mobil,hmyz,muska,pavuk'}],
  [1,4,{x:'odkaz na stranku,adresa stranky,adresu stranky,internetova adresa,internetovu adresu,hyperlink,linka,linky',en:'web link,url address',c:'web stranku,internetova stranka,internetovu stranku,nazov stranky',w:'wifi,siet,obrazok,kod,ip,aplikacia'}],
  [2,0,{x:'skutocna cena,realna cena,opravdivy,faktický,naozajsia,naozaj,v skutocnosti,skutocnost',en:'genuine',c:'vysledny,vysledna,celkovy,celkova,presna cena',w:'cena,suma,teraz,momentalny,momentalna'}],
- [2,1,{x:'zaclonka,zaclonky,zavesu,zaveska,zavesku,zavesik,drapeta',en:'drapes',c:'zaluzii,zatienenie,rolo,zaclonova tyc,drapéria',w:'skrina,miestnost,zips,textil,sukromie'}],
+ [2,1,{x:'zaclonka,zaclonky,zavesu,zaveska,zavesku,zavesik,firanka,firanky,firanku,draperia,draperie',en:'drapes',c:'zaluzii,zatienenie,rolo,zaclonova tyc,drapéria',w:'skrina,miestnost,zips,textil,sukromie'}],
  [2,2,{x:'indonesia,monaco,monacke kniezatstvo',c:'taliansko'}],
  [2,3,{x:'zazalohovane,zazalohoval,zazalohovanie,zalohovanie fotiek,zalohovane fotky,automaticka zaloha,mal zalohu',en:'back-up',c:'v cloude,na cloude,na icloude,v oblaku,skopirovane,skopirovanie,synchronizovane,google drive,amazon photos',w:'online,na internete,v pocitaci,externy disk,flash,flashka,email,ulozene,iny mobil'}],
  [2,4,{x:'jadra,bunkove jadro,jadierka,jadrom',en:'kernels,cores',c:'vnutorna cast,zaklad,podstata,cpu,srdce,duza,kostocka',w:'linux,dna,gen,atom,jablko,mandla,vlassky orech,lieskovec,software,softver'}]

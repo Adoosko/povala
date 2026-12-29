@@ -563,20 +563,20 @@ function sure(b, f) { const t = b.textContent; b.onclick = () => { if (b.dataset
 const lockLv = () => { Z.pl ??= plain(); if (Z.lv === null) Z.lv = S.lv; };
 // Ľahká obtiažnosť: prvé písmeno a dĺžka. Písmeno s diakritikou berie zo zobrazenej odpovede, ak sedí.
 function letters(p) {
-  const w = list(p.x)[0], c = norm(p.a)[0] === w[0] ? p.a[0] : w[0], k = w.split(' ').length;
+  const w = list(p.x)[0], o = p.a.split(' ').find(v => norm(v).slice(0, 3) === w.split(' ')[0].slice(0, 3)) || w, c = o.slice(0, w.startsWith('ch') ? 2 : 1), k = w.split(' ').length;
   return /^\d/.test(w) ? 'Je to číslo.' : `Začína sa na ${c.toUpperCase()} a má ${k === 1 ? w.length + (w.length < 5 ? ' písmená' : ' písmen') : k + (k < 5 ? ' slová' : ' slov')}.`;
 }
 function guess(p, i, r, t, right) { // right = výsledok výberu, pri písaní nie je zadaný
   t = t.trim(); draft = ''; if (!norm(t)) return;
   if (r.g.some(g => norm(g.t) === norm(t))) { say('To už tu bolo.', 'hmm'); return render(true); }
   const was = best(r), had = pts(i), v = judge(p, t), C = right !== undefined; lockLv(); Z.r[i] = r; (S.seen ||= {})[seenKey(p)] = 1;
-  if (C) { v.l = right ? 3 : 0; v.en = v.far = false; v.tr = v.tr && !right; r.ch = true; }
+  if (C) { v.l = right ? 3 : 0; v.en = v.far = false; v.tr = !right && (v.tr || list(p.tr).some(w => has(norm(t), w))); if (v.tr) v.q = p.tq; r.ch = true; }
   r.g.push({t, l: v.l, ...(v.tr && {tr: true}), ...(C && {c: true})});
   if (v.l === 3) { if (timed(p) && remain(i) > 0) r.fast = true; r.done = true; collect(`p${dx}-${i}`); if (v.en && !p.ask) r.en = true; const f = focus(p.o); burst(f.x, f.y); }
   else if (r.g.length >= tries(p)) r.done = true;
   SFX[v.l](); buzz(v.l === 3 ? [30, 50, 30, 50, 80] : v.l ? 25 : [60, 40, 60]);
   let m = v.l === 3 ? pick(L.yes) : v.q || (v.l && v.l < was ? 'Predtým to bolo bližšie.' : v.l ? ((Z.lv || S.lv) === 3 ? L.hard[v.l] : p.n[v.l - 1]) : v.far ? 'Kdeže, to je iný svetadiel!' : pick(L.miss));
-  if (r.done && v.l < 3 && !v.tr) m = pick(L.give);
+  if (r.done && v.l < 3 && (!v.tr || p.ask)) m = pick(L.give);
   if (!v.l) { flick = 26; const g = document.querySelector(`[data-o="${p.o}"] .in`); g.classList.remove('shake'); void g.getBoundingClientRect(); g.classList.add('shake'); }
   say(m, v.l === 3 ? 'joy' : v.l === 0 ? 'oh' : v.l === 1 ? 'hmm' : 'calm');
   save(); render(true); if (pts(i) > had) pop('+' + (pts(i) - had));
