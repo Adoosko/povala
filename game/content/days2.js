@@ -3,7 +3,7 @@ import { CHOICE, WRONG_EN } from './choice.js';
 
 // Dni 15 až 28 (od 12. 1. 2027). Ďalšie sady pridávaj na koniec N2, každú aj s miestom v TWIST a HIDDEN.
 // Zápis veci je ako v days.js. Navyše: ch = tri nesprávne možnosti (úloha je potom na výber), we = dve nesprávne anglické.
-const star = (x, y, r, c, a = -90) => `<path fill="${c}" d="M${Array.from({length: 10}, (_, i) => { const q = (a + i * 36) * Math.PI / 180, z = i % 2 ? r * .382 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L')}z"/>`;
+export const star = (x, y, r, c, a = -90) => `<path fill="${c}" d="M${Array.from({length: 10}, (_, i) => { const q = (a + i * 36) * Math.PI / 180, z = i % 2 ? r * .382 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L')}z"/>`;
 Object.assign(ICO, {
  cloud:'<path fill="#dbe8f7" stroke="#8fa9c9" stroke-width="1.5" d="M10 30a8 8 0 0 1 0-16 11 11 0 0 1 21-1 9 9 0 0 1 0 17z"/>',
  bruise:'<path fill="#f0cda6" d="M4 12h32v16H4z"/><ellipse cx="20" cy="20" rx="8" ry="6" fill="#7b4a9a"/><ellipse cx="20" cy="20" rx="4" ry="3" fill="#4a2a6a"/>',
@@ -173,7 +173,7 @@ const MORE3 = { // doplnené po nezávislej kontrole
     if (m.ch) CHOICE[k] = {a: [a, ...m.ch], e: [r, ...m.we]}; else WRONG_EN[k] = m.we;
   }));
 }
-const MOUSE = {t:'mouse',h:'Myš ti ukradla baterky!',s:'',f:'Baterky sú späť.'};
+export const MOUSE = {t:'mouse',h:'Myš ti ukradla baterky!',s:'',f:'Baterky sú späť.'};
 TWIST.push(
   {t:'riddle',h:'Z police vypadla hádanka',s:'Keď je čistá, je čierna. Keď je špinavá, je biela. Čo je to?',x:'tabula,skolska tabula,tabulu,blackboard,tabulka',f:'Školská tabuľa, po anglicky blackboard.',say:'Túto mi dal ešte pán učiteľ!'},
   null,
