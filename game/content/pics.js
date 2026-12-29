@@ -37,7 +37,7 @@ export const ODD = [
   [['Pavúk', 'Mravec', 'Včela', 'Komár'], 'Spočítaj im nohy.', 'Pavúk má osem nôh. Hmyz ich má šesť.'],
   [['Inzulín', 'Paracetamol', 'Ibuprofén', 'Aspirín'], 'Tri z nich pomôžu, keď bolí hlava.', 'Inzulín znižuje cukor v krvi. Ostatné tíšia bolesť.'],
   [['Excel', 'Python', 'Java', 'JavaScript'], 'V troch z nich sa píšu programy.', 'Excel je program na tabuľky. Ostatné sú programovacie jazyky.'],
-  [['Kobyla', 'Kocúr', 'Kačer', 'Býk'], 'Traja sú páni.', 'Kobyla je samica. Jej partner je žrebec.'],
+  [['Kobyla', 'Kocúr', 'Baran', 'Býk'], 'Traja sú páni.', 'Kobyla je samica. Jej partner je žrebec.'],
   [['sheep', 'ship', 'boat', 'ferry'], 'Tri z nich plávajú. A nebľačia.', 'Sheep je ovca, ship je loď. Líšia sa len dĺžkou hlásky.'],
   [['Mesiac', 'Merkúr', 'Venuša', 'Mars'], 'Tri z nich krúžia okolo Slnka samy.', 'Mesiac obieha Zem. Ostatné sú planéty.'],
   [['Achillova šľacha', 'Lopatka', 'Kľúčna kosť', 'Rebro'], 'Tri z nich by ukázal röntgen ako kosť.', 'Šľacha spája sval s kosťou. Lopatka je naozaj kosť, na chrbte.'],
