@@ -1,7 +1,7 @@
 import { CONT, DAYS, EXTRA, HIDDEN, TWIST } from './data.js';
 
 // Ostré dni. Poradie dní: 11 nových sád a za nimi 3 pôvodné z data.js. Prvý deň je 29. 12. 2026.
-// Nové sady pridávaj vždy na koniec NEW_AFTER, aby sa nezmenilo poradie už odohraných dní.
+// Ďalšie dni sú v days2.js. Nové sady pridávaj vždy na koniec, aby sa nezmenilo poradie už odohraných dní.
 CONT.amerika = 'amerika,america,juzna amerika,severna amerika,stredna amerika,latinska amerika,karibik,argentina,bolivia,brazilia,cile,ekvador,guyana,kolumbia,paraguaj,peru,surinam,uruguaj,venezuela,mexiko,kuba,jamajka,haiti,dominikanska republika,panama,kostarika,nikaragua,honduras,guatemala,salvador,belize,bahamy,barbados,trinidad,kanada,usa,spojene staty';
 CONT.afrika += ',pobrezie slonoviny,slonovina';
 const KIND = {globe:'Vlajka', skel:'Reč lekárov', pc:'IT zo života', ward:'Slovo starých rodičov', chest:'Jedno slovo, viac svetov', radio:'Slovo vnúčat', trap:'Pasca v angličtine'};
@@ -110,13 +110,13 @@ const N = [
  ['skel','Pediater má plnú čakáreň. Koho lieči?','Deti','children','deti,dieta,detskych pacientov,decka,detsky pacient','children,kids,child','babatka,babatko,mladez,tinedzerov,skolakov,novorodencov,dorast','pacientov,ludi,rodicov,dospelych,starych,rodinu,matky',['Smer sedí, len upresni vek.','Si blízko, zober ich všetkých.'],'Grécke pais znamená dieťa. Podobne začína aj pedagóg.',['Macko z čakárne','bear'],{big:'pedia­ter',h:{psov:'Psov? To je veterinár.',nohy:'Nohy? To je pedikúra!',chodidla:'Chodidlá? To je pedikúra!'}}]
 ]
 ];
-const NEW = N.map(D => D.map(([o, q, a, e, x, en, c, w, n, f, it, m]) => {
+const make = D => D.map(([o, q, a, e, x, en, c, w, n, f, it, m]) => {
   const p = {o, k: KIND[o], q, a, e, x, en, c, w, n, f, h: {}, ...m};
   if (p.big === 1) delete p.big;
   p.it = it ? [it[0], ICO[it[1]]] : ['Vlajočka: ' + a, `<path stroke="#6e3c1d" stroke-width="3" d="M8 4v34"/>${p.svg.replace('<svg ', '<svg x="9" y="5" width="28" height="19" preserveAspectRatio="none" ')}`];
   return p;
-}));
-DAYS.unshift(...NEW);
+});
+DAYS.unshift(...N.map(make));
 
 // Zvrat príde len v niektoré dni.
 TWIST.unshift(
@@ -161,4 +161,4 @@ const MORE = {
 for (const [k, add] of Object.entries(MORE)) { const [d, o] = k.split('-'), p = DAYS[d - 1].find(p => p.o === o); for (const f in add) p[f] = [p[f], add[f]].filter(Boolean).join(','); }
 export const START = Date.UTC(2026, 11, 29);
 
-export { CONT, DAYS, HIDDEN, TWIST };
+export { CONT, DAYS, HIDDEN, TWIST, EXTRA, ICO, G, make, fl, bar };

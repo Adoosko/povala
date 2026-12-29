@@ -33,8 +33,8 @@ export const WRONG_EN = {
   '2-chest': ['list', 'lift'], '3-globe': ['Taiwan', 'Finland'], '3-ward': ['lights', 'thighs'], '3-chest': ['pencil / wing / string', 'paper / bird / screw'], '4-globe': ['grey', 'grain'],
   '4-radio': ['fear of moving out', 'fun of meeting others'], '4-ward': ['raincoat', 'apron'], '5-trap': ['cook', 'bus'], '5-chest': ['clue', 'kay'], '5-globe': ['tomato', 'pepper'],
   '5-radio': ['guest', 'goat'], '6-ward': ['glass', 'grass'], '6-globe': ['Gold Coast', 'Elephant Beach'], '6-chest': ['route', 'roof'], '7-trap': ['fabric', 'faculty'],
-  '7-radio': ['younger person', 'old boy'], '7-ward': ['bookcase', 'credit'], '8-globe': ['Jordan', 'Germany'], '8-ward': ['sandbag', 'handball'], '8-chest': ['nest / work', 'net / worm'],
-  '9-radio': ['to boil', 'to spill'], '9-trap': ['sensible', 'sensational'], '9-globe': ['driver', 'lake'], '10-ward': ['letter shoes', 'lather shoes'], '10-chest': ['look / cattle', 'clock / candle'],
+  '7-radio': ['younger person', 'old boy'], '7-ward': ['bookcase', 'credit'], '8-globe': ['Jordan', 'Germany'], '8-ward': ['sandbag', 'handball'], '8-chest': ['nest / work', 'next / worm'],
+  '9-radio': ['to boil', 'to spill'], '9-trap': ['sensible', 'sensational'], '9-globe': ['driver', 'lake'], '10-ward': ['running shoes', 'wooden shoes'], '10-chest': ['look / cattle', 'clock / candle'],
   '10-radio': ['lots of luck', 'living on love'], '11-globe': ['Mauritania', 'Malta'], '11-trap': ['tall school', 'university'], '11-ward': ['shocks', 'sacks'], '11-chest': ['swing', 'king'],
   '12-globe': ['flat', 'flock'], '12-chest': ['fridge', 'bride'], '12-ward': ['warehouse', 'bathrobe'], '13-radio': ['delicious', 'superstitious'], '13-globe': ['Austria', 'Latvia'],
   '13-chest': ['mouth', 'moose'], '14-trap': ['actual', 'currency'], '14-ward': ['certain', 'carton'], '14-globe': ['red and black', 'rat and wheat'], '14-chest': ['corner / colonel / uncle', 'car / carnival / nuclear']

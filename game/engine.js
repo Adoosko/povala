@@ -1,5 +1,6 @@
 import { CONT, DAYS, HIDDEN, TWIST, START } from './content/days.js';
 import { CHOICE, WRONG_EN } from './content/choice.js';
+import './content/days2.js';
 import { BLITZ } from './content/blitz.js';
 import { PICS } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
@@ -41,7 +42,7 @@ const near = (t, w) => {
 };
 function judge(p, text) {
   const t = norm(text).split(' ').slice(0, p.o === 'globe' ? 4 : 9).join(' '), quip = Object.keys(p.h).find(w => has(t, norm(w)));
-  if (!list(p.x).some(w => w.includes(' ') && has(t, w)) && list(p.tr).some(w => has(t, w) || (!p.strict && near(t, w)))) return {l: 0, tr: true, q: p.tq};
+  if (!list(p.x).some(w => has(t, w)) && list(p.tr).some(w => has(t, w) || (!p.strict && near(t, w)))) return {l: 0, tr: true, q: p.tq};
   const sets = [[3, list(p.en), true], [3, list(p.x)], [2, list(p.c)], [1, list(p.w + (p.cont ? ',' + CONT[p.cont] : ''))]];
   const far = p.cont ? Object.keys(CONT).filter(k => k !== p.cont).flatMap(k => list(CONT[k])) : [];
   for (const f of p.strict ? [has] : [has, near]) {
@@ -93,7 +94,18 @@ const light = i => { const r = rec(i), b = best(r); return r.ch && b === 3 ? Mat
 const lights = () => DAYS[dx].reduce((a, _, i) => a + light(i), 0);
 const pts = i => { const r = rec(i), b = best(r); return (Z.bet === i ? (b === 3 && base(r) === lvl().ex ? 2 * lvl().ex : 0) : base(r)) + (r.en === true ? 1 : 0) + (dodged(i) ? 2 : 0) + (r.fast ? 2 : 0); };
 const total = () => DAYS[dx].reduce((a, _, i) => a + pts(i), Z.tw || 0);
-function streak() { let k = today(), c = 0; if (!S.days[k]?.fin) k--; while (S.days[k]?.fin) { c++; k--; } return c; }
+// Séria dní odpúšťa: jeden vynechaný deň v každom týždni (po až ne) ju nepreruší, len sa nepočíta.
+const weekOf = k => Math.floor(k / 7);
+function streakDays() {
+  const d = {}, used = {}; let k = today(), gap = [];
+  if (!S.days[k]?.fin) k--;
+  for (; k > 0; k--) {
+    if (S.days[k]?.fin) { d[k] = 1; gap.forEach(q => d[q] = 0); gap = []; continue; }
+    const w = weekOf(k); if (used[w]) break; used[w] = 1; gap.push(k);
+  }
+  return d; // 1 = dohrané, 0 = odpustené
+}
+const streak = () => Object.values(streakDays()).filter(Boolean).length;
 function left() { const [h, m, s] = fmtTime.format(new Date()).split(':').map(Number), t = 86400 - h * 3600 - m * 60 - s; return [t / 3600 | 0, (t / 60 | 0) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':'); }
 const word = n => n === 1 ? 'bod' : n > 1 && n < 5 ? 'body' : 'bodov';
 const pick = a => a[Math.random() * a.length | 0];
@@ -192,6 +204,7 @@ function frame(t) {
   { // mesačné svetlo z okna
     const l = cx.createLinearGradient(sx(690), sy(240), sx(560), sy(640)); l.addColorStop(0, `rgba(150,185,255,${.2 * (1 - lamp * .6)})`); l.addColorStop(1, 'rgba(150,185,255,0)');
     cx.fillStyle = l; cx.beginPath(); cx.moveTo(sx(645), sy(232)); cx.lineTo(sx(735), sy(232)); cx.lineTo(sx(690), sy(650)); cx.lineTo(sx(400), sy(650)); cx.fill();
+    if (boom()) { fireworks(t, sx, sy); if (lamp > .6 && mode() === 'end' && Math.random() < .018) burst(250 + Math.random() * 700, 90 + Math.random() * 160, 26); }
     if (lamp > .02) { const w = cx.createRadialGradient(sx(600), sy(260), 0, sx(600), sy(260), 700 * C.k); w.addColorStop(0, `rgba(255,205,110,${.24 * lamp})`); w.addColorStop(1, 'rgba(255,205,110,0)'); cx.fillStyle = w; cx.fillRect(0, 0, W, H); }
     for (let i = 0; i < lit; i++) { const x = sx(BULB[i][0]), y = sy(BULB[i][1] + 14), q = 60 * C.k, b = cx.createRadialGradient(x, y, 0, x, y, q); b.addColorStop(0, 'rgba(255,225,140,.75)'); b.addColorStop(.25, 'rgba(255,205,100,.3)'); b.addColorStop(1, 'rgba(255,200,90,0)'); cx.fillStyle = b; cx.fillRect(x - q, y - q, 2 * q, 2 * q); }
     if (lamp < .5 && Math.sin(t / 900) > -.97) for (const s of [-7, 7]) { cx.fillStyle = 'rgba(190,255,120,.85)'; cx.beginPath(); cx.ellipse(sx(806 + s), sy(172), 3.2 * C.k, 4 * C.k, 0, 0, 7); cx.fill(); }
@@ -217,6 +230,19 @@ function frame(t) {
     const s = spark[i]; s.x += s.vx; s.y += s.vy; s.vy += .16; s.a -= .014; if (s.a <= 0) { spark.splice(i, 1); continue; }
     cx.globalAlpha = s.a; cx.fillStyle = s.c; cx.save(); cx.translate((s.x - C.x) * C.k + W / 2, (s.y - C.y) * C.k + H / 2); cx.rotate(s.a * 9); cx.fillRect(-4, -3, 8, 6); cx.restore(); cx.globalAlpha = 1;
   }
+}
+// Každá raketa má svoj čas, miesto a farbu, takže netreba nič ukladať. Bez pohybu ostane stáť v plnom rozkvete.
+function fireworks(t, sx, sy) {
+  cx.save(); cx.beginPath(); cx.arc(sx(690), sy(196), 57 * C.k, 0, 7); cx.clip();
+  for (let j = 0; j < 3; j++) {
+    const T0 = 2100, q = t / T0 + j / 3, k = Math.floor(q), a = calm ? .55 : q - k, sd = k * 7 + j * 13;
+    const x = 690 + (sd * 37 % 70 - 35), y = 178 + (sd * 23 % 34 - 17), c = ['#ffcf4a', '#ff7a9c', '#7fe0ff', '#a8f58a'][sd % 4], e = Math.max(0, (a - .2) / .8);
+    if (a < .2) { cx.fillStyle = '#ffe9a8'; cx.fillRect(sx(x) - 1.5 * C.k, sy(256 - (256 - y) * a * 5), 3 * C.k, 9 * C.k); continue; }
+    cx.fillStyle = c; cx.globalAlpha = 1 - e * e;
+    for (let i = 0; i < 14; i++) { const an = i * Math.PI / 7, r = 34 * Math.sqrt(e); cx.beginPath(); cx.arc(sx(x + Math.cos(an) * r), sy(y + Math.sin(an) * r + 14 * e * e), 2.6 * C.k * (1.2 - e * .7), 0, 7); cx.fill(); }
+    cx.globalAlpha = 1;
+  }
+  cx.restore();
 }
 // Odpočet na obrazovke: bonus za rýchlosť aj časové zvraty.
 // Kým je otvorený návod alebo menu, čas stojí.
@@ -292,10 +318,18 @@ const L = {
   give: ['Nevadí, odteraz to vieš.', 'Aj na to je povala, zlatko.']
 };
 L.hard = ['', 'Smer sedí.', 'Si blízko.'];
+// Sviatky: babkin pozdrav a na prelome roka ohňostroj za oknom.
+const FEAST = {'31. 12.': 'Dnes je Silvester! Pozri sa z okna.', '1. 1.': 'Šťastný nový rok! Kapustnica je na peci.', '6. 1.': 'Traja králi sú tu. Stromček ide na povalu.', '14. 2.': 'Valentín! Dedko mi raz doniesol vedro uhlia.', '8. 3.': 'Dnes majú ženy sviatok. Karafiát som už dostala.', '1. 4.': 'Dnes neverím ani sebe.', '6. 12.': 'Mikuláš! Máš vyčistené topánky?', '24. 12.': 'Šťastné a veselé! Oblátky sú na stole.'};
+const feast = () => FEAST[dateOf(n)];
+const mode = () => document.body.dataset.m;
+const boom = () => ['31. 12.', '1. 1.'].includes(dateOf(n));
 const look = () => { const i = nextOne(); return i === undefined ? {x: 640, y: 420} : focus(DAYS[dx][i].o); };
 function greet() {
   const old = Object.keys(S.days).some(k => +k !== n && S.days[k].lv);
   if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Dnes si môžeš aj veriť a predbehnúť hodiny.', 'joy'); }
+  const f = feast(), d = n === today() ? streakDays() : {};
+  if (f) return say(f, 'joy');
+  if (!count() && d[n - 1] === 0 && streak() > 1) return say('Včera tu bola tma. Svetielko som ti podržala, séria trvá.', 'joy');
   say(old || count() ? L.hi[dx % 3] : touch ? 'Ťukni na vec, čo sa blyští.' : 'Klikni na vec, čo sa blyští.');
 }
 
@@ -322,7 +356,7 @@ function render(foc) {
   if (document.body.dataset.m !== mode) { document.body.dataset.m = mode; P.scrollTop = 0; }
   P.hidden = mode === 'hub' || mode === 'mouse'; $('dock').hidden = !(mode === 'hub' || mode === 'mouse');
   $('dn').textContent = trial() ? `Skúška, deň ${n}` : `Deň ${n}`; $('ln').textContent = lvl().n; $('sc').textContent = total();
-  $('wx').innerHTML = WX[dx % 3];
+  $('wx').innerHTML = WX[boom() ? 0 : dx % 3];
   document.querySelectorAll('#objs [data-o]').forEach(g => { const i = D.findIndex(p => p.o === g.dataset.o); g.classList.toggle('on', i >= 0 && best(rec(i)) === 3); });
   document.querySelectorAll('.blb').forEach((b, i) => b.classList.toggle('lt', i < count()));
   const got = S.col.map(id => { const [d, k] = id.slice(1).split('-').map(Number); return id[0] === 'h' ? {h: HIDDEN[d]?.s} : {p: DAYS[d]?.[k]?.it[1]}; });
@@ -497,9 +531,14 @@ async function send(text) {
   if (touch && navigator.share) try { return await navigator.share({text}); } catch (e) { if (e.name === 'AbortError') return; }
   let t = 'Skopírované, môžeš to vložiť do správy.'; try { await navigator.clipboard.writeText(text); } catch { t = text; } if ($('cp')) $('cp').textContent = t;
 }
+// Týždeň v žiarovkách: dohrané svieti, odpustený deň len tlie.
+function week(st) {
+  const d = streakDays(), mon = weekOf(n) * 7, days = [0, 1, 2, 3, 4, 5, 6].map(i => mon + i);
+  return `<div class="wk"><span class="sr">Séria: ${st}</span>${days.map(k => `<i class="${S.days[k]?.fin ? 'on' : d[k] === 0 ? 'half' : ''} ${k === n ? 'now' : ''}">${WD[k % 7]}</i>`).join('')}<b>${st > 1 ? `Séria ${st} ${st < 5 ? 'dni' : 'dní'}` : 'Séria začína'}</b></div>`;
+}
 function end(D) {
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
-  $('main').innerHTML = `<div class="fin"><p class="big">${sc}</p><div><h2>${word(sc)}</h2><p>${lights()} z 15 svetiel${st > 1 ? `<br>${st}. deň po sebe` : ''}</p></div></div>${storyTile()}<div class="two tiles">${Z.x ? `<p class="xr">Bleskovka<b>${Z.x.ok} z ${XN}</b></p>` : '<button id="xtra" class="soft">Bleskovka<small>60 sekúnd</small></button>'}${Z.y?.r.length === 2 ? `<p class="xr">Dva obrázky<b>${picSum()} zo 6</b></p>` : '<button id="pics" class="soft">Dva obrázky<small>hlavolam</small></button>'}</div>
+  $('main').innerHTML = `<div class="fin"><p class="big">${sc}</p><div><h2>${word(sc)}</h2><p>${lights()} z 15 svetiel</p></div></div>${n === today() ? week(st) : ''}${storyTile()}<div class="two tiles">${Z.x ? `<p class="xr">Bleskovka<b>${Z.x.ok} z ${XN}</b></p>` : '<button id="xtra" class="soft">Bleskovka<small>60 sekúnd</small></button>'}${Z.y?.r.length === 2 ? `<p class="xr">Dva obrázky<b>${picSum()} zo 6</b></p>` : '<button id="pics" class="soft">Dva obrázky<small>hlavolam</small></button>'}</div>
    <button id="copy" class="wide">Poslať výsledok</button><p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${n === today() ? '<p class="cd">Nová povala za <b id="cd"></b></p>' : ''}`;
   if ($('xtra')) $('xtra').onclick = () => { xv = 'in'; SFX.open(); say('Ešte máš silu? Tak rýchlo!', 'joy'); render(true); };
@@ -688,7 +727,7 @@ function start(h) {
   if (h && DAYS[dx][h.sel]) sel = h.sel;
   aim = look(); if (allDone() && !Z.fin) save();
   draft = (h && h.draft) || '';
-  h && h.said ? say(h.said) : allDone() ? say('Vitaj späť! Svetlo nechávam zapnuté.') : S.intro ? greet() : say(L.hi[dx % 3]); size(); render(); requestAnimationFrame(frame);
+  h && h.said ? say(h.said) : allDone() ? say(feast() || 'Vitaj späť! Svetlo nechávam zapnuté.') : S.intro ? greet() : say(L.hi[dx % 3]); size(); render(); requestAnimationFrame(frame);
 }
 start();
 
