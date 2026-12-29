@@ -5,7 +5,7 @@ import './content/days3.js';
 import { BLITZ } from './content/blitz.js';
 import { PICS, ODD } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
-import { OBJ, DRAW, BULB, slot, buildScene, WX, babkaSvg } from './scene.js';
+import { OBJ, DRAW, BULB, slot, buildScene, WX, babkaSvg, PROPS } from './scene.js';
 
 // Spustí hru nad prvkami z components/Povala.tsx. Vracia funkciu, ktorá ju celú zastaví.
 export function startGame() {
@@ -328,11 +328,36 @@ stage.onclick = e => {
   aim = toWorld(e);
   if (twisting()) return;
   if (e.target.closest('#hid')) return treasure();
-  if (e.target.closest('#cat')) { tone(620, 0, .35, 'triangle', .06, 380); return say('To je Micka. Myši nechytá, len pozerá.', 'joy'); }
+  if (e.target.closest('#cat')) { hop($('cat'), 'cat'); tone(620, 0, .35, 'triangle', .06, 380); return say('To je Micka. Myši nechytá, len pozerá.', 'joy'); }
   const o = e.target.closest('[data-o]')?.dataset.o; if (!o || sel !== null) return;
+  if (document.body.dataset.m === 'end') return play(o);
   const i = DAYS[dx].findIndex(p => p.o === o);
   i < 0 ? say(pick(['Toto dnes necháme spať.', 'To počká na iný deň.']), 'hmm') : open(i);
 };
+// Živá povala: keď je deň hotový, veci na ťuknutie zahrajú a pohnú sa. Bez textu a bez tlačidiel.
+const TUNE = {
+  radio: [[392, 330, 392, 330, 440, 392, 330], [523, 587, 659, 523, 659, 587, 523], [330, 392, 494, 440, 392, 330, 294]],
+  skel: [[196, 0, 247, 196, 294]], globe: [[523, 659, 784, 988, 1175]], pc: [[880, 1175, 880, 1568]], ward: [[147, 131, 165]], trap: [[90, 1200]], chest: [[784, 988, 1319, 1568]]
+};
+const MOVE = {
+  radio: ['translateY(0)', 'translateY(-14px) rotate(-3deg)', 'translateY(0)', 'translateY(-14px) rotate(3deg)', 'translateY(0)', 'translateY(-8px)', 'none'],
+  skel: ['none', 'translateY(-34px) rotate(-7deg)', 'rotate(6deg)', 'translateY(-34px) rotate(7deg)', 'rotate(-6deg)', 'none'],
+  globe: ['none', 'rotate(-9deg)', 'rotate(9deg)', 'rotate(-5deg)', 'none'], pc: ['none', 'scale(1.05,.95)', 'scale(.96,1.05)', 'none'],
+  ward: ['none', 'skewX(-4deg)', 'skewX(4deg)', 'none'], trap: ['none', 'translateY(-46px) rotate(14deg)', 'translateY(0) rotate(-4deg)', 'none'], chest: ['none', 'translateY(-16px)', 'scale(1.04,.94)', 'none'],
+  cat: ['none', 'translateY(-14px)', 'scale(1.06,.94)', 'none']
+};
+let busyT = 0, tuneN = 0;
+function hop(el, k, ms = 900) {
+  if (calm || !el?.animate) return; el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 100%';
+  el.animate(MOVE[k].map(transform => ({transform})), {duration: ms, easing: 'ease-in-out'});
+}
+function play(o) {
+  if (Date.now() < busyT) return; const N = TUNE[o], t = N[tuneN++ % N.length], s = o === 'radio' ? .19 : .11;
+  busyT = Date.now() + Math.max(900, t.length * s * 1000);
+  t.forEach((f, i) => f && tone(f, i * s, s * 1.8, o === 'trap' ? 'square' : 'triangle', .07)); buzz(20);
+  hop(document.querySelector(`#objs [data-o="${o}"] .in`), o, o === 'radio' ? 1400 : 900);
+  if (o === 'chest') burst(OBJ.chest.x, OBJ.chest.y - 60, 14);
+}
 function treasure() {
   if (Z.hid) return;
   const h = HIDDEN[dx]; Z.hid = true; collect('h' + dx); SFX.gem(); burst(h.x, h.y, 30); say(h.t, 'joy'); save(); render();
@@ -353,7 +378,10 @@ const L = {
 L.hard = ['', 'Smer sedí.', 'Si blízko.'];
 // Sviatky: babkin pozdrav a na prelome roka ohňostroj za oknom.
 const FEAST = {'31. 12.': 'Dnes je Silvester! Pozri sa z okna.', '1. 1.': 'Šťastný nový rok! Kapustnica je na peci.', '6. 1.': 'Traja králi sú tu. Stromček ide na povalu.', '14. 2.': 'Valentín! Dedko mi raz doniesol vedro uhlia.', '8. 3.': 'Dnes majú ženy sviatok. Karafiát som už dostala.', '1. 4.': 'Dnes neverím ani sebe.', '6. 12.': 'Mikuláš! Máš vyčistené topánky?', '24. 12.': 'Šťastné a veselé! Oblátky sú na stole.'};
-const feast = () => FEAST[dateOf(n)];
+const EASTER = [90, 475, 825]; // Veľkonočná nedeľa 2027, 2028 a 2029 ako poradie dňa
+const feast = () => EASTER.includes(n) ? 'Veselú Veľkú noc! Mám tu maľované vajíčka.' : FEAST[dateOf(n)];
+// Malá sviatočná vec na povale. Treba ju nájsť baterkou, na ťuknutie nereaguje.
+const PROP = () => EASTER.includes(n) ? 'egg' : n === 9 ? 'kings' : dateOf(n) === '14. 2.' ? 'coal' : ''; // nápis kriedou je na rok 2027
 const mode = () => document.body.dataset.m;
 const boom = () => ['31. 12.', '1. 1.'].includes(dateOf(n));
 const look = () => { const i = nextOne(); return i === undefined ? {x: 640, y: 420} : focus(DAYS[dx][i].o); };
@@ -389,7 +417,7 @@ function render(foc) {
   if (document.body.dataset.m !== mode) { document.body.dataset.m = mode; P.scrollTop = 0; }
   P.hidden = mode === 'hub' || mode === 'mouse'; $('dock').hidden = !(mode === 'hub' || mode === 'mouse');
   $('dn').textContent = trial() ? `Skúška, deň ${n}` : `Deň ${n}`; $('ln').textContent = lvl().n; $('sc').textContent = total();
-  $('wx').innerHTML = WX[boom() ? 0 : dx % 3];
+  $('wx').innerHTML = WX[boom() ? 0 : dx % 3]; $('fst').innerHTML = PROPS[PROP()] || '';
   document.querySelectorAll('#objs [data-o]').forEach(g => { const i = D.findIndex(p => p.o === g.dataset.o); g.classList.toggle('on', i >= 0 && best(rec(i)) === 3); });
   document.querySelectorAll('.blb').forEach((b, i) => b.classList.toggle('lt', i < count()));
   const got = S.col.map(id => { const [d, k] = id.slice(1).split('-').map(Number); return id[0] === 'h' ? {h: HIDDEN[d]?.s} : {p: DAYS[d]?.[k]?.it[1]}; });
@@ -965,7 +993,7 @@ function menu(o) {
   }
   $('kbl').hidden = !touch; $('kbs').textContent = own() ? 'V hre' : 'Telefónu';
   M.querySelectorAll('.line').forEach(l => { const b = l.querySelector('button'); b.setAttribute('aria-label', `${l.querySelector('h3').textContent}: ${b.textContent}`); });
-  $('mcol').textContent = `Zbierka ${S.col.length} z ${DAYS.length * 6}`;
+  $('mcol').textContent = `Zbierka ${S.col.length}`;
   $('mit').innerHTML = S.col.map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<svg viewBox="0 0 40 40" role="img" aria-label="${q[0]}"><title>${q[0]}</title>${q[1]}</svg>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
 }
 $('mb').onclick = $('pill').onclick = () => menu(true); $('mx').onclick = () => menu(false);

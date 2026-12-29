@@ -168,3 +168,4 @@ input{box-shadow:inset 0 3px 6px #6b3a1a38}.soft{box-shadow:inset 0 -3px 0 #c99c
 #menu{z-index:5}@media(orientation:portrait){.huge #panel{max-height:calc(100% - 66px)!important}.huge[data-m=end] #panel{max-height:calc(100% - 150px)!important}}
 @media(prefers-reduced-motion:no-preference){.duel .lb{animation:lbo .35s backwards}.duel .lb:nth-of-type(2){animation-delay:.12s}.duel .lb:nth-of-type(3){animation-delay:.24s}.duel .lb:nth-of-type(4){animation-delay:.36s}.duel .lb:nth-of-type(5){animation-delay:.48s}}
 @keyframes lbo{from{background:#4a2a1e;opacity:.28;box-shadow:none}}
+.in.shake{animation:shg .35s}@keyframes shg{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
