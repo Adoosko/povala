@@ -32,12 +32,14 @@ function dist(a, b) {
 const has = (t, w) => (' ' + t + ' ').includes(' ' + w + ' ');
 const stem = w => w.replace(/^(.{4,}?)(ami|och|ach|iam|am|om|ou|ov|mi|ho|mu|ej|ym|im|[aeiouy])$/, '$1');
 // Preklepy a skloňovanie: porovnáva každý úsek vety s rovnakým počtom slov ako hľadaná odpoveď.
+// Skutočné slová, ktoré sa na odpoveď len podobajú. Nie sú to preklepy.
+const REAL = new Set('guest guess grass glass story stone score heartache headache passport password plants pants washing watching string spring stool stroj strop dieta potom handla strava strata straka brada bradka blanka kacka kopka zebrak stolovka hniezda'.split(' '));
 const near = (t, w) => {
   if (w.length < 5) return false;
   const a = t.split(' '), n = w.split(' ').length, sw = w.split(' ').map(stem).join(' ');
   for (let i = 0; i <= Math.max(0, a.length - n); i++) {
     const s = a.slice(i, i + n).join(' ');
-    if (s.split(' ').map(stem).join(' ') === sw || (s[0] === w[0] && dist(s, w) <= (w.length >= 8 ? 2 : 1))) return true;
+    if (s.split(' ').map(stem).join(' ') === sw || (s[0] === w[0] && !REAL.has(s) && dist(s, w) <= (w.length >= 8 ? 2 : 1))) return true;
   }
   return false;
 };
