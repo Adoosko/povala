@@ -352,7 +352,7 @@ const PLAIN = o => DRAW[o].replace(/ id="ld"/, '');
 
 function render(foc) {
   const D = DAYS[dx], tw = twisting() ? TWIST[dx] : null, mode = sv ? 'story' : dv ? 'duel' : sel !== null ? 'task' : tw ? (tw.t === 'mouse' && twGo ? 'mouse' : 'twist') : allDone() ? (blitzing() ? 'blitz' : pv ? 'pic' : 'end') : !S.intro ? 'start' : 'hub';
-  const m = $('main'), P = $('panel'); document.body.classList.toggle('big', !!S.big);
+  const m = $('main'), P = $('panel'); document.body.classList.toggle('huge', !!S.big);
   if (document.body.dataset.m !== mode) { document.body.dataset.m = mode; P.scrollTop = 0; }
   P.hidden = mode === 'hub' || mode === 'mouse'; $('dock').hidden = !(mode === 'hub' || mode === 'mouse');
   $('dn').textContent = trial() ? `Skúška, deň ${n}` : `Deň ${n}`; $('ln').textContent = lvl().n; $('sc').textContent = total();
