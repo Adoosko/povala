@@ -22,8 +22,8 @@ export default function Povala() {
       <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
       <h3 id="mcol"></h3><div id="mit"></div>
-      <details><summary>Ako sa hrá</summary><p>Pri IT a Lekárovi vyberáš z možností, inde odpoveď píšeš. Správny smer je za 1 bod, blízka odpoveď za 2, presná za najviac. Anglické slovo pridá 1. Pri vlajkách a slangu je za rýchlosť bonus 2. Raz za deň si môžeš veriť: presná odpoveď je za dvojnásobok, inak nič. A občas je tu chyták. Keď je povala hotová, otvorí sa minútová bleskovka a hlavolam s obrázkami.</p></details>
-      <details><summary>Na skúšanie</summary><div className="test"><button id="prev" className="soft">Predošlý deň</button><button id="nxt" className="soft">Ďalší deň</button><button id="now" className="soft">Dnešok</button><button id="again" className="soft">Vymazať deň</button><button id="sall" className="soft">Celé tajomstvo</button></div></details></div></div>
+      <details><summary>Ako sa hrá</summary><p>Pri IT a Lekárovi vyberáš z možností, inde odpoveď píšeš. Správny smer je za 1 bod, blízka odpoveď za 2, presná za najviac. Anglické slovo pridá 1. Pri vlajkách a slangu je za rýchlosť bonus 2. Prvý deň je bez časomiery a stávky. Potom si raz za deň môžeš veriť: presná odpoveď je za dvojnásobok, inak nič. A občas je tu chyták. Keď je povala hotová, otvorí sa minútová bleskovka a hlavolam s obrázkami.</p></details>
+      <details id="tst"><summary>Na skúšanie</summary><div className="test"><button id="prev" className="soft">Predošlý deň</button><button id="nxt" className="soft">Ďalší deň</button><button id="now" className="soft">Dnešok</button><button id="again" className="soft">Vymazať deň</button><button id="sall" className="soft">Celé tajomstvo</button></div></details></div></div>
     </>
   );
 }

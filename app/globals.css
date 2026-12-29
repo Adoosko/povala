@@ -142,3 +142,13 @@ input{box-shadow:inset 0 3px 6px #6b3a1a38}.soft{box-shadow:inset 0 -3px 0 #c99c
 .rain{animation:wx .7s linear infinite}.snow{animation:wx 5s linear infinite}@keyframes wx{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
 .shake{animation:sh .35s}@keyframes sh{25%{margin-left:-9px}50%{margin-left:8px}75%{margin-left:-5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* úpravy po skúške na telefóne */
+#sc{background:#2b1626d9;border-radius:22px;padding:10px 14px;min-width:44px;text-align:center}
+.row #give{min-width:96px;text-align:right}
+#pop{left:auto;right:14px;top:58px;transform:none;font-size:52px}@keyframes pp{0%{transform:translateY(24px) scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}65%{opacity:1}to{transform:translateY(-16px);opacity:0}}
+.hd>b{flex:none}#tb{flex:1}#hp{width:34px;height:34px;flex:none;margin-left:auto}.hd #tm{margin:0}
+.kb input::placeholder{text-indent:7px}.tip{font-size:16px;margin:0 0 10px}
+.tiles .soft{background:#fff3d3;color:#33180c;text-shadow:none;line-height:1.15;min-height:58px;font-size:18px;box-shadow:inset 0 0 0 2px #cfa35c}
+.sto{min-height:66px;font-size:20px}.cd{text-align:center;font-size:15px;margin:6px 0 0}.fin p{line-height:1.25}.fin .big{line-height:.9}
+.thumbs .q:disabled{opacity:1;border-color:#cfa35c;background:#fff3}
+@media(max-height:600px) and (orientation:portrait){.flag svg{height:46px!important}#pq:has(.flag){margin-bottom:6px}#pq:has(.flag) h2{font-size:18px}.kb form{margin-bottom:6px}.kb input{min-height:46px}#car{top:10px}.fin .big{font-size:52px}.sto{min-height:54px;font-size:18px}.art{max-width:250px}[data-m=story] .how{margin-bottom:8px}}

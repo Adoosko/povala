@@ -3,7 +3,7 @@
 export const PICS = [
   ['🪑', '🦷', 'Stolička', 'Jedna je v kuchyni, druhá úplne vzadu v ústach.', 'Na jednej sedíš, druhou žuješ. Zadné zuby sú stoličky.'],
   ['🐑', '🌊', 'Vlna, vlny', 'Z jednej je sveter, na druhej sa surfuje.', 'Ovca dáva vlnu a more robí vlny.'],
-  ['🚶', '🦓', 'Zebra', 'Pred jednou auto zastaví, druhá žije v Afrike.', 'Cez zebru chodíš po ceste, druhá sa pasie v savane.'],
+  ['🚶', '🦓', 'Zebra', 'Pred jednou auto zastaví, druhá žije v Afrike.', 'Po jednej prejdeš cez cestu, druhá sa pasie v savane.'],
   ['🔔', '🫀', 'Srdce', 'Bez neho by zvon nezvonil.', 'Kus kovu, ktorý udiera do zvona, sa volá srdce.'],
   ['🥁', '👂', 'Bubienok, bubon', 'V uchu je malý a chveje sa od zvuku.', 'Zvuk v uchu rozochveje ušný bubienok.'],
   ['🍫', '🔢', 'Tabuľka, tabuľky, tabuľa', 'Čokoláda sa v nej kupuje a čísla sa do nej píšu.', 'Tabuľka čokolády a tabuľka s číslami.'],
@@ -16,7 +16,7 @@ export const PICS = [
   ['🎹', '⌨️', 'Klávesy, kláves, klávesa, klávesnica', 'Na oboch hráš alebo píšeš prstami.', 'Klávesy má klavír aj počítač.'],
   ['🎬', '🌌', 'Hviezda, hviezdy', 'Jedna hrá vo filme, druhá svieti na oblohe.', 'Filmová hviezda a hviezda na oblohe.'],
   ['☀️', '🌼', 'Slnečnica', 'Spoj obrázky do názvu kvetu. Sú z neho semienka.', 'Mladé slnečnice sa cez deň otáčajú za slnkom.'],
-  ['🌧️', '🧥', 'Pršiplášť, plášť do dažďa', 'Spoj obrázky do jedného slova. Oblečieš si ho.', 'Prší a plášť je spolu pršiplášť.'],
+  ['🌧️', '🧥', 'Pršiplášť, plášť do dažďa, nepremokavý plášť', 'Spoj obrázky do jedného slova. Oblečieš si ho.', 'Prší a plášť je spolu pršiplášť.'],
   ['🚗', '🏫', 'Autoškola', 'Spoj obrázky do jedného slova. Vodiči ňou prešli.', 'Auto a škola je spolu autoškola.'],
   ['👂', '💍', 'Náušnica, náušnice', 'Spoj obrázky. Je to šperk, no nepatrí na prst.', 'Šperk na ucho je náušnica.'],
   ['👧', '🐺', 'Červená čiapočka, čiapočka, karkulka', 'Je to rozprávka. Dievča nesie košík babičke.', 'Červená čiapočka stretla vlka v lese.'],
@@ -26,7 +26,7 @@ export const PICS = [
   ['🏠', '💻', 'Okno, okná, Windows', 'V dome sa umýva, na obrazovke sa zatvára krížikom.', 'Okno je v dome aj v počítači. Odtiaľ je aj názov Windows.'],
   ['🔋', '🔦', 'Baterka, batéria, baterky', 'Jedna dáva energiu, druhá svieti.', 'Bežne tak voláme batériu aj svietidlo.'],
   ['💧', '⬇️', 'Vodopád', 'Spoj obrázky. Nájdeš ho v horách.', 'Voda, ktorá padá, je vodopád.'],
-  ['💻', '🐛', 'Bug, chyba, chyba v programe', 'Programátori ho hľadajú a opravujú. Je to anglické slovo.', 'Bug je po anglicky chrobák a v programe chyba.'],
+  ['💻', '🐛', 'Bug, chyba, chyba v programe, červ, chrobák', 'Programátori ho hľadajú a opravujú. Je to anglické slovo.', 'Bug je po anglicky chrobák a v programe chyba.'],
   ['🍳', '🐂', 'Volské oko, oko', 'Sú to dve slová. Dáš si ho na raňajky.', 'Vajce usmažené vcelku je volské oko.'],
   ['♟️', '🗼', 'Veža, veže', 'Na šachovnici stojí v rohu.', 'Šachová veža a ozajstná veža. Tá na obrázku stojí v Tokiu.']
 ];
