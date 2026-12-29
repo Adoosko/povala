@@ -22,6 +22,7 @@ export default function Povala() {
       <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
       <div className="line"><h3>Prezývka</h3><button id="nck" className="soft"></button></div>
+      <div className="line" id="fml"><h3>Rodina</h3><button id="fms" className="soft"></button></div>
       <h3 id="mcol"></h3><div id="mit"></div>
       <details><summary>Ako sa hrá</summary><p>Pri IT a Lekárovi vyberáš z možností, inde odpoveď píšeš. Správny smer je za 1 bod, blízka odpoveď za 2, presná za najviac. Anglické slovo pridá 1. Pri vlajkách a slangu je za rýchlosť bonus 2. Prvý deň je bez časomiery a stávky. Potom si raz za deň môžeš veriť: presná odpoveď je za dvojnásobok, inak nič. A občas je tu chyták. Keď je povala hotová, otvorí sa minútová bleskovka a hlavolam s obrázkami.</p></details>
       <details><summary>Záloha a kódy</summary><p>Postup je uložený len v tomto prehliadači. Kódom ho prenesieš na iný telefón.</p><div className="test"><button id="bak" className="soft">Zálohovať</button><button id="cod" className="soft">Vložiť kód</button></div><p id="mcp" role="status"></p></details>

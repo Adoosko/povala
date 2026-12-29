@@ -539,7 +539,7 @@ function week(st) {
 function end(D) {
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
   $('main').innerHTML = `<div class="fin"><p class="big">${sc}</p><div><h2>${word(sc)}</h2><p>${lights()} z 15 svetiel</p></div></div>${n === today() ? week(st) : ''}${storyTile()}<div class="two tiles">${Z.x ? `<p class="xr">Bleskovka<b>${Z.x.ok} z ${XN}</b></p>` : '<button id="xtra" class="soft">Bleskovka<small>60 sekúnd</small></button>'}${Z.y?.r.length === 2 ? `<p class="xr">Dva obrázky<b>${picSum()} zo 6</b></p>` : '<button id="pics" class="soft">Dva obrázky<small>hlavolam</small></button>'}${repTile()}</div>
-   ${duelTile()}<button id="copy" class="wide">Vyzvať rodinu a priateľov</button><p id="cp" role="status"></p>
+   ${famTile()}${duelTile()}<button id="copy" class="wide">Vyzvať rodinu a priateľov</button><p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${n === today() ? '<p class="ct"><button id="code" class="t">Mám kód výzvy</button></p><p class="cd">Nová povala za <b id="cd"></b></p>' : ''}`;
   if ($('xtra')) $('xtra').onclick = () => { xv = 'in'; SFX.open(); say('Ešte máš silu? Tak rýchlo!', 'joy'); render(true); };
   if ($('sto')) $('sto').onclick = () => openStory();
@@ -547,6 +547,7 @@ function end(D) {
   if ($('rep')) $('rep').onclick = () => send(`Povala, deň ${n}, neuznané:\n` + miss.map(([p, t]) => `${p.a}: ${t}`).join('\n'));
   $('copy').onclick = () => S.nick === undefined ? openDuel('nick') : challenge();
   if ($('rem')) $('rem').onclick = openRep;
+  if ($('fam')) $('fam').onclick = () => openFam();
   if ($('duo')) $('duo').onclick = () => openDuel('board');
   if ($('code')) $('code').onclick = () => openDuel('code');
   tick();
@@ -666,6 +667,7 @@ function closeDuel() { dv = null; if (rolled) return roll(); $('bub').classList.
 function duel() {
   const m = $('main'), v = dv.v;
   if (v === 'rep') return remind();
+  if (v === 'fam') return family();
   if (v === 'nick') {
     m.innerHTML = `<p class="tag">Výzva</p><h2>Akú prezývku uvidia ostatní?</h2><form id="nf"><input id="nick" maxlength="14" autocomplete="off" aria-label="Prezývka" placeholder="Prezývka"></form><button id="gotit" class="wide">Poslať výzvu</button><p id="cp" role="status"></p><p class="how sm">Príde im odkaz s tvojimi svetlami, nie s odpoveďami.</p>`;
     $('nick').value = S.nick || '';
@@ -690,8 +692,61 @@ async function openCode(t) {
   openDuel('board', m.n); if (!S.days[m.n]?.fin) say(`Vyzýva ťa ${m.q.k}!`, 'joy');
 }
 // Odkaz s výzvou: #v=kód. Z adresy sa hneď odstráni.
-function fromLink() { const t = location.hash; if (!/^#v=P[12]/.test(t)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (S.intro === false || S.intro === undefined) { const m = accept(t); if (m && m.q) say(`Vyzýva ťa ${m.q.k}! Ukáž, čo vieš.`, 'joy'); return; } openCode(t); }
+function fromLink() { const t = location.hash, r = /^#r=([A-Za-z2-9]{10})$/.exec(t); if (!r && !/^#v=P[12]/.test(t)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (r) return !LIVE ? 0 : S.fam?.c !== r[1].toUpperCase() ? openFam(r[1].toUpperCase()) : openFam(); if (S.intro === false || S.intro === undefined) { const m = accept(t); if (m && m.q) say(`Vyzýva ťa ${m.q.k}! Ukáž, čo vieš.`, 'joy'); return; } openCode(t); }
 on('hashchange', () => fromLink());
+// ---------- rodina online ----------
+// Beží len vo verzii na webe a len keď je pripojená databáza. S.fam = {c: kód rodiny, id, t: tajný kľúč}.
+const fam = {on: false, b: null, sent: '', busy: false};
+async function api(method, path = '', body) {
+  const r = await fetch('/api/family' + path, {method, headers: {...(body && {'Content-Type': 'application/json'}), ...(S.fam && path && {Authorization: `Bearer ${S.fam.id}.${S.fam.t}`})}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000)});
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Nepodarilo sa spojiť.'), {status: r.status}); return j;
+}
+const famMsg = e => e.status ? e.message : 'Nie je spojenie. Skús to o chvíľu.';
+async function famLoad(send) { // načíta tabuľku a po dohraní pošle dnešný výsledok
+  if (!fam.on || !S.fam || fam.busy) return; fam.busy = true;
+  const t = today(), z = S.days[t], m = z?.fin ? mine(t) : null, body = m && {n: t, l: m.l, lv: m.lv, b: m.b, p: m.p}, key = JSON.stringify(body) + S.fam.c;
+  try { fam.b = body && (send || key !== fam.sent) ? await api('PUT', '/' + S.fam.c, body) : await api('GET', '/' + S.fam.c); if (body) fam.sent = key; fam.err = ''; }
+  catch (e) { fam.err = famMsg(e); if (e.status === 401 || e.status === 404) { delete S.fam; fam.b = null; save(); } }
+  fam.busy = false;
+  if (dv?.v === 'fam' || $('fam') && !dv) render();
+}
+async function famInit() { if (!LIVE) return; try { fam.on = (await api('GET')).on; } catch {} if (fam.on) { await famLoad(true); if (document.body.dataset.m === 'end') render(); } }
+function famTile() {
+  if (!fam.on || trial() || n !== today()) return '';
+  if (S.fam && fam.sent && JSON.stringify((m => ({n, l: m.l, lv: m.lv, b: m.b, p: m.p}))(mine())) + S.fam.c !== fam.sent) setTimeout(famLoad, 0);
+  const b = fam.b, k = b ? b.members.filter(m => m.played).length : 0;
+  return `<button id="fam" class="sto due"><span><b>${S.fam ? 'Rodina na povale' : 'Rodinný rebríček'}</b><small>${!S.fam ? 'Založ ho a pozvi svojich' : b ? `Dnes svieti ${k} z ${b.members.length}` : fam.err || 'Načítavam'}</small></span><i aria-hidden="true">›</i></button>`;
+}
+function openFam(join) { dv = {v: 'fam', tab: 'day', join}; sel = null; sv = null; draft = ''; SFX.open(); say(S.fam && !join ? 'Pozrime, kto dnes svieti.' : join ? 'Volajú ťa k sebe! Ako ťa majú volať?' : 'Celá rodina na jednej povale? To chcem vidieť!', 'joy'); render(true); $('panel').scrollTop = 0; if (S.fam) famLoad(); }
+function family() {
+  const m = $('main'), join = dv.join;
+  if (!S.fam || join && join !== S.fam.c) {
+    m.innerHTML = `<p class="tag">Rodinný rebríček</p><h2>${join ? 'Pridaj sa k rodine' : 'Založ rodinu'}</h2>${join && S.fam ? '<p class="how sm">Zo svojej terajšej rodiny tým odídeš.</p>' : ''}<form id="nf"><input id="nick" maxlength="14" autocomplete="off" aria-label="Prezývka" placeholder="Prezývka, nie celé meno"></form><button id="gotit" class="wide">${join ? 'Pridať sa' : 'Založiť'}</button><p id="cp" role="status"></p><p class="how sm">Ostatní v rodine uvidia prezývku a svetlá. Nikto iný. Odísť sa dá kedykoľvek a údaje sa zmažú.</p>`;
+    $('nick').value = S.nick || '';
+    const ok = async e => {
+      e?.preventDefault(); const k = cleanNick($('nick').value); if (!k) { $('cp').textContent = 'Napíš prezývku.'; return; } if ($('gotit').disabled) return; $('gotit').disabled = true;
+      try { const old = S.fam, r = await api('POST', join ? '/' + join : '', {nick: k}); if (old) api('DELETE', '/' + old.c).catch(() => {}); S.nick = k; S.fam = {c: r.code, id: r.id, t: r.token}; save(); fam.b = null; fam.sent = ''; if (dv) dv.join = null; SFX[3](); say(join ? 'Vitaj medzi nami!' : 'A teraz ich pozvi!', 'joy'); render(); famLoad(true); }
+      catch (e) { if ($('cp')) { $('cp').textContent = famMsg(e); $('gotit').disabled = false; } }
+    };
+    $('nf').onsubmit = ok; $('gotit').onclick = ok; if (!touch) $('nick').focus(); return;
+  }
+  const b = fam.b, day = dv.tab === 'day', D = DAYS[(today() - 1) % DAYS.length], owner = b?.members.some(q => q.me && q.owner);
+  const tot = q => q.rows.reduce((a, r) => a + (r ? lit(r) : 0), 0), out = (q, s) => dv.edit && !q.me ? `<button class="rm" data-rm="${esc(q.id)}" aria-label="Odobrať: ${esc(q.k)}">Odobrať</button>` : s;
+  let list = '<p class="how">Načítavam.</p>';
+  if (b && day) {
+    const now = q => q.rows[q.rows.length - 1], rows = [...b.members].sort((x, y) => (now(y) ? lit(now(y)) : -1) - (now(x) ? lit(now(x)) : -1) || y.played - x.played);
+    list = `${b.done ? '' : '<p class="how">Svetlá ostatných uvidíš, keď dnes dohráš.</p>'}<div class="duel"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => { const r = now(q); return `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${r ? LV[r.lv].n : ''}</small></span>${out(q, r ? [...r.l].map(l => `<i class="lb l${l}" aria-label="${l} z 3"></i>`).join('') : `<em>${q.played ? 'už svieti' : 'ešte tma'}</em>`)}<b>${r ? lit(r) : ''}</b></div>`; }).join('')}</div>`;
+  } else if (b) {
+    const rows = [...b.members].sort((x, y) => tot(y) - tot(x)), mon = weekOf(b.today) * 7;
+    list = `<div class="duel wkt"><div class="dr"><span></span>${WD.map(w => `<i>${w}</i>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}</span>${out(q, WD.map((_, i) => { const j = b.days.indexOf(mon + i), r = j < 0 ? null : q.rows[j]; return `<i>${r ? lit(r) : j < 0 ? '' : '·'}</i>`; }).join(''))}<b>${tot(q)}</b></div>`).join('')}</div>`;
+  }
+  m.innerHTML = `<p class="tag">Rodina na povale</p><div class="lv tabs"><button data-tab="day" aria-pressed="${day}">Dnes</button><button data-tab="week" aria-pressed="${!day}">Tento týždeň</button></div>${fam.err ? `<p class="hint">${esc(fam.err)}</p>` : ''}${list}<button id="inv" class="wide">Pozvať do rodiny</button><p id="cp" role="status"></p><div class="row">${owner && b.members.length > 1 ? `<button class="t" id="edi">${dv.edit ? 'Hotovo' : 'Upraviť'}</button>` : ''}<button class="t" id="lea">Odísť z rodiny</button></div>`;
+  m.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { dv.tab = x.dataset.tab; render(); });
+  $('inv').onclick = () => send(`Poď k nám na povalu! Pridaj sa do rodinného rebríčka:\n${location.origin}/#r=${S.fam.c}`);
+  if ($('edi')) $('edi').onclick = () => { dv.edit = !dv.edit; render(); };
+  m.querySelectorAll('[data-rm]').forEach(x => sure(x, async () => { try { await api('DELETE', `/${S.fam.c}?id=${encodeURIComponent(x.dataset.rm)}`); } catch (e) { fam.err = famMsg(e); } famLoad(); }));
+  sure($('lea'), async () => { try { await api('DELETE', '/' + S.fam.c); delete S.fam; fam.b = null; fam.sent = ''; save(); closeDuel(); } catch (e) { $('cp').textContent = famMsg(e); } });
+}
 // ---------- babka si pamätá ----------
 // Čo hráč nevedel, sa vráti o 2 dni, potom o 4 a o 7. Najviac dve otázky denne, na ťuknutie a bez bodov.
 // Zoznam sa počíta z odohraných dní, uložený je len stav: S.rep['deň-vec-druh'] = [krabička, deň návratu], S.rq = [deň, počet].
@@ -737,6 +792,7 @@ async function restore(text) {
   for (const [k, z] of Object.entries(o.days)) if (+k > 0 && z && z.r && (!S.days[k] || size(z) > size(S.days[k]))) S.days[k] = z;
   S.col = [...new Set([...S.col, ...o.col.filter(id => /^[ph][\d-]+$/.test(id))])];
   for (const [id, z] of Object.entries(o.st || {})) { const q = (S.st ||= {})[id]; if (!q || z.ok && !q.ok) S.st[id] = z; else q.p = [...new Set([...q.p, ...z.p])]; }
+  if (!S.fam && o.fam) S.fam = o.fam;
   S.rep = {...o.rep, ...S.rep};
   S.seen = {...o.seen, ...S.seen}; S.nick ??= o.nick; S.intro = true; save();
   return `Postup je späť! Dní na povale: ${Object.values(S.days).filter(z => z.fin).length}.`;
@@ -808,13 +864,13 @@ function tick() {
   const was = shown; shown = t; if (n !== was) return;
   sel === null && !twisting() && !blitzing() && !pv && !sv && !dv ? roll() : rolled = true;
 }
-function sync() { let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!ok(s) || JSON.stringify(s) === JSON.stringify(S)) return; S = s; loadDay(n); delete $('main').dataset.k; render(); }
+function sync() { if (!document.hidden && dv?.v === 'fam') famLoad(); let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!ok(s) || JSON.stringify(s) === JSON.stringify(S)) return; S = s; loadDay(n); delete $('main').dataset.k; render(); }
 on('storage', e => { if (e.key === KEY) sync(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }, {signal: ctl.signal});
 const clockId = setInterval(tick, 1000); document.addEventListener('visibilitychange', tick, {signal: ctl.signal});
 function menu(o) {
   $('menu').hidden = !o; if (!o) return;
-  $('mcp').textContent = ''; $('nck').textContent = S.nick || 'Pridať'; $('nck').disabled = $('cod').disabled = !!twGo || !!Z.x && !Z.x.done;
+  $('mcp').textContent = ''; $('nck').textContent = S.nick || 'Pridať'; $('fml').hidden = !fam.on; $('fms').textContent = S.fam ? 'Otvoriť' : 'Založiť'; $('fms').disabled = !!twGo || !!Z.x && !Z.x.done; $('nck').disabled = $('cod').disabled = !!twGo || !!Z.x && !Z.x.done;
   const lock = Z.lv !== null;
   $('mlv').innerHTML = lock ? `<p>${lvl().n}. Zmeniť sa dá zajtra pred prvou odpoveďou.</p>` : levels(S.lv); if (!lock) wireLevels($('mlv'), () => { render(); menu(true); });
   $('snd').textContent = S.snd ? 'Zapnutý' : 'Vypnutý'; $('snd').setAttribute('aria-pressed', S.snd); $('prev').disabled = n === 1;
@@ -833,6 +889,7 @@ $('sts').onclick = () => { menu(false); demo = null; openStory(); };
 $('sall').onclick = () => { menu(false); const s = storyNow() || STORIES[0]; demo = {p: s.pieces.map((_, i) => i), ok: false, out: []}; openStory(s); };
 $('bak').onclick = async () => { let c; try { c = await backup(); } catch { return $('mcp').textContent = 'V tomto prehliadači sa záloha nedá vytvoriť.'; } send(`Záloha mojej povaly. V hre otvor Menu, Vložiť kód a vlož túto správu: ${c}`, 'mcp'); };
 $('cod').onclick = () => { menu(false); sv = null; demo = null; openDuel('code'); };
+$('fms').onclick = () => { menu(false); demo = null; openFam(); };
 $('nck').onclick = () => { menu(false); sv = null; demo = null; openDuel('nick'); };
 $('kbs').onclick = () => { S.kb = own() ? 'sys' : 'own'; save(); render(); menu(true); };
 $('snd').onclick = () => { S.snd = !S.snd; save(); menu(true); SFX[2](); };
@@ -853,7 +910,7 @@ function start(h) {
   if (h && DAYS[dx][h.sel]) sel = h.sel;
   aim = look(); if (allDone() && !Z.fin) save();
   draft = (h && h.draft) || '';
-  h && h.said ? say(h.said) : allDone() ? say(feast() || 'Vitaj späť! Svetlo nechávam zapnuté.') : S.intro ? greet() : say(L.hi[dx % 3]); size(); render(); requestAnimationFrame(frame); fromLink();
+  h && h.said ? say(h.said) : allDone() ? say(feast() || 'Vitaj späť! Svetlo nechávam zapnuté.') : S.intro ? greet() : say(L.hi[dx % 3]); size(); render(); requestAnimationFrame(frame); fromLink(); famInit();
 }
 start();
 
