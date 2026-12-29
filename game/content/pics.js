@@ -1,4 +1,4 @@
-// Dva obrázky, jedno slovo. Každý deň dva hlavolamy: n-tý a (n + 14)-tý, spolu 14 dní bez opakovania.
+// Dva obrázky, jedno slovo. Hrá sa každý nepárny deň, dva hlavolamy: k-ty a (k + 14)-ty, spolu 28 dní bez opakovania.
 // [obrázok, obrázok, uznané odpovede (prvá sa ukáže), nápoveda po chybe, vysvetlenie]
 export const PICS = [
   ['🪑', '🦷', 'Stolička', 'Jedna je v kuchyni, druhá úplne vzadu v ústach.', 'Na jednej sedíš, druhou žuješ. Zadné zuby sú stoličky.'],
@@ -29,4 +29,35 @@ export const PICS = [
   ['💻', '🐛', 'Bug, chyba, chyba v programe, červ, chrobák', 'Programátori ho hľadajú a opravujú. Je to anglické slovo.', 'Bug je po anglicky chrobák a v programe chyba.'],
   ['🍳', '🐂', 'Volské oko, oko', 'Sú to dve slová. Dáš si ho na raňajky.', 'Vajce usmažené vcelku je volské oko.'],
   ['♟️', '🗼', 'Veža, veže', 'Na šachovnici stojí v rohu.', 'Šachová veža a ozajstná veža. Tá na obrázku stojí v Tokiu.']
+];
+// Čo sem nepatrí. Hrá sa každý párny deň, dve štvorice. [prvé slovo nepatrí, nápoveda po chybe, vysvetlenie]
+export const ODD = [
+  [['Veľryba', 'Žralok', 'Tuniak', 'Kapor'], 'Tri z nich dýchajú žiabrami.', 'Veľryba je cicavec. Dýcha pľúcami a mláďa kŕmi mliekom.'],
+  [['Viedeň', 'Sydney', 'New York', 'Istanbul'], 'Slávne sú všetky. Hlavné je len jedno.', 'Viedeň je hlavné mesto. Austrália má Canberru, USA Washington a Turecko Ankaru.'],
+  [['Pavúk', 'Mravec', 'Včela', 'Komár'], 'Spočítaj im nohy.', 'Pavúk má osem nôh. Hmyz ich má šesť.'],
+  [['Inzulín', 'Paracetamol', 'Ibuprofén', 'Aspirín'], 'Tri z nich pomôžu, keď bolí hlava.', 'Inzulín znižuje cukor v krvi. Ostatné tíšia bolesť.'],
+  [['Excel', 'Python', 'Java', 'JavaScript'], 'V troch z nich sa píšu programy.', 'Excel je program na tabuľky. Ostatné sú programovacie jazyky.'],
+  [['Kobyla', 'Kocúr', 'Kačer', 'Býk'], 'Traja sú páni.', 'Kobyla je samica. Jej partner je žrebec.'],
+  [['sheep', 'ship', 'boat', 'ferry'], 'Tri z nich plávajú. A nebľačia.', 'Sheep je ovca, ship je loď. Líšia sa len dĺžkou hlásky.'],
+  [['Mesiac', 'Merkúr', 'Venuša', 'Mars'], 'Tri z nich krúžia okolo Slnka samy.', 'Mesiac obieha Zem. Ostatné sú planéty.'],
+  [['Achillova šľacha', 'Lopatka', 'Kľúčna kosť', 'Rebro'], 'Tri z nich by ukázal röntgen ako kosť.', 'Šľacha spája sval s kosťou. Lopatka je naozaj kosť, na chrbte.'],
+  [['USB', 'LOL', 'BTW', 'IDK'], 'Tri z nich píšeš kamarátovi do správy.', 'USB je pripojenie na kábel. Ostatné sú skratky z chatu.'],
+  [['Vajce', 'Bryndza', 'Maslo', 'Tvaroh'], 'Tri z nich začali v mlieku.', 'Vajce znáša sliepka, z mlieka nie je. V obchode len býva vedľa.'],
+  [['Gramofón', 'Klavír', 'Husle', 'Harmonika'], 'Na troch z nich sa treba naučiť hrať.', 'Gramofón hudbu len prehráva. Ostatné sú nástroje.'],
+  [['actually', 'now', 'today', 'currently'], 'Tri hovoria, kedy. Jedno je chyták.', 'Actually znamená v skutočnosti. Aktuálne je currently.'],
+  [['Astma', 'Chrípka', 'Angína', 'Kiahne'], 'Tri z nich môžeš od niekoho chytiť.', 'Astma nie je nákazlivá. Ostatné sa prenášajú z človeka na človeka.'],
+  [['Netopier', 'Tučniak', 'Pštros', 'Sliepka'], 'Kto z nich znáša vajcia?', 'Netopier je cicavec, hoci lieta najlepšie zo všetkých štyroch.'],
+  [['Windows', 'Chrome', 'Firefox', 'Safari'], 'V troch z nich otváraš webové stránky.', 'Windows je operačný systém. Ostatné sú prehliadače.'],
+  [['Šlafrok', 'Šporák', 'Kredenc', 'Lavór'], 'Jedno z nich sa nosí na pyžame.', 'Šlafrok je župan. Ostatné kedysi stáli v kuchyni.'],
+  [['Maďarčina', 'Slovenčina', 'Poľština', 'Chorvátčina'], 'Tri z nich sú si príbuzné.', 'Maďarčina nie je slovanský jazyk. Bližšia je jej fínčina.'],
+  [['Liter', 'Kilometer', 'Míľa', 'Palec'], 'Tromi z nich zmeriaš stôl alebo cestu.', 'Liter meria objem. Palec je dĺžka, asi dva a pol centimetra.'],
+  [['Antivírus', 'Trójsky kôň', 'Počítačový červ', 'Ransomvér'], 'Traja škodia, jeden stráži.', 'Antivírus počítač chráni. Ransomvér zamkne súbory a pýta výkupné.'],
+  [['Balaton', 'Dunaj', 'Váh', 'Hron'], 'Tri z nich tečú.', 'Balaton je jazero v Maďarsku. Ostatné sú rieky.'],
+  [['dozen', 'hundred', 'thousand', 'million'], 'Tri z nich sa píšu s nulami.', 'Dozen je tucet, teda dvanásť.'],
+  [['Diamant', 'Zlato', 'Striebro', 'Meď'], 'Tri z nich sú kovy.', 'Diamant je čistý uhlík, tak ako tuha v ceruzke.'],
+  [['Vietor', 'Dážď', 'Sneh', 'Krúpy'], 'Tri z nich padajú z oblakov.', 'Vietor je pohyb vzduchu. Ostatné sú zrážky.'],
+  [['Nórsko', 'Portugalsko', 'Grécko', 'Chorvátsko'], 'Tri z nich platia eurom.', 'Nórsko nie je v Európskej únii a platí korunami.'],
+  [['Figu', 'Jasné', 'Hej', 'Jasnačka'], 'Traja súhlasia.', 'Figu znamená, že nič nebude. Ostatné sú áno.'],
+  [['kitchen', 'chicken', 'duck', 'goose'], 'Tri z nich majú perie.', 'Kitchen je kuchyňa, chicken je kura. Pletie sa to každému.'],
+  [['Tepna', 'Žalúdok', 'Pečeň', 'Obličky'], 'Tri z nich sú celé orgány.', 'Tepna je cieva, ktorá vedie krv od srdca.']
 ];
