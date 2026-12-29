@@ -148,11 +148,13 @@ HIDDEN.unshift(
 );
 // Uznávané odpovede doplnené po kontrole obsahu. Kľúč je 'poradie sady-vec', w = správny smer, c = blízko.
 const MORE = {
-  '1-ward': {x: 'stokrlik,stokrli,stokrlatko,samlik'}, '2-radio': {x: 'trapnost,strapnujuce,zahanbujuce,hanblive'},
+  '1-globe': {x: 'islandia'},
+  '6-globe': {x: 'pobrezie slonovinove,slonovinove pobrezie'},
+  '1-ward': {x: 'stokrdla,stokerle,stokrle,stokrlik,stokrli,stokrlatko,samlik'}, '2-radio': {x: 'traposske,traposina,traposske to bolo,trapnost,strapnujuce,zahanbujuce,hanblive'},
   '2-trap': {x: 'na zaver,jedneho dna,v konecnom vysledku'}, '3-ward': {x: 'silonky,silonove pancuchy,pancusiek'},
-  '4-radio': {x: 'pride o,pridem o,prichadza o,prepasie,prepasne,nestihne,vypadne z diania'}, '4-ward': {x: 'gilet,bruclek'},
-  '5-radio': {x: 'ghosted,duchovanie'}, '6-ward': {x: 'bryle,brejle,ocne skla'}, '7-trap': {x: 'textilia,stof'},
-  '7-radio': {x: 'starec,starca,starka,senior,narodeny po vojne', en: 'elderly,senior'}, '7-ward': {x: 'skrini v kuchyni,kuchyni v skrini,bufet,bufete'},
+  '4-radio': {x: 'o nieco pride,o nieco pridem,o nieco prist,presvihne,premrha,pride o,pridem o,prichadza o,prepasie,prepasne,nestihne,vypadne z diania'}, '4-ward': {x: 'gilet,bruclek'},
+  '5-radio': {x: 'ghostnut,ghostnutie,ghostovat,vyghostovanie,vyghostovat,ghosted,duchovanie'}, '6-ward': {x: 'bryle,brejle,ocne skla'}, '7-trap': {x: 'textilia,stof'},
+  '7-radio': {x: 'ludi v rokoch,cloveka v rokoch,clovek v rokoch,starec,starca,starka,senior,narodeny po vojne', en: 'elderly,senior'}, '7-ward': {x: 'skrinke v kuchyni,kuchyni v skrinke,skrini na riad,skrinke na riad,skrini v kuchyni,kuchyni v skrini,bufet,bufete'},
   '8-ward': {x: 'tasticka,tasticke', en: 'bag'}, '9-radio': {x: 'ako to dopadne,ako to dopadlo,zaver,ako film skonci,ako sa skonci film', en: 'ending'},
   '9-trap': {x: 'racionalna,prezierava,uvedomela'}, '10-ward': {c: 'bagance'}, '10-radio': {x: 'zasmeje,smial,zasmial,chechta sa,rehot'},
   '11-trap': {x: 'gymku,gyme,posilka,posilke'}, '11-ward': {x: 'zokne,stucne,fuzakle'}, '2-chest': {x: 'listie', c: 'dopis'},

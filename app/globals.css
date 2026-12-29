@@ -161,7 +161,7 @@ input{box-shadow:inset 0 3px 6px #6b3a1a38}.soft{box-shadow:inset 0 -3px 0 #c99c
 @media(max-width:759px) and (orientation:portrait){[data-m=duel] #panel{max-height:80%}}
 .tiles .full{grid-column:1/-1}#opt .good:disabled{opacity:1;text-decoration:none;background:#ffcf4a;box-shadow:inset 0 0 0 2.5px #33180c}
 .tabs{grid-template-columns:1fr 1fr!important}.dr em{grid-column:2/7;font-style:normal;font-weight:500;font-size:15px;text-align:center;opacity:.75}.dr .rm{grid-column:2/-2;min-height:40px;font-size:15px}.wkt .dr{grid-template-columns:minmax(0,1fr) repeat(7,22px) 36px;gap:3px}.wkt i{font-style:normal;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
-.huge #main,.huge #menu>div{zoom:1.16}.huge #bub{font-size:20px}.huge .th span{font-size:15.5px}@media(max-height:600px){.huge #main{zoom:1.06}}
+.huge #main,.huge #menu>div{zoom:1.16}.huge #bub{font-size:20px}.huge .th span{font-size:15.5px}.huge .bet{white-space:nowrap;padding:4px 9px}.huge .hd #tm{gap:5px;margin-right:6px}.huge .hd #tm i{display:none}@media(max-height:600px){.huge #main{zoom:1.06}}
 .q4{grid-template-columns:1fr 1fr}.q4 button{text-align:center!important;hyphens:auto}.res~.q4 button:disabled{text-decoration:none!important;opacity:.7}.res~.q4 .good:disabled{opacity:1}
 .due{background:linear-gradient(#26717a,#1a4c53)}#panel :focus-visible,#menu :focus-visible{outline-color:#17606b}
 .wk{flex-wrap:wrap}.wk b{margin-left:auto;white-space:nowrap}[data-m=pic] .tag{margin-right:48px}

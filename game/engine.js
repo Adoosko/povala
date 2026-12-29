@@ -388,6 +388,7 @@ const look = () => { const i = nextOne(); return i === undefined ? {x: 640, y: 4
 function greet() {
   const old = Object.keys(S.days).some(k => +k !== n && S.days[k].lv);
   if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Novinka: ak si odpoveďou istý ako dedko, ťukni na Verím si. Body sú dvojnásobné.', 'joy'); }
+  if (allDone() && !blitzing()) return say('Dnes už máš hotovo. Pozri si, čo sme našli.', 'calm');
   const f = feast(), d = n === today() ? streakDays() : {};
   if (f) return say(f, 'joy');
   if (!count() && d[n - 1] === 0 && streak() > 1) return say('Včera tu bola tma. Svetielko som ti podržala, séria trvá.', 'joy');
@@ -501,21 +502,22 @@ function wireForm(ph, f) {
   $('f').classList.remove('shake'); const inp = $('guess'); if (inp.value !== draft) inp.value = draft;
   inp.readOnly = own(); inp.inputMode = own() ? 'none' : 'text'; caret();
   inp.placeholder = ph; inp.setAttribute('aria-label', ph); inp.oninput = () => draft = inp.value;
-  $('f').onsubmit = e => { e.preventDefault(); if (norm(inp.value)) return f(inp.value); const s = $('f'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); };
+  $('f').onsubmit = e => { e.preventDefault(); if (/^(neviem|netusim|neviem to|to neviem|nemam sajnu)$/.test(norm(inp.value)) && $('give')) { inp.value = draft = ''; $('give').dataset.s = 1; return $('give').click(); } if (norm(inp.value)) return f(inp.value); const s = $('f'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); };
   $('go').onpointerdown = $('go').onmousedown = e => e.preventDefault(); // klávesnica ostane otvorená
   return inp;
 }
+const twSec = b => S.tm === false ? (b ? 0 : 60) : (Z.lv || S.lv) === 1 ? (b ? 20 : 25) : b ? 12 : 15; // 0 = bez času
 function twist(w) {
   const m = $('main'), q = w.t === 'bluff' ? w.s.split(' Ver')[0] : w.s.replace(/^.*hádankou: /, '');
   if (w.t !== 'riddle' && !twGo) {
-    const b = w.t === 'bluff', sec = b ? 12 : 15;
-    m.innerHTML = `<p class="tag">Zvrat dňa, 3 body</p><h2>${w.h}</h2><p class="how">${b ? `Babka niečo povie. Rozhodni, či je to pravda. Máš ${sec} sekúnd.` : `V tme uvidíš jej svietiace oči. Ťukni na ne do ${sec} sekúnd.`}</p><button id="gotit" class="wide">${b ? 'Počúvam' : 'Chytiť myš'}</button>`;
-    $('gotit').onclick = () => { twGo = Date.now() + sec * 1000; SFX.open(); if (!b) $('bub').classList.add('quiet'); render(true); };
+    const b = w.t === 'bluff', sec = twSec(b);
+    m.innerHTML = `<p class="tag">Zvrat dňa, 3 body</p><h2>${w.h}</h2><p class="how">${b ? `Babka niečo povie. Rozhodni, či je to pravda.${sec ? ` Máš ${sec} sekúnd.` : ''}` : `V tme uvidíš jej svietiace oči. Ťukni na ne do ${sec} sekúnd.`}</p><button id="gotit" class="wide">${b ? 'Počúvam' : 'Chytiť myš'}</button>`;
+    $('gotit').onclick = () => { twGo = Date.now() + (sec || 1e6) * 1000; SFX.open(); if (!b) $('bub').classList.add('quiet'); render(true); };
     return;
   }
-  m.innerHTML = `<p class="tag">${w.t === 'riddle' ? 'Zvrat dňa, 3 body: hádanka na jeden pokus' : 'Pravda, alebo výmysel?'}</p>${w.t === 'bluff' ? timer(12) : ''}<h2>${q}</h2>` + (w.t === 'bluff' ? '<div class="two"><button id="ya">Pravda</button><button id="no">Vymýšľa si</button></div>' : FORM);
+  m.innerHTML = `<p class="tag">${w.t === 'riddle' ? 'Zvrat dňa, 3 body: hádanka na jeden pokus' : 'Pravda, alebo výmysel?'}</p>${w.t === 'bluff' && twSec(true) ? timer(twSec(true)) : ''}<h2>${q}</h2>` + (w.t === 'bluff' ? '<div class="two"><button id="ya">Pravda</button><button id="no">Vymýšľa si</button></div>' : FORM + '<div class="row"><span></span><button class="t" id="give">Neviem</button></div>');
   if (w.t === 'bluff') { $('ya').onclick = () => endTwist(w.yes); $('no').onclick = () => endTwist(!w.yes); }
-  else { const inp = wireForm('Máš jeden pokus', v => { const t = norm(v); if (!t) return; draft = ''; endTwist(list(w.x).some(x => has(t, x))); }); if (!touch) inp.focus({preventScroll: true}); }
+  else { const inp = wireForm('Máš jeden pokus', v => { const t = norm(v); if (!t) return; draft = ''; endTwist(list(w.x).some(x => has(t, x) || near(t, x))); }); sure($('give'), () => { draft = ''; endTwist(false); }); if (!touch) inp.focus({preventScroll: true}); }
 }
 // Anglická otázka je na ťuknutie, na ťažkej obtiažnosti sa pri písaných úlohách píše.
 function engOf(p) { const C = choices(p), w = WRONG_EN[`${dx + 1}-${p.o}`]; return C || ((Z.lv || S.lv) < 3 && w ? {e: [p.ask ? p.ask[1] : p.e, ...w]} : null); }
@@ -531,9 +533,10 @@ function task(p, i, foc) {
   if (ph === 'g') {
     const lf = Math.max(0, tries(p) - r.g.length), free = !r.g.length && Z.bet === null && !plain(), on = Z.bet === i;
     const cl = p.clues ? `<ul class="clues">${p.clues.slice(0, r.g.length + (lvl() === LV[1] ? 2 : 1)).map(c => { const [a, z] = c.split(/: (.*)/); return `<li><b>${a}:</b> ${z}</li>`; }).join('')}</ul>` : '';
-    $('pq').innerHTML = p.clues ? `<h2 class="sr">${p.q}</h2>${cl}` : `<h2>${p.q}</h2>${p.svg ? `<div class="flag">${p.svg}</div>` : ''}`;
+    const tip = !C && lvl() === LV[1] && r.g.length ? letters(p) : ''; // nad políčkom, aby ju neprekryla klávesnica; pri vlajke nahradí otázku
+    $('pq').innerHTML = (tip && !p.svg ? `<p class="hint">${tip}</p>` : '') + (p.clues ? `<h2 class="sr">${p.q}</h2>${cl}` : `<h2>${p.svg && tip || p.q}</h2>${p.svg ? `<div class="flag">${p.svg}</div>` : ''}`);
     if (HOW[p.o].y && !r.g.length && !S.seen?.[seenKey(p)]) $('pq').innerHTML += `<p class="tip">${HOW[p.o].y}</p>`;
-    $('po').innerHTML = `<div class="row"><span class="lf" role="img" aria-label="Zostáva pokusov: ${lf}">${Array.from({length: tries(p)}, (_, k) => `<i class="${k < lf ? '' : 'no'}"></i>`).join('')}</span>${free || on ? `<button class="bet" id="bet" aria-pressed="${on}" ${r.g.length ? 'disabled' : ''}>${on ? C && r.g.length ? 'Stávka prepadla' : `Stavené ${2 * lvl().ex} b` : 'Verím si ×2'}</button>` : ''}<button class="t" id="give">Neviem</button></div>${C ? '' : (lvl() === LV[1] && r.g.length ? `<p class="hint">${letters(p)}</p>` : '') + pills}`;
+    $('po').innerHTML = `<div class="row"><span class="lf" role="img" aria-label="Zostáva pokusov: ${lf}">${Array.from({length: tries(p)}, (_, k) => `<i class="${k < lf ? '' : 'no'}"></i>`).join('')}</span>${free || on ? `<button class="bet" id="bet" aria-pressed="${on}" ${r.g.length ? 'disabled' : ''}>${on ? C && r.g.length ? 'Stávka prepadla' : `Stavené ${2 * lvl().ex} b` : 'Verím si ×2'}</button>` : ''}<button class="t" id="give">Neviem</button></div>${C ? '' : pills}`;
     if ($('bet')) $('bet').onclick = () => { Z.bet = on ? null : i; if (!on) say('Trafíš? Dvojnásobok. Inak nič.', 'oh'); save(); render(!touch); };
   } else if (ph === 'e') {
     $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<h2>${p.a}</h2><b class="plus">+${pts(i)}</b></div><p class="ask">${p.ask ? p.ask[0] : 'A po anglicky?'}</p>`;
@@ -731,7 +734,7 @@ function decode(text) {
 const rivals = (k = n) => (S.duel || {})[k] || [];
 const lit = q => [...q.l].reduce((a, c) => a + +c, 0);
 function challenge() {
-  send(`${S.nick ? S.nick + ' ťa vyzýva na povalu' : 'Výzva na povalu'}, deň ${n}\n${[...mine().l].map(l => ['⚫', '🟠', '🟡', '💡'][l]).join('')} ${lit(mine())} z 15 svetiel\n${LIVE ? `${location.origin}/#v=${encode()}` : `Dohraj deň a vlož kód: ${encode()}`}`);
+  send(`${S.nick ? S.nick + ' ťa vyzýva na povalu' : 'Výzva na povalu'}, deň ${n}\n${[...mine().l].map(l => ['⚫', '🟠', '🟡', '💡'][l]).join('')} ${lit(mine())} z 15 svetiel\n${LIVE ? `${location.origin}/#v=${encode()}` : `Dohraj deň a v Menu, Záloha a kódy, Vložiť kód vlož túto správu: ${encode()}`}`);
 }
 function accept(text) { // vráti správu pre hráča
   const m = decode(text); if (!m) return null;
@@ -890,6 +893,7 @@ async function restore(text, look) { // look = len povie, čo v zálohe je
   let o; try { o = JSON.parse(new TextDecoder().decode(await squeeze(b64.from(m[2]), DecompressionStream))); } catch { return null; }
   if (!ok(o)) return null; o = clean(o);
   if (look) return `dohrané povaly: ${Object.values(o.days).filter(z => z.fin).length}, zbierka: ${o.col.length}`;
+  if (!Object.values(S.days).some(z => Object.keys(z.r || {}).length)) for (const k of ['lv', 'big', 'tm', 'kb', 'snd']) if (o[k] !== undefined) S[k] = o[k]; // nové zariadenie prevezme aj nastavenia
   const size = z => (z.fin ? 100 : 0) + Object.keys(z.r || {}).length;
   for (const [k, z] of Object.entries(o.days)) if (+k > 0 && z && z.r && (!S.days[k] || size(z) > size(S.days[k]))) S.days[k] = z;
   S.col = [...new Set([...S.col, ...o.col])];
@@ -965,7 +969,8 @@ function tick() {
   if ($('cd')) $('cd').textContent = left();
   const t = today(); if (t === shown) return;
   const was = shown; shown = t; if (n !== was) return;
-  sel === null && !twisting() && !blitzing() && !pv && !sv && !dv && !late() ? roll() : rolled = true;
+  sel === null && !twisting() && !blitzing() && !pv && !sv && !dv && !late() && !allDone() ? roll() : rolled = true;
+  if (rolled && sel === null && allDone() && !blitzing() && !pv && !sv && !dv) { say('Odbila polnoc. Keď dočítaš, čaká ťa nová povala.', 'joy'); render(); }
   if (rolled && late() && sel === null && !sv && !dv) say('Odbila polnoc. Dohraj, nová povala počká.', 'hmm');
 }
 function sync() { if (!document.hidden && dv?.v === 'fam') famLoad(); let s, raw; try { raw = localStorage.getItem(KEY); s = JSON.parse(raw); } catch {} if (raw === kept || !ok(s) || JSON.stringify(s) === JSON.stringify(S)) return; kept = raw; S = clean(s); loadDay(n); delete $('main').dataset.k; render(); }
@@ -1003,7 +1008,7 @@ $('x').onclick = () => sv ? closeStory() : dv ? closeDuel() : pv ? closePic() : 
 $('tms').onclick = () => { S.tm = S.tm === false; save(); delete $('main').dataset.k; render(); menu(true); };
 $('sts').onclick = () => { menu(false); demo = null; openStory(); };
 $('sall').onclick = () => { menu(false); const s = storyNow() || STORIES[0]; demo = {p: s.pieces.map((_, i) => i), ok: false, out: []}; openStory(s); };
-$('bak').onclick = async () => { let c; try { c = await backup(); } catch { return $('mcp').textContent = 'V tomto prehliadači sa záloha nedá vytvoriť.'; } send(`Záloha mojej povaly. V hre otvor Menu, Vložiť kód a vlož túto správu: ${c}`, 'mcp'); };
+$('bak').onclick = async () => { let c; try { c = await backup(); } catch { return $('mcp').textContent = 'V tomto prehliadači sa záloha nedá vytvoriť.'; } send(`Záloha mojej povaly. V hre otvor Menu, Záloha a kódy, Vložiť kód a vlož túto správu: ${c}`, 'mcp'); };
 $('cod').onclick = () => { menu(false); sv = null; demo = null; openDuel('code'); };
 $('fms').onclick = () => { menu(false); demo = null; openFam(); };
 $('nck').onclick = () => { menu(false); sv = null; demo = null; openDuel('nick', n, true); };
