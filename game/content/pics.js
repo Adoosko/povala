@@ -1,0 +1,32 @@
+// Dva obrázky, jedno slovo. Každý deň dva hlavolamy: n-tý a (n + 14)-tý, spolu 14 dní bez opakovania.
+// [obrázok, obrázok, uznané odpovede (prvá sa ukáže), nápoveda po chybe, vysvetlenie]
+export const PICS = [
+  ['🪑', '🦷', 'Stolička', 'Jedna je v kuchyni, druhá úplne vzadu v ústach.', 'Na jednej sedíš, druhou žuješ. Zadné zuby sú stoličky.'],
+  ['🐑', '🌊', 'Vlna, vlny', 'Z jednej je sveter, na druhej sa surfuje.', 'Ovca dáva vlnu a more robí vlny.'],
+  ['🚶', '🦓', 'Zebra', 'Pred jednou auto zastaví, druhá žije v Afrike.', 'Cez zebru chodíš po ceste, druhá sa pasie v savane.'],
+  ['🔔', '🫀', 'Srdce', 'Bez neho by zvon nezvonil.', 'Kus kovu, ktorý udiera do zvona, sa volá srdce.'],
+  ['🥁', '👂', 'Bubienok, bubon', 'V uchu je malý a chveje sa od zvuku.', 'Zvuk v uchu rozochveje ušný bubienok.'],
+  ['🍫', '🔢', 'Tabuľka, tabuľky, tabuľa', 'Čokoláda sa v nej kupuje a čísla sa do nej píšu.', 'Tabuľka čokolády a tabuľka s číslami.'],
+  ['🚰', '🐓', 'Kohútik, kohút', 'Jeden kikiríka, druhý kvapká.', 'Voda tečie z kohútika. Meno má podľa kohúta.'],
+  ['♟️', '🐎', 'Kôň, kone, koník', 'Na šachovnici skáče do tvaru L.', 'V šachu je to jediná figúrka, ktorá preskakuje ostatné.'],
+  ['📖', '🗳️', 'Strana, strany, stránka', 'Kniha ich má stovky, vo voľbách si vyberieš jednu.', 'Strana v knihe a politická strana.'],
+  ['🎲', '🧊', 'Kocka, kocky', 'Obe majú šesť stien.', 'Hracia kocka a kocka ľadu.'],
+  ['⚽', '🏰', 'Brána, bránka, brány', 'Na ihrisku sa do nej strieľa, na hrade sa zatvára.', 'Futbalová brána a hradná brána.'],
+  ['📅', '🌙', 'Mesiac', 'Jeden má asi 30 dní, druhý svieti v noci.', 'Mesiac v kalendári vznikol podľa Mesiaca na oblohe.'],
+  ['🎹', '⌨️', 'Klávesy, kláves, klávesa, klávesnica', 'Na oboch hráš alebo píšeš prstami.', 'Klávesy má klavír aj počítač.'],
+  ['🎬', '🌌', 'Hviezda, hviezdy', 'Jedna hrá vo filme, druhá svieti na oblohe.', 'Filmová hviezda a hviezda na oblohe.'],
+  ['☀️', '🌼', 'Slnečnica', 'Spoj obrázky do názvu kvetu. Sú z neho semienka.', 'Mladé slnečnice sa cez deň otáčajú za slnkom.'],
+  ['🌧️', '🧥', 'Pršiplášť, plášť do dažďa', 'Spoj obrázky do jedného slova. Oblečieš si ho.', 'Prší a plášť je spolu pršiplášť.'],
+  ['🚗', '🏫', 'Autoškola', 'Spoj obrázky do jedného slova. Vodiči ňou prešli.', 'Auto a škola je spolu autoškola.'],
+  ['👂', '💍', 'Náušnica, náušnice', 'Spoj obrázky. Je to šperk, no nepatrí na prst.', 'Šperk na ucho je náušnica.'],
+  ['👧', '🐺', 'Červená čiapočka, čiapočka, karkulka', 'Je to rozprávka. Dievča nesie košík babičke.', 'Červená čiapočka stretla vlka v lese.'],
+  ['👸', '🍎', 'Snehulienka, Snehulienka a sedem trpaslíkov', 'Je to rozprávka. Jablko bolo otrávené.', 'Snehulienka zahryzla do otráveného jablka.'],
+  ['👠', '🎃', 'Popoluška', 'Je to rozprávka. O polnoci sa kúzlo skončilo.', 'Popoluška stratila črievičku a koč bol z tekvice.'],
+  ['💻', '🤧', 'Vírus, vírusy', 'Napadne telo aj počítač.', 'Počítačový vírus sa volá podľa toho skutočného, lebo sa tiež šíri.'],
+  ['🏠', '💻', 'Okno, okná, Windows', 'V dome sa umýva, na obrazovke sa zatvára krížikom.', 'Okno je v dome aj v počítači. Odtiaľ je aj názov Windows.'],
+  ['🔋', '🔦', 'Baterka, batéria, baterky', 'Jedna dáva energiu, druhá svieti.', 'Bežne tak voláme batériu aj svietidlo.'],
+  ['💧', '⬇️', 'Vodopád', 'Spoj obrázky. Nájdeš ho v horách.', 'Voda, ktorá padá, je vodopád.'],
+  ['💻', '🐛', 'Bug, chyba, chyba v programe', 'Programátori ho hľadajú a opravujú. Je to anglické slovo.', 'Bug je po anglicky chrobák a v programe chyba.'],
+  ['🍳', '🐂', 'Volské oko, oko', 'Sú to dve slová. Dáš si ho na raňajky.', 'Vajce usmažené vcelku je volské oko.'],
+  ['♟️', '🗼', 'Veža, veže', 'Na šachovnici stojí v rohu.', 'Šachová veža a ozajstná veža. Tá na obrázku stojí v Tokiu.']
+];
