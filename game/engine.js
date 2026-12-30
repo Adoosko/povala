@@ -206,10 +206,10 @@ function view() { // voľná časť scény: bez panela a bez lišty s ikonami
   stage.style.setProperty('--b', H - V.h + 'px'); stage.style.setProperty('--w', V.w + 'px');
 }
 function camGoal() {
-  const base = Math.min(Math.max(V.h / 700, V.w / 1200), Math.max(V.w / 560, V.w / 1200));
+  const base = Math.min(Math.max(V.h / 700, V.w / 1200), Math.max(V.w / (V.h > V.w * 1.3 ? 470 : 560), V.w / 1200)); // na výšku o kúsok bližšie, aby hore nezostala prázdna tma
   let k = base, x, y = 372;
   if (sel !== null) { const o = DAYS[dx][sel].o, f = focus(o); k = Math.min(V.w, (V.h - 30) * 1.12) / OBJ[o].z; x = f.x; y = f.y + 22 / k; }
-  else { const vw = V.w / k; x = vw / 2 + Math.max(0, 1200 - vw) * clamp((aim.x - 100) / 1000, 0, 1); if (vw > 1200 || allDone() && vw > 900) x = 600; y = clamp(y, V.h / k / 2 - 60, 760 - V.h / k / 2); }
+  else { const vw = V.w / k; x = vw / 2 + Math.max(0, 1200 - vw) * clamp((aim.x - 100) / 1000, 0, 1); if (vw > 1200 || allDone() && vw > 900) x = 600; y = clamp(y, V.h / k / 2 - 60, (V.h > V.w * 1.3 ? 810 : 760) - V.h / k / 2); }
   return {k, x: x - (V.x + V.w / 2 - W / 2) / k, y: y - (V.y + V.h / 2 - H / 2) / k};
 }
 function hole(x, y, r, a = 1) {
