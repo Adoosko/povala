@@ -200,6 +200,7 @@ const synth = window.speechSynthesis, voice = () => { try { const v = synth.getV
 voice(); // niektoré prehliadače načítajú hlasy až po prvom opýtaní
 try { synth.onvoiceschanged = () => { if (document.querySelector('#next') && !document.querySelector('#say')) render(); }; } catch {}
 const talks = () => S.snd && !!synth && !!voice();
+const hear = (a, p) => `<button ${a} class="hear" aria-label="Vypočuť: ${esc(p.ask ? p.ask[1] : p.e)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>`;
 function speak(t) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ')); u.voice = voice(); u.lang = 'en-GB'; u.rate = .85; synth.speak(u); } catch {} }
 
 // ---------- svet a kamera ----------
@@ -607,7 +608,7 @@ function task(p, i, foc) {
     $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<h2>${p.a}</h2><b class="plus">+${pts(i)}</b></div><p class="ask">${p.ask ? p.ask[0] : 'A po anglicky?'}</p>`;
     $('po').innerHTML = '<div class="row"><span>Bonus +1</span><button class="t" id="give">Preskočiť</button></div>';
   } else {
-    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<div><h2>${p.a}</h2><p class="ask ${r.en === true ? 'yes' : ''}">${r.en === true ? '✓ ' : ''}${en(p)}${talks() ? '<button id="say" class="hear" aria-label="Vypočuť po anglicky"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>' : ''}</p></div><b class="plus">+${pts(i)}</b></div><p>${p.f}</p>${dodged(i) || r.fast ? `<p class="hint">${[dodged(i) ? 'Chyták ťa nedostal +2' : '', r.fast ? 'Blesková odpoveď +2' : ''].filter(Boolean).join(', ')}</p>` : ''}`;
+    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<div><h2>${p.a}</h2><p class="ask ${r.en === true ? 'yes' : ''}">${r.en === true ? '✓ ' : ''}${en(p)}${talks() ? hear('id="say"', p) : ''}</p></div><b class="plus">+${pts(i)}</b></div><p>${p.f}</p>${dodged(i) || r.fast ? `<p class="hint">${[dodged(i) ? 'Chyták ťa nedostal +2' : '', r.fast ? 'Blesková odpoveď +2' : ''].filter(Boolean).join(', ')}</p>` : ''}`;
     $('po').innerHTML = '<button id="next" class="wide">Ďalej</button>';
   }
   if (ph === 'x') { if (touch) document.activeElement?.blur?.(); $('next').onclick = forward; if ($('say')) $('say').onclick = () => speak(p.ask ? p.ask[1] : p.e); if (foc && !touch) $('next').focus({preventScroll: true}); return; }
@@ -1234,7 +1235,8 @@ function menu(o) {
   $('mit').innerHTML = [...S.col].reverse().map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<button data-n="${esc(q[0])}" aria-label="${esc(q[0])}"><svg viewBox="0 0 40 40" aria-hidden="true">${q[1]}</svg></button>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
   $('mit').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('mit').querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); $('mcol').textContent = `Zbierka ${S.col.length} · ${b.dataset.n}`; };
   const L = words(); $('dic').hidden = !L.length; $('dic').open = false; $('dcs').textContent = `Slovníček ${L.length}`;
-  $('dcl').innerHTML = L.map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${BASE[p.a] || p.a}</b>${p.ask ? '' : ' ' + en(p)}${ok ? '' : '<i class="sr"> (nabudúce)</i>'}${p.ask ? `<small>Navyše: ${en(p)}</small>` : ''}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span></li>`).join('');
+  $('dcl').innerHTML = L.map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${BASE[p.a] || p.a}</b>${p.ask ? '' : ' ' + en(p)}${ok ? '' : '<i class="sr"> (nabudúce)</i>'}${p.ask ? `<small>Navyše: ${en(p)}</small>` : ''}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span>${talks() ? hear(`data-w="${esc(p.ask ? p.ask[1] : p.e)}"`, p) : ''}</li>`).join('');
+  $('dcl').onclick = e => { const b = e.target.closest('[data-w]'); if (b) speak(b.dataset.w); };
 }
 // Všetko, čo hráč už stretol, od najnovšieho. Aj to, čo nevedel.
 // Slovníček ukazuje základný tvar, hoci odpoveď na otázku bola skloňovaná.
