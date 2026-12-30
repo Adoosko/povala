@@ -169,7 +169,7 @@ const MORE_B = {
   '16-ward': {x: 'krompele,hrule,barabole', e: 'spuds,spud'},
   '16-chest': {x: 'ocicko,okom', c: 'kukadlo', e: 'eyes'},
   '17-globe': {x: 'viet nam,vietnamska'},
-  '17-ward': {x: 'kupaci plast,kupacom plasti,ranny plast,rannom plasti,domaci plast,domacom plasti,kupelnom plasti,frote plast,nocnom kabate,domaci kabat,kabate na doma,bademantel', c: 'domace oblecenie', w: 'zupa', e: 'robes,gown,nightgown,night gown,house coat'},
+  '17-ward': {x: 'kupaci plast,kupacom plasti,ranny plast,rannom plasti,domaci plast,domacom plasti,kupelnom plasti,frote plast,nocnom kabate,domaci kabat,kabate na doma,bademantel', c: 'domace oblecenie', w: 'zupa', e: 'robes,gown,house coat'},
   '17-radio': {x: 'zabuchnuta,zabuchnuty,buchol sa,lubim ho,lubim ju,koho lubim,tajny obdivovatel,platonicka,miluje,milovana osoba,vysnivany,vysnivana,vysneny,vysnena,obdivovany', e: 'loved one,sweetheart,lover,beloved,darling,someone he likes,someone she likes,someone i like,person he likes,person she likes,person i like,somebody you like,boy she likes,girl he likes,valentine'},
   '17-chest': {x: 'do kosa,kosom', w: 'kosit', e: 'garbage,garbage can,dustbin,wastebasket,trashcan,rubbish'},
   '18-trap': {x: 'sanka,sanitni,sto dvanast,zachranarska,zachranarsku', w: 'sanky', e: 'medic,gp,dr,general practitioner'},

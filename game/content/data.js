@@ -80,7 +80,7 @@ export const DAYS = [
    clues:['IT: má ho Linux aj každý iný operačný systém.','Angličtina: podľa odboru má aspoň tri rôzne preklady.','Medicína: v bunke ukrýva DNA.','Život: nájdeš ho v orechu.'],
    a:'Jadro',e:'core / kernel / nucleus',x:'jadro,jadierko',en:'core,kernel,nucleus',c:'semeno,semienko,kostka,procesor,stred,centrum,vnutro',w:'bunka,orech,program,system,subor,kod,genom,chromozom,skrupina,ovocie,windows',
    n:['Smer sedí, jeden zo svetov máš.','Si blízko. Čo je úplne vnútri?'],
-   f:'V počítači kernel, v bunke nucleus, v jablku core.'}
+   f:'V počítači kernel, v bunke nucleus, v reaktore core.'}
  ]
 ];
 
