@@ -12,7 +12,7 @@ interface Member { k: string; h: string; t: number }
 
 export class Bad extends Error { constructor(public status: number, message: string, public code?: string) { super(message); } }
 const sha = (s: string) => createHash('sha256').update(s).digest('base64url');
-const gk = (code: string) => `g:${code}:m`, nk = (code: string) => `g:${code}:k`, dk = (code: string, n: number) => `g:${code}:d:${n}`;
+const gk = (code: string) => `g:${code}:m`, nk = (code: string) => `g:${code}:k`, dk = (code: string, n: number) => `g:${code}:d:${n}`, fk = (code: string) => `g:${code}:f`;
 
 const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bratislava', year: 'numeric', month: '2-digit', day: '2-digit' });
 export function today(now = new Date()) {
@@ -38,7 +38,7 @@ async function members(db: Kv, code: string) {
 }
 /** Zakladateľ je vždy najstarší člen, pri odchode sa preto nič neprepisuje. */
 const byAge = (all: Map<string, Member>) => [...all].sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1));
-const live = (db: Kv, code: string) => Promise.all([db.expire(gk(code), GROUP_TTL), db.expire(nk(code), GROUP_TTL)]);
+const live = (db: Kv, code: string) => Promise.all([db.expire(gk(code), GROUP_TTL), db.expire(nk(code), GROUP_TTL), db.expire(fk(code), GROUP_TTL)]);
 
 async function add(db: Kv, code: string, k: string) {
   const id = randomBytes(6).toString('base64url'), token = randomBytes(24).toString('base64url');
@@ -85,7 +85,15 @@ export async function score(db: Kv, code: string, id: string, n: number, r: Row)
     r.b >= 0 && db.hsetnx(key, `${id}:b`, String(r.b)),
     r.p >= 0 && db.hsetnx(key, `${id}:p`, String(r.p)),
   ]);
+  // Spoločná séria: deň sa ráta, keď svietia aspoň dvaja.
+  if (Object.keys(await db.hgetall(key)).filter((f) => !f.includes(':')).length > 1) await db.hsetnx(fk(code), String(n), '1');
   await Promise.all([db.expire(key, DAY_TTL), live(db, code)]);
+}
+/** Koľko dní po sebe svietili aspoň dvaja. Dnešok ešte môže chýbať. */
+export function together(f: Record<string, string>, t: number) {
+  let k = f[t] ? t : t - 1, c = 0;
+  while (f[k--]) c++;
+  return c;
 }
 const read = (h: Record<string, string>, id: string): Row | null =>
   h[id] ? { l: h[id].slice(0, 5), lv: +h[id][5], b: +(h[`${id}:b`] ?? -1), p: +(h[`${id}:p`] ?? -1) } : null;
@@ -93,9 +101,9 @@ const read = (h: Record<string, string>, id: string): Row | null =>
 export async function board(db: Kv, code: string, id: string, all: Map<string, Member>) {
   const t = today(), mon = Math.max(1, Math.floor(t / 7) * 7), days: number[] = [];
   for (let k = mon; k <= t; k++) days.push(k);
-  const res = await Promise.all(days.map((k) => db.hgetall(dk(code, k)))), now = res[res.length - 1], done = !!now[id];
+  const [f, ...res] = await Promise.all([db.hgetall(fk(code)), ...days.map((k) => db.hgetall(dk(code, k)))]), now = res[res.length - 1], done = !!now[id];
   return {
-    today: t, days, done,
+    today: t, days, done, spolu: together(f, t),
     members: byAge(all).map(([mid, m], i) => ({
       id: mid, k: m.k, me: mid === id, owner: i === 0, played: !!now[mid],
       rows: days.map((k, j) => (k < t || done ? read(res[j], mid) : null)),
