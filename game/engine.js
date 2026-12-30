@@ -424,7 +424,7 @@ const PROP = () => EASTER.includes(n) ? 'egg' : n === 9 ? 'kings' : dateOf(n) ==
 const mode = () => document.body.dataset.m;
 let hunt = false; // po dohraní sa dá skryť výsledok a hľadať poklad
 const boom = () => ['31. 12.', '1. 1.'].includes(dateOf(n));
-const look = () => { const i = nextOne(); if (/^(31\. 12|1\. 1)\./.test(dateOf(n)) && !count()) return {x: 645, y: 190}; // na prelome roka najprv ohňostroj za oknom
+const look = () => { const i = nextOne(); if (/^(31\. 12|1\. 1)\./.test(dateOf(n)) && !count() && played()) return {x: 645, y: 190}; // na prelome roka najprv ohňostroj za oknom
   return i === undefined ? {x: 640, y: 420} : focus(DAYS[dx][i].o); };
 // Odmena pre Micku. Povie sa raz, v deň, keď ju hráč získa.
 function present() {
@@ -438,7 +438,7 @@ function greet() {
   if (present()) return;
   if (allDone() && !blitzing()) return say('Dnes už máš hotovo. Pozri si, čo sme našli.', 'calm');
   const f = feast(), d = n === today() ? streakDays() : {};
-  if (f) return say(f, 'joy');
+  if (f) return say(old || count() ? f : `${f.split(/(?<=[!.]) /)[0]} ${touch ? 'Ťukni' : 'Klikni'} na vec, čo sa blyští.`, 'joy'); // nový hráč potrebuje najprv pokyn
   if (!count() && d[n - 1] === 0 && streak() > 1) return say('Včera tu bola tma. Svetielko som ti podržala, séria trvá.', 'joy');
   const lastDay = Math.max(0, ...Object.keys(S.days).map(Number).filter(k => k < n && S.days[k].fin)), sn = !trial() && storyNow();
   if (n === today() && !count() && lastDay && n - lastDay > 4) return say(sn && sn.from > lastDay ? 'Dobre, že si tu! Mám aj novú záhadu.' : 'Dobre, že si tu!', 'joy');
