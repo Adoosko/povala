@@ -1,7 +1,8 @@
 // Kontrola obsahu. Spusti po každej zmene v game/content: npm run check
 import '../game/content/days2.js';
 import '../game/content/days3.js';
-import { DAYS, HIDDEN, TWIST } from '../game/content/days.js';
+import { readFileSync } from 'node:fs';
+import { DAYS, HIDDEN, START, TWIST } from '../game/content/days.js';
 import { CHOICE, WRONG_EN, WRONG_SK } from '../game/content/choice.js';
 import { BLITZ } from '../game/content/blitz.js';
 import { ODD, ORD, PICS, RARE, TIP } from '../game/content/pics.js';
@@ -60,6 +61,9 @@ STORIES.forEach((s, i) => {
 BLITZ.forEach((b) => b.q.forEach((q) => bad(/^[^|]+\|[^|]+$/.test(q), `Bleskovka, ${b.k}: zlý zápis „${q}“`)));
 
 TIP.forEach(([q, , lo, hi, a, f]) => bad(lo < a && a < hi && f && q.endsWith('?'), `Tipni číslo: zlý zápis „${q}“`));
+
+// Server si počíta deň sám, začiatok musí byť rovnaký ako v hre.
+bad(readFileSync('convex/day.ts', 'utf8').includes('START = Date.UTC(2026, 11, 29)') && START === Date.UTC(2026, 11, 29), 'začiatok hry v convex/day.ts nesedí s game/content/days.js');
 
 console.log(`Dni ${DAYS.length}, Bleskovka ${BLITZ.reduce((n, b) => n + b.q.length, 0)}, obrázky ${PICS.length}, štvorice ${ODD.length}, poradia ${ORD.length}, vzácne ${RARE.length}, čísla ${TIP.length}, záhady ${STORIES.length}`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

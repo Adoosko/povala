@@ -693,7 +693,7 @@ function end(D) {
   if (gl && ac) SFX.row(byPlace().map(light));
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${storyTile(gl)}${nextUp()}
-   ${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
+   ${ligaTile()}${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li><b><span>Zvrat dňa</span></b>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${Z.hid ? '' : '<p class="also">Poklad je ešte ukrytý. <button id="hnt" class="t">Hľadať</button></p>'}${homeTile() || (n === today() ? '<p class="cd">Nová povala za <b id="cd"></b>' + (trial() ? '' : `<br><i>${tease(n + 1)}</i>`) + '</p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>')}`;
   if ($('hom')) { const off = () => { (S.seen ||= {}).home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
   if ($('hnt')) $('hnt').onclick = () => { hunt = true; SFX.open(); say(touch ? 'Ťahaj prstom po povale a na poklad ťukni.' : 'Svieť po povale a na poklad klikni.', 'hmm'); render(true); };
@@ -705,6 +705,7 @@ function end(D) {
   if ($('copy')) $('copy').onclick = () => S.nick === undefined ? openDuel('nick') : challenge();
   if ($('rem')) $('rem').onclick = openRep;
   if ($('fam')) $('fam').onclick = () => openFam();
+  if ($('lig')) $('lig').onclick = () => openLiga();
   if ($('duo')) $('duo').onclick = () => openDuel('board');
   tick();
 }
@@ -978,6 +979,7 @@ function duel() {
   const m = $('main'), v = dv.v;
   if (v === 'rep') return remind();
   if (v === 'fam') return family();
+  if (v === 'liga') return liga();
   if (v === 'nick') {
     m.innerHTML = `<p class="tag">${dv.only ? 'Prezývka' : 'Výzva'}</p><h2>Akú prezývku uvidia ostatní?</h2><form id="nf"><input id="nick" maxlength="14" autocomplete="off" aria-label="Prezývka" placeholder="Prezývka"></form><button id="gotit" class="wide">Poslať výzvu</button><p id="cp" role="status"></p>${dv.only ? '' : `<p class="how sm">Uvidia ${LIVE ? 'odkaz' : 'kód'} a tvoje svetlá, nie odpovede.</p>`}`;
     $('nick').value = S.nick || '';
@@ -1070,6 +1072,91 @@ function family() {
   if ($('edi')) $('edi').onclick = () => { dv.edit = !dv.edit; render(); };
   m.querySelectorAll('[data-rm]').forEach(x => sure(x, async () => { try { await api('DELETE', `/${S.fam.c}?id=${encodeURIComponent(x.dataset.rm)}`); } catch (e) { fam.err = famMsg(e); } famLoad(); }));
   sure($('lea'), async () => { try { await api('DELETE', '/' + S.fam.c); delete S.fam; fam.b = null; save(); closeDuel(); } catch (e) { $('cp').textContent = famMsg(e); } });
+}
+// ---------- rebríček ----------
+// Len vo verzii na webe s databázou. Pozerať sa dá bez účtu, zapísať výsledok len s ním. LIGA stiahne spojenie s databázou až keď ho treba.
+const LIGA = process.env.NEXT_PUBLIC_CONVEX_URL ? () => import('@/lib/liga') : null;
+const LGK = 'povala-liga'; // {k: prezývka, s: {deň: odoslané body}}, len v tomto prehliadači
+const lg = {api: null, on: null, me: null, mail: false, d: {}, err: '', busy: false};
+try { lg.on = JSON.parse(localStorage.getItem(LGK)); } catch {}
+const ligaKeep = v => { lg.on = v; try { v ? localStorage.setItem(LGK, JSON.stringify(v)) : localStorage.removeItem(LGK); } catch {} };
+const ligaApi = async () => lg.api ||= await LIGA();
+const ligaShow = () => { if (dv?.v === 'liga') { if (!dv.p) render(); } else if ($('lig') && !dv) document.querySelector('.fl.go') ? setTimeout(render, 1700) : render(); };
+function ptsOf(k) { const was = n; loadDay(k); const s = total(); loadDay(was); return s; }
+const ligaDue = () => trial() || !lg.on ? [] : [today() - 1, today()].filter(k => S.days[k]?.fin && lg.on.s?.[k] === undefined);
+async function ligaSend() { // zapíše dohraný dnešok a včerajšok
+  if (!LIGA || lg.busy || !ligaDue().length) return; lg.busy = true;
+  try {
+    const A = await ligaApi();
+    for (const k of ligaDue()) {
+      const q = mine(k), pts = ptsOf(k), r = await A.save({day: k, pts, lights: q.l, lv: q.lv});
+      if (r === 'out') { ligaKeep(null); lg.me = null; break; }
+      ligaKeep({...lg.on, s: {...Object.fromEntries(Object.entries(lg.on.s || {}).filter(([d]) => +d >= k - 1)), [k]: r === 'ok' ? pts : -1}}); lg.d = {};
+    }
+  } catch {}
+  lg.busy = false;
+}
+async function ligaLoad(tab = 'day') {
+  const t = today(); try { const A = await ligaApi(); await ligaSend(); if (lg.on) { lg.me = await A.me(); if (!lg.me) ligaKeep(null); } lg.d[tab] = {...await A.top(tab, t), t}; lg.err = ''; } catch { lg.err = 'Rebríček sa nepodarilo načítať. Skús to o chvíľu.'; }
+  ligaShow();
+}
+function ligaInit() { if (LIGA && lg.on) ligaLoad(); }
+on('online', () => { if (LIGA && lg.on) ligaLoad(); });
+function ligaTile() {
+  if (!LIGA || trial() || n !== today()) return '';
+  if (lg.on && ligaDue().length && !lg.busy) setTimeout(ligaLoad, 0);
+  const d = lg.d.day, q = d?.t === today() && d.me;
+  return `<button id="lig" class="sto due"><span><b>Rebríček</b><small>${lg.on ? q ? `Dnes ${q.rank}. miesto` : lg.err ? 'Teraz nie je spojenie' : 'Pozri, kto dnes vedie' : 'Porovnaj sa s ostatnými'}</small></span><i aria-hidden="true">›</i></button>`;
+}
+function openLiga() { dv = {v: 'liga', tab: 'day', p: ''}; sel = null; sv = null; draft = ''; SFX.open(); say('Kto má dnes najviac bodov?', 'joy'); render(true); $('panel').scrollTop = 0; ligaLoad(); }
+const ligaTo = p => { dv.p = p; dv.sent = ''; render(); $('panel').scrollTop = 0; };
+const field = (id, label, more) => `<label class="fi">${label}<input id="${id}" ${more}></label>`;
+// Formulár: jedno tlačidlo, chyba pod ním. go vráti null pri úspechu alebo hlášku.
+function ligaForm(go) {
+  const f = $('lf'), b = $('gotit');
+  f.onsubmit = async e => {
+    e.preventDefault(); if (b.disabled) return; b.disabled = true; $('cp').textContent = 'Moment…'; let r;
+    try { r = await go(await ligaApi()); } catch { r = 'Nie je spojenie. Skús to o chvíľu.'; }
+    if ($('cp') && r) $('cp').textContent = r; b.disabled = false;
+  };
+  if (!touch) f.querySelector('input')?.focus();
+}
+async function ligaIn(k) { ligaKeep({k, s: {}}); S.nick ||= k; save(); lg.me = null; lg.d = {}; SFX[3](); say('Vitaj v rebríčku!', 'joy'); dv = {v: 'liga', tab: 'day', p: ''}; render(); await ligaLoad(); return null; }
+function liga() {
+  const m = $('main'), p = dv.p, head = (t, x = '') => `<p class="tag">Rebríček</p><h2>${t}</h2>${x}`, bk = '<p class="row lgr"><button class="t" id="lbk">Späť na rebríček</button></p>', val = id => $(id).value;
+  const NICK = field('lgn', 'Prezývka', 'maxlength="14" autocomplete="username" autocapitalize="off" required'), PW = (l, a) => field('lgp', l, `type="password" autocomplete="${a}" minlength="10" maxlength="100" required`), CODE = field('lgc', 'Kód z e-mailu', 'inputmode="numeric" autocomplete="one-time-code" maxlength="7" required');
+  if (p === 'new') {
+    m.innerHTML = `${head('Zapíš sa do rebríčka')}<form id="lf">${NICK}${PW('Heslo, aspoň 10 znakov', 'new-password')}<button id="gotit" class="wide">Zapísať sa</button></form><p id="cp" role="status"></p><p class="how sm">Ostatní uvidia prezývku a body, nič viac. Nepíš celé meno. Hrať sa dá aj bez účtu.</p><p class="row lgr"><button class="t" id="lbk">Späť</button><button class="t" id="lto">Už mám účet</button></p>`;
+    $('lgn').value = S.nick || ''; $('lto').onclick = () => ligaTo('in');
+    ligaForm(async A => { const k = val('lgn').trim(); return await A.signUp(k, val('lgp')) || ligaIn(k); });
+  } else if (p === 'in') {
+    m.innerHTML = `${head('Prihlás sa')}<form id="lf">${NICK}${PW('Heslo', 'current-password')}<button id="gotit" class="wide">Prihlásiť sa</button></form><p id="cp" role="status"></p><p class="row lgr"><button class="t" id="lbk">Späť</button><button class="t" id="lto">Neviem heslo</button></p>`;
+    $('lgn').value = dv.k || ''; $('lto').onclick = () => { dv.k = val('lgn').trim(); ligaTo('lost'); };
+    ligaForm(async A => { const k = val('lgn').trim(); return await A.signIn(k, val('lgp')) || ligaIn(k); });
+  } else if (p === 'lost') {
+    const s = dv.sent;
+    m.innerHTML = `${head('Nové heslo')}${lg.mail ? `<form id="lf">${s ? `<p class="how sm">Ak je pri prezývke ${esc(s)} e-mail, prišiel naň kód. Pozri aj spam.</p>${CODE}${PW('Nové heslo, aspoň 10 znakov', 'new-password')}` : NICK}<button id="gotit" class="wide">${s ? 'Nastaviť heslo' : 'Poslať kód'}</button></form><p id="cp" role="status"></p>` : ''}<p class="how sm">${lg.mail ? 'Bez e-mailu pri účte ti heslo zmení len autor hry.' : 'Heslo ti zmení autor hry. Napíš mu svoju prezývku.'}</p>${bk}`;
+    if (lg.mail) { if (!s) $('lgn').value = dv.k || ''; ligaForm(async A => { if (s) return await A.reset(s, val('lgc'), val('lgp')) || ligaIn(s); const k = val('lgn').trim(); await A.askCode({kind: 'reset', nick: k}); if (dv?.p === 'lost') { dv.sent = k; render(); } }); }
+  } else if (p === 'me') {
+    const q = lg.me, s = dv.sent;
+    m.innerHTML = `${head(esc(q?.nick || lg.on?.k || ''))}${q?.mail ? q.email ? `<p class="how sm">E-mail na obnovu hesla: ${esc(q.email)} <button class="t" id="lfo">Odobrať</button></p>` : `<form id="lf"><p class="how sm">${s ? `Kód prišiel na ${esc(s)}. Pozri aj spam.` : 'E-mail je dobrovoľný. Použijeme ho, len keď zabudneš heslo.'}</p>${s ? CODE : field('lge', 'E-mail', 'type="email" autocomplete="email" maxlength="254" required')}<button id="gotit" class="wide">${s ? 'Potvrdiť' : 'Poslať kód'}</button></form>` : ''}<p id="cp" role="status"></p><p class="row lgr"><button class="t" id="lou">Odhlásiť sa</button><button class="t" id="lde">Zmazať účet</button></p>${bk}`;
+    if ($('lf')) ligaForm(async A => {
+      if (s) { if (!await A.confirm(val('lgc'))) return 'Kód nesedí alebo už neplatí.'; lg.me = await A.me(); SFX[3](); ligaTo('me'); $('cp').textContent = 'E-mail je pridaný.'; return; }
+      const e = val('lge').trim(), r = await A.askCode({kind: 'add', email: e}); if (r !== 'sent') return {bad: 'Tento e-mail nevyzerá správne.', slow: 'Kódov bolo priveľa. Skús to o hodinu.'}[r] || 'E-mail sa nepodarilo poslať.'; if (dv?.p === 'me') { dv.sent = e; render(); }
+    });
+    if ($('lfo')) $('lfo').onclick = async () => { try { const A = await ligaApi(); await A.forget(); lg.me = await A.me(); ligaTo('me'); } catch { $('cp').textContent = 'Nie je spojenie. Skús to o chvíľu.'; } };
+    const out = f => async () => { try { await (await ligaApi())[f](); } catch { $('cp').textContent = 'Nie je spojenie. Skús to o chvíľu.'; return; } ligaKeep(null); lg.me = null; lg.d = {}; ligaTo(''); ligaLoad(dv.tab); };
+    $('lou').onclick = out('signOut'); sure($('lde'), out('leave'));
+  } else {
+    const d = lg.d[dv.tab], q = d?.me, row = r => `<li class="${r.me ? 'me' : ''}"><b>${r.rank}.</b><span>${esc(r.nick)}</span>${dv.tab === 'day' ? '' : `<small>${r.days} ${r.days === 1 ? 'deň' : r.days < 5 ? 'dni' : 'dní'}</small>`}<b>${r.pts}</b></li>`;
+    m.innerHTML = `<p class="tag">Rebríček</p><div class="lv tabs t3">${[['day', 'Dnes'], ['week', 'Týždeň'], ['all', 'Celkovo']].map(([k, t]) => `<button data-tab="${k}" aria-pressed="${dv.tab === k}">${t}</button>`).join('')}</div>${lg.err ? `<p class="hint">${lg.err}</p>` : ''}${!d ? lg.err ? '' : '<p class="how">Načítavam.</p>' : d.rows.length ? `<ol class="lgt">${d.rows.map(row).join('')}${q && !d.rows.some(r => r.me) ? `<li class="gap" aria-hidden="true">···</li>${row({...q, rank: d.far ? '1000+' : q.rank})}` : ''}</ol>` : '<p class="how">Zatiaľ tu nikto nie je. Môžeš byť na čele.</p>'}${lg.on ? q || S.days[today()]?.fin ? '' : '<p class="how sm">Tvoje body pribudnú, keď dnes dohráš.</p>' : '<button id="lnw" class="wide">Zapísať sa do rebríčka</button>'}${S.days[today()]?.fin ? '' : `<button id="play" class="wide ${lg.on ? '' : 'alt'}">Hrať</button>`}<p class="row lgr">${lg.on ? `<button class="t" id="lme">${lg.me?.mail && !lg.me.email ? 'Účet a e-mail na obnovu hesla' : 'Môj účet'}</button>` : '<button class="t" id="lto">Už mám účet</button>'}</p>`;
+    m.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { dv.tab = x.dataset.tab; render(); ligaLoad(dv.tab); });
+    if ($('play')) $('play').onclick = () => go(today());
+    if ($('lnw')) $('lnw').onclick = () => ligaTo('new');
+    if ($('lto')) $('lto').onclick = async () => { ligaTo('in'); try { lg.mail = await (await ligaApi()).mail(); } catch {} };
+    if ($('lme')) $('lme').onclick = () => ligaTo('me');
+  }
+  if ($('lbk')) $('lbk').onclick = () => { ligaTo(''); ligaLoad(dv.tab); };
 }
 // ---------- babka si pamätá ----------
 // Čo hráč nevedel, sa vráti o 2 dni, potom o 4 a o 7. Najviac dve otázky denne, na ťuknutie a bez bodov.
@@ -1216,7 +1303,7 @@ function menu(o) {
   for (const e of ['stage', 'bar', 'dock', 'panel', 'kb']) $(e).inert = !!o;
   if (!o) { if (was && from?.isConnected) from.focus({preventScroll: true}); return; }
   if (!was) { from = document.activeElement; $('mx').focus({preventScroll: true}); }
-  $('mcp').textContent = ''; $('nck').textContent = S.nick || 'Pridať'; $('fml').hidden = !fam.on; $('fms').textContent = S.fam ? 'Otvoriť' : 'Založiť'; $('fms').disabled = !!twGo || !!Z.x && !Z.x.done; $('nck').disabled = $('cod').disabled = !!twGo || !!Z.x && !Z.x.done;
+  $('mcp').textContent = ''; $('nck').textContent = S.nick || 'Pridať'; $('fml').hidden = !fam.on; $('lgl').hidden = !LIGA; $('lgs').disabled = !!twGo || !!Z.x && !Z.x.done; $('fms').textContent = S.fam ? 'Otvoriť' : 'Založiť'; $('fms').disabled = !!twGo || !!Z.x && !Z.x.done; $('nck').disabled = $('cod').disabled = !!twGo || !!Z.x && !Z.x.done;
   const lock = Z.lv !== null && DAYS[dx].every((_, i) => begun(i));
   $('mlv').innerHTML = lock ? `<p>${lvl(null).n}. Zmeniť sa dá zajtra.</p>` : levels(lvOf(null)) + (Z.lv === null ? '' : '<p class="lvs">Zmena platí od ďalšej veci.</p>'); if (!lock) wireLevels($('mlv'), () => { render(); menu(true); $('mlv').querySelector('[aria-pressed=true]')?.focus({preventScroll: true}); });
   $('snd').textContent = S.snd ? 'Zapnutý' : 'Vypnutý'; $('snd').setAttribute('aria-pressed', S.snd); $('prev').disabled = n === 1;
@@ -1256,6 +1343,7 @@ $('sall').onclick = () => { menu(false); const s = storyNow() || STORIES[0]; dem
 $('bak').onclick = async () => { let c; try { c = await backup(); } catch { return $('mcp').textContent = 'V tomto prehliadači sa záloha nedá vytvoriť.'; } send(`Záloha mojej povaly. V hre otvor Menu, Záloha a kódy, Vložiť kód a vlož túto správu: ${c}`, 'mcp'); };
 $('cod').onclick = () => { menu(false); sv = null; demo = null; openDuel('code'); };
 $('fms').onclick = () => { menu(false); demo = null; openFam(); };
+$('lgs').onclick = () => { menu(false); demo = null; openLiga(); };
 $('nck').onclick = () => { menu(false); sv = null; demo = null; openDuel('nick', n, true); };
 $('kbs').onclick = () => { S.kb = own() ? 'sys' : 'own'; save(); render(); menu(true); };
 $('big').onclick = () => { S.big = !S.big; save(); render(); menu(true); };
@@ -1277,7 +1365,7 @@ function start(h) {
   if (h && DAYS[dx][h.sel]) sel = h.sel;
   aim = look(); if (allDone() && !Z.fin) save();
   draft = (h && h.draft) || '';
-  h && h.said ? say(h.said) : allDone() ? present() || say(feast() || 'Vitaj späť! Svetlo nechávam zapnuté.') : S.intro ? greet() : say(L.hi[dx % 3]); size(); render(); requestAnimationFrame(frame); fromLink(); famInit();
+  h && h.said ? say(h.said) : allDone() ? present() || say(feast() || 'Vitaj späť! Svetlo nechávam zapnuté.') : S.intro ? greet() : say(L.hi[dx % 3]); size(); render(); requestAnimationFrame(frame); fromLink(); famInit(); ligaInit();
 }
 start();
 
