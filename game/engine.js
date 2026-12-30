@@ -213,11 +213,12 @@ function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden || W < 2) return;
   if (ptr && sel === null) aim = {x: (ptr.x - W / 2) / C.k + C.x, y: (ptr.y - H / 2) / C.k + C.y};
+  else if (!calm && !S.intro && sel === null && !dv && !sv) aim = {x: 600 - Math.cos(t / 4200) * 470, y: 400 + Math.sin(t / 2100) * 50}; // pred prvou hrou baterka sama ukáže povalu
   hold(); clock(); const D = DAYS[dx], G = camGoal(), e = calm ? 1 : .085;
   if (!C) C = G;
   C = {k: C.k + (G.k - C.k) * e, x: C.x + (G.x - C.x) * e, y: C.y + (G.y - C.y) * e};
   world.style.transform = `translate(${W / 2 - C.x * C.k}px,${H / 2 - C.y * C.k}px) scale(${C.k})`;
-  let to = aim, r = 150;
+  let to = aim, r = V.w < 520 ? 185 : 165;
   if (sel !== null) {
     const p = D[sel], q = rec(sel), b = best(q), f = focus(p.o), z = OBJ[p.o].z;
     to = {x: f.x + (calm ? 0 : Math.sin(t / 900) * 7) + (b ? 0 : -z * .2), y: f.y + (calm ? 0 : Math.cos(t / 1100) * 5)};
@@ -227,7 +228,7 @@ function frame(t) {
   T.x += (to.x - T.x) * (calm ? 1 : .16); T.y += (to.y - T.y) * (calm ? 1 : .16); T.r += (r - T.r) * (calm ? 1 : .1);
   lamp += ((allDone() && sel === null ? 1 : 0) - lamp) * .04;
   cx.clearRect(0, 0, W, H);
-  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(20,8,32,${.93 - lamp * .8})`; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(20,8,32,${Math.max(.13, (sel === null ? .84 : .9) - count() * .025 - lamp * .8)})`; cx.fillRect(0, 0, W, H);
   cx.globalCompositeOperation = 'destination-out';
   hole(690, 196, 120, .5);
   const lit = count(); for (let i = 0; i < lit; i++) hole(BULB[i][0], BULB[i][1] + 14, 74, .8);
