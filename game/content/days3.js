@@ -283,7 +283,7 @@ Object.entries({
   '8-skel': ['Ako sa po anglicky povie krv?', 'blood', 'blood', 'krv', 'flood', 'blond'],
   '10-pc': ['Ako sa po anglicky povie kráľ?', 'king', 'king', 'kráľ', 'kin', 'ring'],
   '21-skel': ['Ako sa po anglicky povie liek?', 'medicine', 'medicine,drug,medication,cure,remedy', 'liek', 'medal', 'magazine'],
-  '21-chest': ['Ako sa po anglicky povie chrbtica?', 'spine', 'spine,backbone,spinal column', 'chrbtica', 'spin', 'pine'],
+  '21-chest': ['Ako sa po anglicky povie koleso?', 'wheel', 'wheel', 'koleso', 'while', 'whale'],
   '23-globe': ['Modrý pruh je obloha. Ako je obloha po anglicky?', 'sky', 'sky', 'obloha', 'ski', 'skin'],
   '24-skel': ['Ako sa po anglicky povie krvácať?', 'bleed', 'bleed,bleeding', 'krvácať', 'blend', 'breed'],
   '11-globe': ['Maurícius je ostrov. Ako sa povie po anglicky ostrov?', 'island', 'island,isle', 'ostrov', 'Iceland', 'inland'],
