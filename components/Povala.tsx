@@ -23,6 +23,8 @@ export default function Povala() {
       <div id="menu" hidden role="dialog" aria-label="Menu"><div><h2>Povala</h2><button id="mx" className="ic" aria-label="Zavrieť"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <h3>Obtiažnosť</h3><div id="mlv"></div><div className="line"><h3>Zvuk</h3><button id="snd" className="soft"></button></div>
       <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line"><h3>Písmo</h3><button id="big" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
+      <div className="line"><h3>Tréning</h3><button id="trm" className="soft">Precvičiť si</button></div>
+      <div className="line"><h3>Angličtina</h3><button id="sim" className="soft">Vybrať situáciu</button></div>
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
       <div className="line"><h3>Partia</h3><button id="pam" className="soft">Impostor a Opíš to!</button></div>
       <div className="line"><h3>Hádanka</h3><button id="ram" className="soft">Vymyslieť vlastnú</button></div>

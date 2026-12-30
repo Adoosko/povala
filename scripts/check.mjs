@@ -8,6 +8,9 @@ import { CHOICE, WRONG_EN, WRONG_SK } from '../game/content/choice.js';
 import { BLITZ } from '../game/content/blitz.js';
 import { ODD, ORD, PICS, RARE, TIP } from '../game/content/pics.js';
 import { STORIES } from '../game/content/story.js';
+import { EX } from '../game/content/examples.js';
+import { SITS } from '../game/content/situations.js';
+import { NEWS } from '../game/content/news.js';
 
 // Tu je podobné slovo zámer: phishing z fishing, čelo je po anglicky forehead aj cello.
 const MEANT = new Set(['12-pc', '34-chest']);
@@ -51,6 +54,17 @@ for (const k of Object.keys({ ...CHOICE, ...WRONG_EN, ...WRONG_SK })) {
   const [d, o] = k.split('-');
   bad(DAYS[d - 1]?.some((p) => p.o === o), `možnosti ${k} nepatria k žiadnej otázke`);
 }
+
+// Tréning: každé anglické slovo má vetu s medzerou a preklad, situácie a novinky sú úplné.
+DAYS.forEach((day, i) => day.forEach((p) => { const w = p.ask ? p.ask[1] : p.e, x = EX[w]; bad(x && /\{.+\}/.test(x[0]) && x[1], `deň ${i + 1}, ${p.o}: slovu „${w}“ chýba príklad v examples.js`); }));
+bad(new Set(SITS.map((s) => s.id)).size === SITS.length, 'situácia s rovnakým id je tam dvakrát');
+for (const s of SITS) s.l.forEach((l, i) => {
+  const name = `situácia ${s.n}, riadok ${i + 1}`;
+  bad(l.o && l.os && l.a && l.s, `${name}: chýba veta alebo preklad`);
+  bad(l.b ? l.b.length === 3 : l.w.length === 2 && l.w.every((x) => x.length === 2), `${name}: majú tam byť 3 slová navyše alebo 2 zlé odpovede s dôvodom`);
+  if (l.b) for (const w of l.b) bad(!words(l.a).includes(norm(w)), `${name}: slovo navyše „${w}“ je aj v odpovedi`);
+});
+NEWS.forEach((q, i) => bad(q.q && q.o.every(Boolean) && q.f && /\{.+\}/.test(q.e) && q.s && q.w.every(Boolean), `novinka ${i + 1}: niečo chýba`));
 
 // Záhady na seba nadväzujú a majú práve jedného správneho.
 STORIES.forEach((s, i) => {
