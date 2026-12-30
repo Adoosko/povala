@@ -7,10 +7,20 @@ import { BLITZ } from '../game/content/blitz.js';
 import { ODD, ORD, PICS, RARE } from '../game/content/pics.js';
 import { STORIES } from '../game/content/story.js';
 
+// Tu je podobné slovo zámer: phishing z fishing, čelo je po anglicky forehead aj cello.
+const MEANT = new Set(['12-pc', '34-chest']);
 const errors = [];
 const bad = (ok, text) => { if (!ok) errors.push(text); };
 const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+
+// Rovnaké slovo alebo len iná koncovka či pravopis: Kuba a Cuba, baktérie a bacteria.
+function alike(a, b) {
+  if (Math.min(a.length, b.length) < 4) return a === b;
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) row = row.reduce((r, up, j) => (r.push(j ? Math.min(up + 1, r[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i), r), []);
+  return row[b.length] <= Math.max(1, Math.floor(Math.max(a.length, b.length) / 4));
+}
 
 // Každý deň má päť rôznych vecí, zvrat a skrytú otázku.
 bad(TWIST.length >= DAYS.length, `TWIST má ${TWIST.length} položiek, dní je ${DAYS.length}`);
@@ -25,10 +35,11 @@ DAYS.forEach((day, i) => {
     bad(p.a && p.f, `${name}: chýba odpoveď alebo vysvetlivka`);
     // Anglický doplnok sa nesmie pýtať na slovo, ktoré je v otázke alebo v odpovedi.
     const en = p.ask ? p.ask[1] : p.e, shown = words(`${p.q || ''} ${p.a}`);
-    if (en && p.o !== 'trap') for (const w of words(en)) bad(!shown.includes(w), `${name}: anglické „${w}“ už zaznelo, pridaj ask`);
+    if (en && p.o !== 'trap' && !MEANT.has(key)) for (const w of words(en)) bad(!shown.some((t) => alike(t, w)), `${name}: anglické „${w}“ už zaznelo, pridaj ask`);
     if (CHOICE[key]) {
       bad(new Set(CHOICE[key].a.map(norm)).size === CHOICE[key].a.length, `${name}: opakovaná možnosť`);
       bad(CHOICE[key].e.length > 1, `${name}: málo anglických možností`);
+      bad(CHOICE[key].e[0] === (p.ask ? p.ask[1] : p.e), `${name}: prvá anglická možnosť má byť správna odpoveď`);
     }
     const id = norm(`${p.o} ${p.q} ${p.o === 'globe' || p.o === 'chest' ? p.a : ''}`);
     bad(!seen.has(id), `${name}: rovnaká otázka je aj v ${seen.get(id)}`); seen.set(id, name);
@@ -45,6 +56,8 @@ STORIES.forEach((s, i) => {
   bad(s.who.o.filter((o) => o.ok).length === 1, `záhada ${s.t}: správna možnosť má byť jedna`);
   if (next) bad(s.from + s.pieces.length <= next.from, `záhada ${s.t} sa prekrýva s ${next.t}`);
 });
+
+BLITZ.forEach((b) => b.q.forEach((q) => bad(/^[^|]+\|[^|]+$/.test(q), `Bleskovka, ${b.k}: zlý zápis „${q}“`)));
 
 console.log(`Dni ${DAYS.length}, Bleskovka ${BLITZ.reduce((n, b) => n + b.q.length, 0)}, obrázky ${PICS.length}, štvorice ${ODD.length}, poradia ${ORD.length}, vzácne ${RARE.length}, záhady ${STORIES.length}`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
