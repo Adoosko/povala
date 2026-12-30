@@ -183,6 +183,7 @@ const SFX = {
   1: () => { tone(330, 0, .2, 'triangle'); },
   2: () => { tone(392, 0, .18, 'triangle'); tone(523, .12, .28, 'triangle'); },
   3: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .4, 'triangle', .08)),
+  row: l => l.forEach((k, i) => k && tone([0, 294, 392, 523][k] * (1 + i * .06), .3 + i * .15, .3, 'triangle', .04 + k * .012)), // svetlá dňa jedno po druhom
   gem: () => [1319, 1568, 2093].forEach((f, i) => tone(f, i * .07, .35, 'sine', .05))
 };
 
@@ -648,6 +649,7 @@ function nextUp() {
 let glowed = 0; // deň, ktorého svetlá sa už na konci rozsvietili
 function end(D) {
   const gl = glowed !== n; glowed = n;
+  if (gl && ac) SFX.row(D.map((_, i) => light(i)));
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${D.map((_, i) => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${storyTile(gl)}${nextUp()}
    ${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
