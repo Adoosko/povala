@@ -457,6 +457,10 @@ function one(i) { if (trial() || lvOf(i) !== 3 || !choices(DAYS[dx][i]) || S.see
 function open(i) { sel = i; help = false; draft = ''; const r = rec(i); SFX.open(); say(r.done ? 'Toto už máme za sebou.' : rush(i) || one(i) || pick(timed(DAYS[dx][i]) ? L.fast : L.open), 'calm'); ptr = null; render(!touch); }
 function back() { sel = null; help = false; if (rolled && !late()) return roll(); draft = ''; twDone = null; if (twisting()) { say(TWIST[dx].say, TWIST[dx].t === 'mouse' ? 'oh' : 'hmm'); twGo = 0; if (TWIST[dx].t === 'mouse') SFX[0](); return render(true); } const f = allDone(); if (f && !Z.fin) save(); if (!f) aim = nextOne() === undefined ? look() : focus(DAYS[dx][nextOne()].o);
   if (!f || !present()) say(f ? pick(Z.hid ? L.end : L.gem) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
+// Slovo, ktoré sa prekladá v druhej otázke. Pri vlastnej otázke je to úplne iné slovo než v prvej, preto stojí veľké v samostatnej karte.
+const skOf = p => p.ask ? /Ako sa .*?(?:povie|povedia) (?:po anglicky )?(?!po anglicky\?)(.+?)\?/.exec(p.ask[0])?.[1] || p.ask[3] : BASE[p.a] || p.a;
+const HID = {'4-pc': 'Skrýva sa v slove Bluetooth.', '5-radio': 'Skrýva sa v slove ghosting.', '9-radio': 'Skrýva sa v slove spoiler.', '12-pc': 'Vyslovuje sa rovnako ako phishing.'};
+const falseF = p => / nie je (?!to, čo)/.test(p.ask?.[0] || '') ? p.ask[0].split('. ')[0] + '. ' : '';
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
 
 const I = {
@@ -605,10 +609,10 @@ function task(p, i, foc) {
     if (more) $('give').onclick = () => { lockLv(r); Z.r[i] = r; r.g.push({t: '›', l: 0, c: true}); draft = ''; SFX[1](); say(ez ? 'Tu máš, ako sa to začína.' : 'Pozri na ďalšiu stopu.', 'hmm'); save(); render(true); };
     if ($('bet')) $('bet').onclick = () => { Z.bet = on ? null : i; if (!on) say('Trafíš? Dvojnásobok. Inak nič.', 'oh'); save(); render(!touch); };
   } else if (ph === 'e') {
-    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<h2>${p.a}</h2><b class="plus">+${pts(i)}</b></div><p class="ask">${p.ask ? p.ask[0] : 'A po anglicky?'}</p>`;
-    $('po').innerHTML = '<div class="row"><span>Bonus +1</span><button class="t" id="give">Preskočiť</button></div>';
+    $('pq').innerHTML = `<div class="res was"><p>${b === 3 ? '<i aria-hidden="true">✓</i>' : 'Bolo to: '}<b>${p.a}</b></p><b class="plus">+${pts(i)}</b></div><div class="nw"><p><b>${p.ask ? 'Nové slovo' : 'Ešte anglicky'}</b><span>Bonus +1</span></p><h2>Ako sa po anglicky povie <mark>${skOf(p)}</mark></h2>${HID[`${dx + 1}-${p.o}`] ? `<small>${HID[`${dx + 1}-${p.o}`]}</small>` : ''}</div>`;
+    $('po').innerHTML = '<div class="row"><span></span><button class="t" id="give">Preskočiť</button></div>';
   } else {
-    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<div><h2>${p.a}</h2><p class="ask ${r.en === true ? 'yes' : ''}">${r.en === true ? '✓ ' : ''}${en(p)}${talks() ? hear('id="say"', p) : ''}</p></div><b class="plus">+${pts(i)}</b></div><p>${p.f}</p>${dodged(i) || r.fast ? `<p class="hint">${[dodged(i) ? 'Chyták ťa nedostal +2' : '', r.fast ? 'Blesková odpoveď +2' : ''].filter(Boolean).join(', ')}</p>` : ''}`;
+    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<div><h2>${p.a}</h2><p class="ask ${r.en === true ? 'yes' : ''}">${r.en === true ? '✓ ' : ''}${p.ask && ENG[dx].includes(i) ? 'Nové slovo: ' : ''}${en(p)}${talks() ? hear('id="say"', p) : ''}</p></div><b class="plus">+${pts(i)}</b></div><p>${ENG[dx].includes(i) ? falseF(p) : ''}${p.f}</p>${dodged(i) || r.fast ? `<p class="hint">${[dodged(i) ? 'Chyták ťa nedostal +2' : '', r.fast ? 'Blesková odpoveď +2' : ''].filter(Boolean).join(', ')}</p>` : ''}`;
     $('po').innerHTML = '<button id="next" class="wide">Ďalej</button>';
   }
   if (ph === 'x') { if (touch) document.activeElement?.blur?.(); $('next').onclick = forward; if ($('say')) $('say').onclick = () => speak(p.ask ? p.ask[1] : p.e); if (foc && !touch) $('next').focus({preventScroll: true}); return; }
@@ -1211,7 +1215,7 @@ const repTile = () => { const c = due().length; return c ? `<button id="rem" cla
 function openRep() { const q = due(); if (!q.length) return; dv = {v: 'rep', q, i: 0, a: null}; sel = null; draft = ''; SFX.open(); say('Toto sme tu už mali. Vieš to dnes?', 'hmm'); render(true); $('panel').scrollTop = 0; }
 function remind() {
   const m = $('main'), q = dv.q[dv.i], {p, w} = q, o = repOpts(q), a = dv.a;
-  const ask = w === 'e' ? `<h2>${p.ask ? p.ask[0].replace(/^.*?(?:teda nie je|nie je)[^.]*\. /, '') : `Ako sa po anglicky povie „${BASE[p.a] || p.a}“?`}</h2>` : p.clues ? `<ul class="clues">${p.clues.slice(0, 3).map(c => `<li>${c}</li>`).join('')}</ul><h2>Aké slovo to je?</h2>` : p.svg ? `<h2>${p.q}</h2><div class="flag">${p.svg}</div>` : `<h2>${p.q}</h2>`;
+  const ask = w === 'e' ? `<h2>Ako sa po anglicky povie „${skOf(p)}“?</h2>` : p.clues ? `<ul class="clues">${p.clues.slice(0, 3).map(c => `<li>${c}</li>`).join('')}</ul><h2>Aké slovo to je?</h2>` : p.svg ? `<h2>${p.q}</h2><div class="flag">${p.svg}</div>` : `<h2>${p.q}</h2>`;
   m.innerHTML = `<p class="tag">Babka si pamätá, ${dv.i + 1} z ${dv.q.length}</p>${ask}<div id="opt">${shuffled(o, today() * 13 + dv.i).map(t => `<button data-t="${esc(t)}" ${a !== null ? 'disabled' : ''} class="${a !== null && t === o[0] ? 'good' : ''}">${esc(t)}</button>`).join('')}</div>${a !== null ? `<p>${w === 'e' ? p.ask ? en(p) : `${BASE[p.a] || p.a} = ${p.e}` : p.f}</p><button id="gotit" class="wide">${dv.i + 1 < dv.q.length ? 'Ďalej' : 'Hotovo'}</button>` : ''}`;
   $('opt').onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const yes = b.dataset.t === o[0], t = today();
