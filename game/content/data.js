@@ -30,7 +30,7 @@ export const DAYS = [
   {k:'Slovo starých rodičov',q:'„Daj to do šifonéra,“ povie babka. Kam to dáš?',big:'šifonér',
    a:'Do skrine',e:'wardrobe',x:'skrina,skrine,do skrine,satnik',en:'wardrobe,closet',c:'komoda,skrinka,regal,policka,polica,kredenc,zasuvka,suplik,truhlica,vesiak,sekretar',w:'nabytok,izba,spalna,satka,saty,oblecenie,kufor,drevo,predsien',
    n:['Smer sedí, je to v byte.','Si blízko, nábytok to je. Čo sa doň dáva?'],
-   f:'Slovo prišlo z francúzskeho chiffonnier.'}
+   f:'Chiffon je po francúzsky handra. Šifonér je teda skriňa na handry, aj na tie sviatočné.'}
  ],
  [
   {k:'Slovo vnúčat',q:'„Ten chlap je nejaký sus.“ Aký je?',big:'sus',
