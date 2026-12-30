@@ -631,7 +631,7 @@ function week(st) {
 // iPhone má na ploche vlastné prázdne úložisko, preto tam úvod ponúkne vloženie kódu.
 let inst = null;
 const onHome = () => LIVE && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
-if (LIVE) on('beforeinstallprompt', e => { e.preventDefault(); inst = e; });
+if (LIVE) on('beforeinstallprompt', e => { e.preventDefault(); inst = e; if (document.body.dataset.m === 'end') render(); });
 const homeTile = () => inst && !S.home && played() > 2 && n === today() ? '<p class="also in">Povala na ploche telefónu, vždy poruke.<br><button id="hom" class="t">Pridať</button> <button id="hon" class="t">Teraz nie</button></p>' : '';
 // Po dohraní sa ponúkne jedna vec ako tlačidlo, zvyšné len ako odkaz. Hotové sa zhrnú do riadku.
 function nextUp() {
