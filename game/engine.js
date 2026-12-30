@@ -33,7 +33,7 @@ const has = (t, w) => (' ' + t + ' ').includes(' ' + w + ' ');
 const stem = w => w.replace(/^(.{4,}?)(ami|och|ach|iam|am|om|ou|ov|mi|ho|mu|ej|ym|im|[aeiouy])$/, '$1');
 // Preklepy a skloňovanie: porovnáva každý úsek vety s rovnakým počtom slov ako hľadaná odpoveď.
 // Skutočné slová, ktoré sa na odpoveď len podobajú. Nie sú to preklepy.
-const REAL = new Set('inland guest guess grass glass story stone score heartache headache passport password plants pants washing watching string spring stool stroj strop dieta potom handla strava strata straka brada bradka blanka kacka kopka zebrak stolovka hniezda moose house better bitter winner sitter plakat kupat hladky ziadny kobylka tuesday vcela vcera laska bride break physicist pridat'.split(' '));
+const REAL = new Set('thaiwan taiwan tajvan inland guest guess grass glass story stone score heartache headache passport password plants pants washing watching string spring stool stroj strop dieta potom handla strava strata straka brada bradka blanka kacka kopka zebrak stolovka hniezda moose house better bitter winner sitter plakat kupat hladky ziadny kobylka tuesday vcela vcera laska bride break physicist pridat'.split(' '));
 const fold = s => s.replace(/w/g, 'v').replace(/y/g, 'i').replace(/ij(?=[aeiou])/g, 'i'); // detské chyby: westa, nigerija
 const near = (t, w) => {
   if (w.length < 5) return false;
@@ -49,6 +49,7 @@ function judge(p, text) {
   if (!list(p.x).some(w => has(t, w)) && list(p.tr).some(w => has(t, w) || (!p.strict && near(t, w)))) return {l: 0, tr: true, q: p.tq};
   const sets = [[3, list(p.en), true], [3, list(p.x)], [2, list(p.c)], [1, list(p.w + (p.cont ? ',' + CONT[p.cont] : ''))]];
   const Q = p.clues ? '' : norm(p.q), K = p.clues ? norm(p.clues.join(' ')) : '', own = (w, l) => !has(Q, w) && !(l === 1 && has(K, w)); // slovo opísané z otázky nie je odpoveď
+  if (has(Q, t) && t !== norm(p.a)) return {l: 0, q: 'To stojí v otázke. Skús to po svojom.'}; // ani cez podobné slovo
   const far = p.cont ? Object.keys(CONT).filter(k => k !== p.cont).flatMap(k => list(CONT[k])) : [];
   for (const f of p.strict ? [has] : [has, near]) {
     for (const [l, ws, en] of sets) if (ws.some(w => own(w, l) && f(t, w))) return {l, en: !!en, q: p.h[quip]};
@@ -390,6 +391,9 @@ const L = {
   hi: ['Posvieť si a vyber si vec.', 'Prší. Na povalu ako stvorené!', 'Sneží. Poď hore, tu je teplo.'],
   miss: ['Ale kdeže!', 'Kto ti toto nahovoril?', 'To nie, zlatko. Skús ešte.', 'No, odvaha sa cení.', 'Tak to ani dedko nepovedal.'],
   yes: ['No vidíš! To je hlavička!', 'Presne tak! Prilož si koláč.', 'Áno! Hneď je tu veselšie.', 'Správne! Dedko by žasol.', 'Trafa! Ani okuliare som nepotrebovala.', 'No teda, máš to v malíčku!', 'Veru tak. To si zapíšem do kalendára.'],
+  end: ['Teraz je tu ako v obývačke!', 'To sme si dnes posvietili!', 'Aj pavúk si zakrýva oči.', 'Takto pekne tu nebolo od svadby.', 'Vidím každú pavučinu. Zajtra zametám.', 'S tebou je na povale veselo.'],
+  gem: ['Poklad tu ešte niekde je. Pozri sa po povale!', 'Všetko svieti, len poklad nám ušiel. Hľadaj!', 'A poklad? Ten je ešte ukrytý na povale.'],
+  box: ['Pozri, čo som našla v krabici!', 'Toto vypadlo zo starej knihy.', 'Ďalší kúsok! Čo na to povieš?', 'Tak toto mi celé roky ležalo pod nosom.', 'Fúkni prach a pozri sa.'],
   fast: ['Tak čo?', 'Vieš?', 'No, na toto som zvedavá!'],
   open: ['Tak čo?', 'Vieš?', 'No, na toto som zvedavá!', 'Toto bude zaujímavé.', 'Pomaly, nikam sa neponáhľame.'],
   en: ['Very good! Aj ja sa učím.', 'Yes, yes! Pekne.', 'Perfect! To poviem susede.', 'Well done! Už môžeme do Londýna.'],
@@ -405,7 +409,8 @@ const played = () => Object.values(S.days).filter(z => z.fin).length;
 const PROP = () => EASTER.includes(n) ? 'egg' : n === 9 ? 'kings' : dateOf(n) === '14. 2.' ? 'coal' : ''; // nápis kriedou je na rok 2027
 const mode = () => document.body.dataset.m;
 const boom = () => ['31. 12.', '1. 1.'].includes(dateOf(n));
-const look = () => { const i = nextOne(); return i === undefined ? {x: 640, y: 420} : focus(DAYS[dx][i].o); };
+const look = () => { const i = nextOne(); if (/^(31\. 12|1\. 1)\./.test(dateOf(n)) && !count()) return {x: 645, y: 190}; // na prelome roka najprv ohňostroj za oknom
+  return i === undefined ? {x: 640, y: 420} : focus(DAYS[dx][i].o); };
 // Odmena pre Micku. Povie sa raz, v deň, keď ju hráč získa.
 function present() {
   const m = !trial() && allDone() && !blitzing() && [...MICKA].reverse().find(m => m[0] <= played()), k = m && 'm' + m[0];
@@ -432,7 +437,7 @@ function forward() { const s = sel; sel = null; if (rolled && !late() || twistin
 function rush(i) { if (trial() || !timed(DAYS[dx][i]) || S.seen?.tm || rec(i).g.length) return ''; (S.seen ||= {}).tm = 1; return `Do ${limit(i)} sekúnd +2 body!`; }
 function open(i) { sel = i; help = false; draft = ''; const r = rec(i); SFX.open(); say(r.done ? 'Toto už máme za sebou.' : rush(i) || pick(timed(DAYS[dx][i]) ? L.fast : L.open), 'calm'); ptr = null; render(!touch); }
 function back() { sel = null; help = false; if (rolled && !late()) return roll(); draft = ''; twDone = null; if (twisting()) { say(TWIST[dx].say, TWIST[dx].t === 'mouse' ? 'oh' : 'hmm'); twGo = 0; if (TWIST[dx].t === 'mouse') SFX[0](); return render(true); } const f = allDone(); if (f && !Z.fin) save(); if (!f) aim = look();
-  if (!f || !present()) say(f ? pick(['Teraz je tu ako v obývačke!', 'To sme si dnes posvietili!']) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
+  if (!f || !present()) say(f ? pick(Z.hid ? L.end : L.gem) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
 
 const I = {
@@ -564,14 +569,17 @@ function task(p, i, foc) {
   m.dataset.ph = C && ph !== 'x' ? 'c' : ph;
   if ($('hp')) $('hp').onclick = () => { help = true; delete m.dataset.k; render(); };
   if (ph !== 'g' || !timed(p) || !remain(i)) $('tb').innerHTML = ''; else if (!$('tm')) $('tb').innerHTML = timer(limit(), i);
-  const pills = r.g.length ? `<ul class="tries">${r.g.map(g => `<li class="v${g.l}">${esc(g.t)}${bulbs(g.l)}</li>`).join('')}</ul>` : '';
+  let more = false;
+  const pills = r.g.some(g => g.t !== '›') ? `<ul class="tries">${r.g.filter(g => g.t !== '›').map(g => `<li class="v${g.l}">${esc(g.t)}${bulbs(g.l)}</li>`).join('')}</ul>` : '';
   if (ph === 'g') {
     const lf = Math.max(0, tries(p) - r.g.length), free = !r.g.length && Z.bet === null && !plain(), on = Z.bet === i;
     const cl = p.clues ? `<ul class="clues">${p.clues.slice(0, r.g.length + (lvl() === LV[1] ? 2 : 1)).map(c => { const [a, z] = c.split(/: (.*)/); return `<li><b>${a}:</b> ${z}</li>`; }).join('')}</ul>` : '';
+    more = !!p.clues && lf > 1 && r.g.length + (lvl() === LV[1] ? 2 : 1) < p.clues.length; // kým sú stopy, Neviem len odkryje ďalšiu
     const tip = !C && lvl() === LV[1] && r.g.length ? letters(p) : ''; // nad políčkom, aby ju neprekryla klávesnica; pri vlajke nahradí otázku
     $('pq').innerHTML = (tip && !p.svg ? `<p class="hint">${tip}</p>` : '') + (p.clues ? `<h2 class="sr">${p.q}</h2>${cl}` : `<h2>${p.svg && tip || p.q}</h2>${p.svg ? `<div class="flag">${p.svg}</div>` : ''}`);
     if (HOW[p.o].y && !r.g.length && !S.seen?.[seenKey(p)]) $('pq').innerHTML += `<p class="tip">${HOW[p.o].y}</p>`;
-    $('po').innerHTML = `<div class="row"><span class="lf" role="img" aria-label="Zostáva pokusov: ${lf}">${Array.from({length: tries(p)}, (_, k) => `<i class="${k < lf ? '' : 'no'}"></i>`).join('')}</span>${free || on ? `<button class="bet" id="bet" aria-pressed="${on}" ${r.g.length ? 'disabled' : ''}>${on ? C && r.g.length ? 'Stávka prepadla' : `Stavené ${2 * lvl().ex} b` : 'Verím si ×2'}</button>` : ''}<button class="t" id="give">Neviem</button></div>${C ? '' : pills}`;
+    $('po').innerHTML = `<div class="row"><span class="lf" role="img" aria-label="Zostáva pokusov: ${lf}">${Array.from({length: tries(p)}, (_, k) => `<i class="${k < lf ? '' : 'no'}"></i>`).join('')}</span>${free || on ? `<button class="bet" id="bet" aria-pressed="${on}" ${r.g.length ? 'disabled' : ''}>${on ? C && r.g.length ? 'Stávka prepadla' : `Stavené ${2 * lvl().ex} b` : 'Verím si ×2'}</button>` : ''}<button class="t" id="give">${more ? 'Ďalšia stopa' : 'Neviem'}</button></div>${C ? '' : pills}`;
+    if (more) $('give').onclick = () => { lockLv(r); Z.r[i] = r; r.g.push({t: '›', l: 0, c: true}); draft = ''; SFX[1](); say('Pozri na ďalšiu stopu.', 'hmm'); save(); render(true); };
     if ($('bet')) $('bet').onclick = () => { Z.bet = on ? null : i; if (!on) say('Trafíš? Dvojnásobok. Inak nič.', 'oh'); save(); render(!touch); };
   } else if (ph === 'e') {
     $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<h2>${p.a}</h2><b class="plus">+${pts(i)}</b></div><p class="ask">${p.ask ? p.ask[0] : 'A po anglicky?'}</p>`;
@@ -588,7 +596,7 @@ function task(p, i, foc) {
   }
   const inp = !C && wireForm(ph === 'e' ? 'Po anglicky' : own() && Object.keys(S.days).length < 3 && !r.g.length ? 'Píš aj bez dĺžňov' : p.o === 'radio' && /volajú|volá /.test(p.q) ? 'Ich slovo' : HOW[p.o].p, v => ph === 'e' ? english(p, i, r, v) : guess(p, i, r, v));
   const quit = () => { lockLv(r); Z.r[i] = r; if (ph === 'e') r.en = false; else { r.done = true; say(pick(L.give), 'calm'); } draft = ''; save(); render(!touch); };
-  if (ph === 'e') $('give').onclick = quit; else sure($('give'), quit);
+  if (ph === 'e') $('give').onclick = quit; else if (!more) sure($('give'), quit);
   if (foc && !touch) (inp || $('opt').querySelector('button:enabled')).focus({preventScroll: true});
 }
 // Stále rovnaké zamiešanie pre daný deň a úlohu.
@@ -655,9 +663,9 @@ function nextUp() {
 let glowed = 0; // deň, ktorého svetlá sa už na konci rozsvietili
 function end(D) {
   const gl = glowed !== n; glowed = n;
-  if (gl && ac) SFX.row(D.map((_, i) => light(i)));
+  if (gl && ac) SFX.row(byPlace().map(light));
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
-  $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${D.map((_, i) => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${storyTile(gl)}${nextUp()}
+  $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${storyTile(gl)}${nextUp()}
    ${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${homeTile() || (n === today() ? '<p class="cd">Nová povala za <b id="cd"></b></p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>')}`;
   if ($('hom')) { const off = () => { (S.seen ||= {}).home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
@@ -918,7 +926,7 @@ function decode(text) {
 const rivals = (k = n) => (S.duel || {})[k] || [];
 const lit = q => [...q.l].reduce((a, c) => a + +c, 0);
 function challenge() {
-  send(`${S.nick ? S.nick + ' ťa vyzýva na povalu' : 'Výzva na povalu'}, deň ${n}\n${[...mine().l].map(l => ['⚫', '🟠', '🟡', '💡'][l]).join('')} ${lit(mine())} z 15 svetiel\n${LIVE ? `${location.origin}/#v=${encode()}` : `Dohraj deň a v Menu, Záloha a kódy, Vložiť kód vlož túto správu: ${encode()}`}`);
+  send(`${S.nick ? S.nick + ' ťa vyzýva na povalu' : 'Výzva na povalu'}, deň ${n}\n${byPlace().map(i => ['⚫', '🟠', '🟡', '💡'][mine().l[i]]).join('')} ${lit(mine())} z 15 svetiel\n${LIVE ? `${location.origin}/#v=${encode()}` : `Dohraj deň a v Menu, Záloha a kódy, Vložiť kód vlož túto správu: ${encode()}`}`);
 }
 function accept(text) { // vráti správu pre hráča
   const m = decode(text); if (!m) return null;
@@ -1060,7 +1068,7 @@ const repTile = () => { const c = due().length; return c ? `<button id="rem" cla
 function openRep() { const q = due(); if (!q.length) return; dv = {v: 'rep', q, i: 0, a: null}; sel = null; draft = ''; SFX.open(); say('Toto sme tu už mali. Vieš to dnes?', 'hmm'); render(true); $('panel').scrollTop = 0; }
 function remind() {
   const m = $('main'), q = dv.q[dv.i], {p, w} = q, o = repOpts(q), a = dv.a;
-  const ask = w === 'e' ? `<h2>${p.ask ? p.ask[0].replace(/^.*?(?:teda nie je|nie je)[^.]*\. /, '') : `${p.a}. Ako je to po anglicky?`}</h2>` : p.clues ? `<ul class="clues">${p.clues.slice(0, 3).map(c => `<li>${c}</li>`).join('')}</ul>` : p.svg ? `<h2>${p.q}</h2><div class="flag">${p.svg}</div>` : `<h2>${p.q}</h2>`;
+  const ask = w === 'e' ? `<h2>${p.ask ? p.ask[0].replace(/^.*?(?:teda nie je|nie je)[^.]*\. /, '') : `Ako sa po anglicky povie „${BASE[p.a] || p.a}“?`}</h2>` : p.clues ? `<ul class="clues">${p.clues.slice(0, 3).map(c => `<li>${c}</li>`).join('')}</ul>` : p.svg ? `<h2>${p.q}</h2><div class="flag">${p.svg}</div>` : `<h2>${p.q}</h2>`;
   m.innerHTML = `<p class="tag">Babka si pamätá, ${dv.i + 1} z ${dv.q.length}</p>${ask}<div id="opt">${shuffled(o, today() * 13 + dv.i).map(t => `<button data-t="${esc(t)}" ${a !== null ? 'disabled' : ''} class="${a !== null && t === o[0] ? 'good' : ''}">${esc(t)}</button>`).join('')}</div>${a !== null ? `<p>${w === 'e' && p.ask ? en(p) : p.f}</p><button id="gotit" class="wide">${dv.i + 1 < dv.q.length ? 'Ďalej' : 'Hotovo'}</button>` : ''}`;
   $('opt').onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const yes = b.dataset.t === o[0], t = today();
@@ -1114,7 +1122,7 @@ function storyTile(go) {
 function openStory(s = storyNow()) {
   if (!s) return;
   const f = foundIn(s); sel = null; draft = ''; sv = {s, v: stState(s).ok ? 'end' : 'board', k: f.includes(0) && gifted !== s.id ? f[f.length - 1] : 0, q: 0, bad: 0}; // bez prvej stopy by ďalšie nedávali zmysel
-  SFX.open(); say(stState(s).ok ? s.end.b : gifted === s.id ? 'Skoršie stopy som ti odložila. Pozri si ich postupne.' : f.length ? 'Pozri, čo som našla v krabici!' : 'Dohraj povalu a niečo ti ukážem.', 'calm'); gifted = ''; render(true);
+  SFX.open(); say(stState(s).ok ? s.end.b : gifted === s.id ? 'Skoršie stopy som ti odložila. Pozri si ich postupne.' : f.length ? L.box[n % L.box.length] : 'Dohraj povalu a niečo ti ukážem.', 'calm'); gifted = ''; render(true);
 }
 function closeStory() { sv = null; demo = null; draft = ''; if (rolled && !late()) return roll(); if (!twisting()) $('bub').classList.add('quiet'); render(true); }
 function story() {
@@ -1193,13 +1201,14 @@ function menu(o) {
   $('kbl').hidden = !touch; $('kbs').textContent = own() ? 'V hre' : 'V telefóne';
   M.querySelectorAll('.line').forEach(l => { const b = l.querySelector('button'); b.setAttribute('aria-label', `${l.querySelector('h3').textContent}: ${b.textContent}`); });
   $('mcol').textContent = `Zbierka ${S.col.length}`;
-  $('mit').innerHTML = S.col.slice(-12).map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<svg viewBox="0 0 40 40" role="img" aria-label="${q[0]}"><title>${q[0]}</title>${q[1]}</svg>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
+  $('mit').innerHTML = [...S.col].reverse().map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<button data-n="${esc(q[0])}" aria-label="${esc(q[0])}"><svg viewBox="0 0 40 40" aria-hidden="true">${q[1]}</svg></button>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
+  $('mit').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('mit').querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); $('mcol').textContent = `Zbierka ${S.col.length} · ${b.dataset.n}`; };
   const L = words(); $('dic').hidden = !L.length; $('dic').open = false; $('dcs').textContent = `Slovníček ${L.length}`;
-  $('dcl').innerHTML = L.map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${BASE[p.a] || p.a}</b> ${en(p)}${ok ? '' : '<i class="sr"> (nabudúce)</i>'}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span></li>`).join('');
+  $('dcl').innerHTML = L.map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${BASE[p.a] || p.a}</b>${p.ask ? '' : ' ' + en(p)}${ok ? '' : '<i class="sr"> (nabudúce)</i>'}${p.ask ? `<small>Navyše: ${en(p)}</small>` : ''}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span></li>`).join('');
 }
 // Všetko, čo hráč už stretol, od najnovšieho. Aj to, čo nevedel.
 // Slovníček ukazuje základný tvar, hoci odpoveď na otázku bola skloňovaná.
-const BASE = {'Na stolček': 'Stolček', 'Kožu': 'Koža', 'Vestu': 'Vesta', 'Kuchárom': 'Kuchár', 'V kuchynskej skrini': 'Kuchynská skriňa', 'V kabelke': 'Kabelka', 'V bruchu': 'Brucho', 'V telocvični': 'Telocvičňa', 'Do skrine': 'Skriňa', 'Odkaz, teda adresu stránky': 'Odkaz, teda adresa stránky', 'Záclonu alebo záves': 'Záclona alebo záves', 'V skrini': 'Skriňa', 'V župane': 'Župan', 'Sanitku': 'Sanitka', 'Šatku na hlavu': 'Šatka na hlavu', 'Do umývadla': 'Umývadlo', 'Z dôchodku': 'Dôchodok', 'Zásteru': 'Zástera', 'Atmosféru': 'Atmosféra', 'V hrnci': 'Hrniec', 'V komore': 'Komora', 'Skrutku': 'Skrutka', 'Do zásuvky': 'Zásuvka', 'V skrinke': 'Skrinka'};
+const BASE = {'Reštartovať ho': 'Reštartovať', 'Na stolček': 'Stolček', 'Kožu': 'Koža', 'Vestu': 'Vesta', 'Kuchárom': 'Kuchár', 'V kuchynskej skrini': 'Kuchynská skriňa', 'V kabelke': 'Kabelka', 'V bruchu': 'Brucho', 'V telocvični': 'Telocvičňa', 'Do skrine': 'Skriňa', 'Odkaz, teda adresu stránky': 'Odkaz, teda adresa stránky', 'Záclonu alebo záves': 'Záclona alebo záves', 'V skrini': 'Skriňa', 'V župane': 'Župan', 'Sanitku': 'Sanitka', 'Šatku na hlavu': 'Šatka na hlavu', 'Do umývadla': 'Umývadlo', 'Z dôchodku': 'Dôchodok', 'Zásteru': 'Zástera', 'Atmosféru': 'Atmosféra', 'V hrnci': 'Hrniec', 'V komore': 'Komora', 'Skrutku': 'Skrutka', 'Do zásuvky': 'Zásuvka', 'V skrinke': 'Skrinka'};
 function words() {
   const seen = new Set(), out = [];
   for (const k of Object.keys(S.days).map(Number).filter(k => k > 0).sort((a, b) => b - a)) DAYS[(k - 1) % DAYS.length].forEach((p, i) => { const q = S.days[k].r?.[i]; if (q?.done && q.en !== null && q.en !== undefined && !seen.has(p)) { seen.add(p); out.push([p, best(q) === 3]); } });

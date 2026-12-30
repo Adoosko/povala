@@ -162,6 +162,11 @@ HIDDEN.push(...[
 ].map(([n, t, s], i) => ({x: HIDDEN[i].x, y: HIDDEN[i].y, n, t, s})));
 // Uznávané odpovede dní 15 až 42 doplnené po skúške: x = správne, w = smer, c = blízko, e = anglická otázka.
 const MORE_B = {
+  '3-ward': {c: 'nadkolienky,strample', w: 'gate,gaty,spodne pradlo,podvliekacky'},
+  '4-ward': {c: 'pulover,kardigan,vetrovka'},
+  '4-radio': {c: 'ostane sama,ostane sam,zostane sama,zostane sam'},
+  '5-radio': {c: 'odignoroval,odignorovala,vykaslal,vykaslala,zmizol,zmizla,zablokoval,zablokovala'},
+  '5-trap': {c: 'vari,vari obedy,varenie'},
   '15-globe': {x: 'nippon'},
   '15-radio': {x: 'vystatovat,vystatovat sa,vychloubat se,vychlouba se,chlubi sa,chlubi se,chlubit sa,honosi sa,robi sa dolezity,frajerinka,blyska sa,chvastanie,vytahovat sa', e: 'boasting,boasts,boast,brags,flexing,flexes,flex,bragg'},
   '15-chest': {x: 'jazycek,jezik', e: 'tung,tounge'},
@@ -279,6 +284,7 @@ for (const [k, a] of Object.entries({
 // Kde je anglické slovo skoro rovnaké ako slovo z otázky (fraktúra, Kuba), pýta sa doplnok na iné slovo z tej istej témy.
 Object.entries({
   '1-skel': ['Ako sa po anglicky povie zlomený?', 'broken', 'broken', 'zlomený', 'spoken', 'woken'],
+  '3-chest': ['Pero v gauči je pružina. Ako je pružina po anglicky?', 'spring', 'spring,coil', 'pružina', 'string', 'spin'],
   '2-skel': ['Čaká ťa operácia. Ako je operácia po anglicky?', 'surgery', 'surgery,operation', 'operácia', 'sugar', 'surprise'],
   '8-skel': ['Ako sa po anglicky povie krv?', 'blood', 'blood', 'krv', 'flood', 'blond'],
   '10-pc': ['Ako sa po anglicky povie kráľ?', 'king', 'king', 'kráľ', 'kin', 'ring'],
