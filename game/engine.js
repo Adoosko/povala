@@ -141,7 +141,7 @@ function streakDays() {
   return d; // 1 = dohrané, 0 = odpustené
 }
 const streak = () => Object.values(streakDays()).filter(Boolean).length;
-function left() { const [h, m, s] = fmtTime.format(new Date()).split(':').map(Number), t = 86400 - h * 3600 - m * 60 - s; return [t / 3600 | 0, (t / 60 | 0) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':'); }
+function left() { const [h, m, s] = fmtTime.format(new Date()).split(':').map(Number), t = 86400 - h * 3600 - m * 60 - s; return `${t >= 3600 ? (t / 3600 | 0) + ' h ' : ''}${(t / 60 | 0) % 60} min`; }
 const word = n => n === 1 ? 'bod' : n > 1 && n < 5 ? 'body' : 'bodov';
 const pick = a => a[Math.random() * a.length | 0];
 const count = () => DAYS[dx].filter((_, i) => { const r = rec(i); return r.done && r.en !== null; }).length;
@@ -602,15 +602,23 @@ function week(st) {
   const d = streakDays(), mon = weekOf(n) * 7, days = [0, 1, 2, 3, 4, 5, 6].map(i => mon + i);
   return `<div class="wk"><span class="sr">Séria: ${st}</span>${days.map(k => `<i class="${S.days[k]?.fin ? 'on' : d[k] === 0 ? 'half' : ''} ${k === n ? 'now' : ''}">${WD[k % 7]}</i>`).join('')}<b>${st > 1 ? `Séria ${st} ${st < 5 ? 'dni' : 'dní'}` : 'Séria začína'}</b></div>`;
 }
+// Po dohraní sa ponúkne jedna vec ako tlačidlo, zvyšné len ako odkaz. Hotové sa zhrnú do riadku.
+function nextUp() {
+  const rep = repTile(), todo = [[rep, 'rem', 'Babka si pamätá', ''], [Z.y?.r.length !== 2, 'pics', KIND[kind()][0], 'hlavolam'], [!Z.x, 'xtra', 'Bleskovka', `${XT()} sekúnd`]].filter(t => t[0]);
+  const done = [Z.y?.r.length === 2 && `${KIND[kind()][0]} <b>${picSum()} zo 6</b>`, Z.x && `Bleskovka <b>${Z.x.ok} z ${XN}</b>`].filter(Boolean), [a, ...rest] = todo;
+  $('main').more = !!a;
+  return (a ? `<div class="tiles">${a[1] === 'rem' ? rep : `<button id="${a[1]}" class="soft nx"><span>${a[2]}<small>${a[3]}</small></span><i aria-hidden="true">›</i></button>`}</div>` : '')
+    + (rest.length ? `<p class="also">Alebo: ${rest.map(t => `<button id="${t[1]}" class="t">${t[2]}</button>`).join(' ')}</p>` : '') + (done.length ? `<p class="also got">${done.join(' · ')}</p>` : '');
+}
 function end(D) {
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
-  $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div></div>${n === today() ? week(st) : ''}${storyTile()}<div class="two tiles">${Z.x ? `<p class="xr">Bleskovka<b>${Z.x.ok} z ${XN}</b></p>` : `<button id="xtra" class="soft">Bleskovka<small>${XT()} sekúnd</small></button>`}${Z.y?.r.length === 2 ? `<p class="xr">${oddDay() ? 'Čo sem nepatrí' : 'Dva obrázky'}<b>${picSum()} zo 6</b></p>` : `<button id="pics" class="soft">${oddDay() ? 'Čo sem nepatrí' : 'Dva obrázky'}<small>hlavolam</small></button>`}${repTile()}</div>
-   ${famTile()}${duelTile()}${fam.on && S.fam ? '' : '<button id="copy" class="wide">Vyzvať rodinu a priateľov</button>'}<p id="cp" role="status"></p>
+  $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div></div>${n === today() ? week(st) : ''}${storyTile()}${nextUp()}
+   ${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${n === today() ? '<p class="cd">Nová povala za <b id="cd"></b></p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>'}`;
   if ($('bk')) $('bk').onclick = () => go(today());
   if ($('xtra')) $('xtra').onclick = () => { xv = 'in'; SFX.open(); say('Ešte máš silu? Tak rýchlo!', 'joy'); render(true); };
   if ($('sto')) $('sto').onclick = () => openStory();
-  if ($('pics')) $('pics').onclick = () => { pv = true; draft = ''; SFX.open(); say(oddDay() ? 'Niekto sa sem zatúlal!' : 'Pozeraj sa poriadne.', 'hmm'); render(true); };
+  if ($('pics')) $('pics').onclick = () => { pv = true; draft = ''; SFX.open(); picks = []; say(KIND[kind()][1], 'hmm'); render(true); };
   if ($('rep')) $('rep').onclick = () => send(`Povala, deň ${n}, neuznané:\n` + miss.map(([p, t]) => `${p.a}: ${t}`).join('\n'));
   if ($('copy')) $('copy').onclick = () => S.nick === undefined ? openDuel('nick') : challenge();
   if ($('rem')) $('rem').onclick = openRep;
@@ -633,7 +641,7 @@ function blitz() {
     $('no').onclick = closeBlitz; return;
   }
   if (x.done) {
-    m.innerHTML = `<div class="fin"><p class="big">${x.ok}</p><div><h2>z ${XN} otázok</h2><p>Bleskovka</p></div></div><button id="gotit" class="wide">Hotovo</button>
+    m.innerHTML = `<div class="fin"><p class="big">${x.ok}</p><div><h2>z ${XN} otázok</h2><p>Najlepšie: ${Math.max(x.ok, ...Object.values(S.days).map(z => z.x?.done ? z.x.ok : 0))}</p></div></div><button id="gotit" class="wide">Hotovo</button>
      <ul class="learn xl">${x.r.map((v, i) => { const q = blitzQ(i); return `<li><b><span>${q.k}: ${q.q}</span></b><span class="${v ? 'y' : 'z'}">${v ? '✓' : '✕'}</span> ${q.a[0]}</li>`; }).join('')}</ul>`;
     $('gotit').onclick = closeBlitz; return;
   }
@@ -660,11 +668,14 @@ function closeBlitz() { xv = ''; if (rolled && !late()) return roll(); render(tr
 // Dva denne, bez časomiery. Tri pokusy za 3, 2 a 1 bod, po chybách pribúda nápoveda. Z.y = {t: chybné pokusy, r: body}.
 let pv = false, shownPic = false; // shownPic = práve sa ukazuje riešenie
 const picSum = () => (Z.y?.r || []).reduce((a, b) => a + b, 0);
-const picOf = i => { const [a, b, x, hint, f] = PICS[((n - 1 >> 1) + i * 14) % PICS.length]; return {a, b, x: x.split(', '), hint, f, h: f3(x)}; };
+const picOf = i => { const [a, b, x, hint, f] = PICS[(turn() + i * 14) % PICS.length]; return {a, b, x: x.split(', '), hint, f, h: f3(x)}; };
 const f3 = x => /^(Červená|Snehul|Popol)/.test(x) ? 'Ktorá rozprávka to je?' : /^(Slneč|Pršip|Autoš|Náuš|Vodop|Volsk)/.test(x) ? 'Spoj ich do jedného názvu' : 'Jedno slovo, dva významy';
 const pair = q => `<div class="pair" role="img" aria-label="Dva obrázky"><span>${q.a}</span><i>+</i><span>${q.b}</span></div>`;
-const oddDay = (k = n) => k % 2 === 0; // párne dni majú Čo sem nepatrí, nepárne Dva obrázky
-const oddOf = i => { const [w, hint, f] = ODD[(n - 2 + i) % ODD.length]; return {w, hint, f}; };
+// Hlavolam dňa: obrázky, čo sem nepatrí, zoraď to. Každý má v 42 dňoch 14 kôl bez opakovania.
+const kind = (k = n) => { k = (k - 1) % 42 + 1; return k < 3 ? ['pic', 'odd'][k - 1] : ['ord', 'pic', 'odd'][k % 3]; };
+const turn = () => { const k = (n - 1) % 42 + 1; return k < 3 ? 0 : kind() === 'ord' ? k / 3 - 1 : Math.floor((k - 1) / 3); };
+const KIND = {pic: ['Dva obrázky', 'Pozeraj sa poriadne.'], odd: ['Čo sem nepatrí', 'Niekto sa sem zatúlal!'], ord: ['Zoraď to', 'Pomôžeš mi s poriadkom?']};
+const oddOf = i => { const [w, hint, f] = ODD[(turn() * 2 + i) % ODD.length]; return {w, hint, f}; };
 // Dve štvorice, na každú dva pokusy za 3 a 1 bod. Stav je rovnaký ako pri obrázkoch.
 function odd() {
   const m = $('main'), y = Z.y;
@@ -686,8 +697,41 @@ function odd() {
     say(pick(L.miss), 'oh'); save(); render(true);
   };
 }
+// Štyri veci sa ťukajú v poradí. Dva pokusy: 6 a 3 body. Po chybe ostane na mieste to, čo sedí. Z.y.t = poradie z prvého pokusu.
+let picks = [];
+function order() {
+  const m = $('main'), y = Z.y, [q, w, cap, f] = ORD[turn() % ORD.length];
+  if (!y) {
+    m.innerHTML = `<p class="tag">Extra kolo</p><h2>Zoraď to</h2><p class="how">Ťukaj na veci v správnom poradí. Ďalším ťuknutím sa vec vráti. Máš dva pokusy.</p>
+     <div class="ex"><p>Príklad: od najmenšieho</p><div><b>Myš, pes, slon</b></div></div><button id="gotit" class="wide">Začať</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
+    $('gotit').onclick = () => { Z.y = {t: [], r: []}; picks = []; SFX.open(); save(); render(true); };
+    $('no').onclick = closePic; return;
+  }
+  if (y.r.length === 2 && !shownPic) return closePic();
+  if (shownPic) {
+    m.innerHTML = `<p class="tag">Zoraď to</p><div class="res"><h2>${q}</h2><b class="plus">+${picSum()}</b></div><ol class="ord">${w.map((t, i) => `<li><b>${t}</b>${cap[i] ? `<span>${cap[i]}</span>` : ''}</li>`).join('')}</ol><p>${f}</p><button id="gotit" class="wide">Hotovo</button>`;
+    $('gotit').onclick = () => { shownPic = false; closePic(); }; return;
+  }
+  const first = y.t[0] ? [...y.t[0]].map(Number) : null, fix = first ? first.map((v, i) => v === i) : [];
+  for (let i = 0; i < 4; i++) if (fix[i]) picks[i] = i; else picks[i] ??= null;
+  const seq = shuffled([0, 1, 2, 3], n * 7), mix = seq.every((v, i) => v === i) ? [2, 0, 3, 1] : seq;
+  m.innerHTML = `<p class="tag">Zoraď to</p><h2>${q}</h2>${first ? `<p class="hint">Na správnom mieste: ${fix.filter(Boolean).length} zo 4.</p>` : ''}<div id="opt" class="ordb">${mix.map(v => { const at = picks.indexOf(v); return `<button data-v="${v}" ${fix[v] ? 'disabled' : ''} class="${at < 0 ? '' : 'on'} ${fix[v] ? 'good' : ''}" aria-label="${w[v]}${at < 0 ? '' : `, ${at + 1}. v poradí`}"><i>${at < 0 ? '' : at + 1}</i>${w[v]}</button>`; }).join('')}</div><div class="row"><span class="lf" role="img" aria-label="Zostáva pokusov: ${first ? 1 : 2}">${[0, 1].map(j => `<i class="${j < (first ? 1 : 2) ? '' : 'no'}"></i>`).join('')}</span></div>`;
+  $('opt').onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const v = +b.dataset.v, at = picks.indexOf(v);
+    if (at >= 0) { picks[at] = null; SFX[0](); return render(true); }
+    picks[picks.indexOf(null)] = v; SFX[1]();
+    if (picks.includes(null)) return render(true);
+    const good = picks.every((v, i) => v === i), o = picks.join(''); picks = [];
+    if (!good && !first) { y.t = [o]; SFX[0](); buzz([60, 40, 60]); say(pick(L.miss), 'oh'); save(); return render(true); }
+    y.r = good ? first ? [2, 1] : [3, 3] : [0, 0]; y.t = []; shownPic = true;
+    if (good) { SFX[3](); burst(600, 300); say(pick(L.yes), 'joy'); } else { SFX[0](); say(pick(L.give), 'calm'); }
+    save(); render(true); if (good) pop('+' + picSum());
+  };
+}
 function picture() {
-  if (oddDay()) return odd();
+  if (kind() === 'odd') return odd();
+  if (kind() === 'ord') return order();
   const m = $('main'), y = Z.y;
   if (!y) {
     m.innerHTML = `<p class="tag">Extra kolo</p><h2>Dva obrázky, jedno slovo</h2><p class="how">Nájdi slovo, ktoré patrí k obom obrázkom. Na každý hlavolam máš tri pokusy.</p>
@@ -774,7 +818,7 @@ function duel() {
   }
   const k = dv.n, D = DAYS[(k - 1) % DAYS.length], done = dayDone(k), rows = [...(done ? [mine(k)] : []), ...rivals(k)].sort((a, b) => lit(b) - lit(a));
   const cell = l => `<i class="lb l${l}" aria-label="${l} z 3"></i>`;
-  m.innerHTML = `<p class="tag">Výzva, deň ${k}</p><h2>${done ? 'Kto svieti najviac' : 'Najprv dohraj povalu'}</h2>${done ? `<div class="duel" role="table"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${LV[q.lv].n}</small></span>${[...q.l].map(cell).join('')}<b>${lit(q)}</b></div>`).join('')}</div>${rows.some(q => q.b >= 0 || q.p >= 0) ? `<p class="how sm">${rows.filter(q => q.b >= 0 || q.p >= 0).map(q => `<b>${esc(q.k)}:</b> ${[q.b >= 0 ? `bleskovka ${q.b}` : '', q.p >= 0 ? `${oddDay(k) ? 'nepatrí' : 'obrázky'} ${q.p}` : ''].filter(Boolean).join(', ')}`).join('<br>')}</p>` : ''}` : `<p class="how">Čaká: ${rivals(k).map(q => esc(q.k)).join(', ')}. Porovnanie uvidíš po dohraní.</p>`}<button id="gotit" class="wide">${done ? 'Hotovo' : 'Hrať'}</button>`;
+  m.innerHTML = `<p class="tag">Výzva, deň ${k}</p><h2>${done ? 'Kto svieti najviac' : 'Najprv dohraj povalu'}</h2>${done ? `<div class="duel" role="table"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${LV[q.lv].n}</small></span>${[...q.l].map(cell).join('')}<b>${lit(q)}</b></div>`).join('')}</div>${rows.some(q => q.b >= 0 || q.p >= 0) ? `<p class="how sm">${rows.filter(q => q.b >= 0 || q.p >= 0).map(q => `<b>${esc(q.k)}:</b> ${[q.b >= 0 ? `bleskovka ${q.b}` : '', q.p >= 0 ? `${{pic: 'obrázky', odd: 'nepatrí', ord: 'zoradenie'}[kind(k)]} ${q.p}` : ''].filter(Boolean).join(', ')}`).join('<br>')}</p>` : ''}` : `<p class="how">Čaká: ${rivals(k).map(q => esc(q.k)).join(', ')}. Porovnanie uvidíš po dohraní.</p>`}<button id="gotit" class="wide">${done ? 'Hotovo' : 'Hrať'}</button>`;
   $('gotit').onclick = () => done || k === n ? closeDuel() : go(k);
 }
 async function openCode(t) {
