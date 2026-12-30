@@ -6,7 +6,8 @@ export const OBJ = {
   globe: {n:'Glóbus',   x:868,  y:582, f:-128, z:320},
   radio: {n:'Magnetofón', x:1056, y:500, f:-50, z:300},
   chest: {n:'Truhlica', x:985,  y:676, f:-62,  z:320},
-  trap:  {n:'Pasca',    x:660,  y:668, f:-16,  z:240}
+  trap:  {n:'Pasca',    x:660,  y:668, f:-16,  z:240},
+  bag:   {n:'Ruksak',   x:748,  y:606, f:-62,  z:260}
 };
 export const DRAW = {
 pc: `<path fill="#7a4a28" d="M-88-62H88V0H-88z"/><path fill="#5f371c" d="M-88-62H88v6H-88zM-88-32H88v4H-88zM60-62h28V0H60z"/><path stroke="#3f2210" stroke-width="3" d="M-60-56V0M0-56V0"/>
@@ -38,6 +39,13 @@ chest: `<path fill="#0005" d="M-104-4h214l12 11h-236z"/>
  <g class="onn"><path fill="#4a2413" d="M-98-74h196l-10-54q-88-18-176 0z"/><path fill="#ffdf70" d="M-90-74q14-26 34-14 14-24 38-8 18-20 40-2 22-16 38 4 18-8 30 20z"/><path fill="url(#gold)" d="M-60-78a11 11 0 0 1 22 0zM10-78a13 13 0 0 1 26 0z"/><path fill="#e84a8a" d="m-14-96 10-9 10 9-10 14z"/><path fill="#5fd0c0" d="m52-92 8-7 8 7-8 12z"/></g>
  <g class="off"><path fill="url(#wood)" d="M-98-74v-14q0-38 40-38H58q40 0 40 38v14z"/><path fill="url(#w3)" d="M62-126q36 4 36 38v14H70v-14q0-30-8-38z"/><path fill="url(#gold)" d="M-66-126h14v52h-14zM52-126h14v52H52z"/></g>
  <path fill="url(#w1)" d="M-98-74H98V0H-98z"/><path fill="#6d3719" d="M70-74h28V0H70zM-98-40h196v4H-98z"/><path fill="url(#gold)" d="M-98-76H98v9H-98zM-66-67h14V0h-14zM52-67h14V0H52z"/><path fill="#b07a2a" d="M-98-10H98V0H-98z"/><path fill="#f3cf73" d="M-15-82h30v32q-15 12-30 0z"/><path fill="#4a2413" d="M-4-70a4 4 0 1 1 8 0l2 12H-6z"/>`,
+bag: `<path fill="none" stroke="#5b2c16" stroke-width="7" stroke-linecap="round" d="M-16-116q16-22 32 0"/>
+ <rect x="-52" y="-134" width="104" height="26" rx="13" fill="#3f7d8a"/><path fill="#2f6270" d="M-52-121a13 13 0 0 1 13-13v26a13 13 0 0 1-13-13zM39-134a13 13 0 0 1 0 26z"/><circle cx="-41" cy="-121" r="5" fill="#8fc6cf"/><circle cx="43" cy="-121" r="5" fill="#8fc6cf"/>
+ <path fill="#6f7d3a" d="M-46-96q4-16 24-16h44q20 0 24 16l6 84q0 12-12 12h-80q-12 0-12-12z"/><path fill="#566129" d="M24-112q20 0 22 16l6 84q0 12-12 12H22q10-60 2-112z"/>
+ <path fill="#83924a" d="M-48-98q4-16 26-16h44q22 0 26 16l2 30q-50 18-100 0z"/><path stroke="#5b2c16" stroke-width="6" d="M-24-110v58M24-110v58"/><g fill="#e0b04a"><path d="M-30-62h12v12h-12zM18-62h12v12H18z"/></g>
+ <path fill="#5f6b30" d="M-32-44h64v32q0 6-6 6h-52q-6 0-6-6z"/><path stroke="#83924a" stroke-width="3" d="M-32-34h64"/><path fill="#fff" d="M-9-28H9v8q0 8-9 12-9-4-9-12z"/><path fill="#c8282a" d="M-7-26H7v6q0 6-7 10-7-4-7-10z"/><path stroke="#fff" stroke-width="2" d="M0-25v11M-4-22h8M-5-18.500H5"/>
+ <g class="off"><path fill="none" stroke="#d9c6a0" stroke-width="2" d="M50-70q10 14 2 30"/><path fill="#b9763f" d="M46-42h12v14H46z"/></g>
+ <g class="onn"><path fill="#fff3d3" d="M-44-108 -30-150l16 6 16-6 14 4-6 38z"/><path fill="none" stroke="#c8282a" stroke-width="2.500" stroke-dasharray="4 4" d="M-32-120q12-20 24-8t20-12"/><path fill="#ffe27a" d="M52-46a10 10 0 1 1 .1 0z"/></g>`,
 trap: `<path fill="#0004" d="M-62-1H66l4 6H-66z"/><path fill="url(#card)" d="m-52-14 108-0 8 14H-62z"/><path fill="#94683d" d="M-62 0H64v5H-62z"/><path fill="none" stroke="#aab4bf" stroke-width="4" d="M4-8h42v-8H4"/><circle cx="4" cy="-9" r="5" fill="#6a7078"/>
  <g class="off"><path fill="#ffcf4a" d="m-44-12 26-18 6 18z"/><path fill="url(#gold)" d="M-44-12h32v5h-32z"/><circle cx="-24" cy="-17" r="3" fill="url(#gold)"/></g>
  <g class="onn mouse"><path fill="none" stroke="#d9a3ac" stroke-width="4" d="M-96-8q-24-2-22-24"/><ellipse cx="-76" cy="-16" rx="26" ry="16" fill="#9aa0ab"/><circle cx="-58" cy="-32" r="9" fill="#d9a3ac"/><circle cx="-54" cy="-18" r="3" fill="#111"/><path fill="#ffcf4a" d="m-50-8 20-14 5 14z"/></g>`

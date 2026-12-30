@@ -2,6 +2,7 @@ import { CONT, DAYS, HIDDEN, TWIST, START } from './content/days.js';
 import { CHOICE, WRONG_EN, WRONG_SK } from './content/choice.js';
 import './content/days2.js';
 import './content/days3.js';
+import './content/days4.js';
 import { BLITZ } from './content/blitz.js';
 import { PICS, ODD, ORD, RARE, TIP, TEASE } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
@@ -211,8 +212,8 @@ function speak(t) { try { synth.cancel(); const u = new SpeechSynthesisUtterance
 // ---------- svet a kamera ----------
 const stage = $('stage'), cv = $('cv'), cx = cv.getContext('2d'), world = $('world');
 world.innerHTML = buildScene();
-const SH = {pc: 100, skel: 70, ward: 120, globe: 82, radio: 92, chest: 112, trap: 68};
-$('objs').innerHTML = ['pc', 'skel', 'ward', 'globe', 'radio', 'trap', 'chest'].map(k => `<g data-o="${k}" transform="translate(${OBJ[k].x} ${OBJ[k].y})"><ellipse cy="2" rx="${SH[k]}" ry="${k === 'trap' ? 7 : 14}" fill="url(#shd)"/><g class="in">${DRAW[k]}</g></g>`).join('');
+const SH = {pc: 100, skel: 70, ward: 120, globe: 82, radio: 92, chest: 112, trap: 68, bag: 58};
+$('objs').innerHTML = ['pc', 'skel', 'ward', 'globe', 'radio', 'trap', 'bag', 'chest'].map(k => `<g data-o="${k}" transform="translate(${OBJ[k].x} ${OBJ[k].y})"><ellipse cy="2" rx="${SH[k]}" ry="${k === 'trap' ? 7 : 14}" fill="url(#shd)"/><g class="in">${DRAW[k]}</g></g>`).join('');
 let ptr = null, W = 1, H = 1, T = {x: 640, y: 420, r: 130}, aim = {x: 640, y: 420}, C = null, flick = 0, flash = 0, lamp = 0, dirty = true;
 const dust = Array.from({length: 46}, () => ({x: Math.random() * 1200, y: Math.random() * 700, s: Math.random() * 1.8 + .8, p: Math.random() * 7}));
 const spark = [];
@@ -375,14 +376,14 @@ stage.onclick = e => {
 // Živá povala: keď je deň hotový, veci na ťuknutie zahrajú a pohnú sa. Bez textu a bez tlačidiel.
 const TUNE = {
   radio: [[392, 330, 392, 330, 440, 392, 330], [523, 587, 659, 523, 659, 587, 523], [330, 392, 494, 440, 392, 330, 294]],
-  skel: [[196, 0, 247, 196, 294]], globe: [[523, 659, 784, 988, 1175]], pc: [[880, 1175, 880, 1568]], ward: [[147, 131, 165]], trap: [[90, 1200]], chest: [[784, 988, 1319, 1568]]
+  skel: [[196, 0, 247, 196, 294]], globe: [[523, 659, 784, 988, 1175]], pc: [[880, 1175, 880, 1568]], ward: [[147, 131, 165]], trap: [[90, 1200]], chest: [[784, 988, 1319, 1568]], bag: [[392, 440, 523, 587, 784], [523, 494, 440, 392, 523]]
 };
 const MOVE = {
   radio: ['translateY(0)', 'translateY(-14px) rotate(-3deg)', 'translateY(0)', 'translateY(-14px) rotate(3deg)', 'translateY(0)', 'translateY(-8px)', 'none'],
   skel: ['none', 'translateY(-34px) rotate(-7deg)', 'rotate(6deg)', 'translateY(-34px) rotate(7deg)', 'rotate(-6deg)', 'none'],
   globe: ['none', 'rotate(-9deg)', 'rotate(9deg)', 'rotate(-5deg)', 'none'], pc: ['none', 'scale(1.05,.95)', 'scale(.96,1.05)', 'none'],
   ward: ['none', 'skewX(-4deg)', 'skewX(4deg)', 'none'], trap: ['none', 'translateY(-46px) rotate(14deg)', 'translateY(0) rotate(-4deg)', 'none'], chest: ['none', 'translateY(-16px)', 'scale(1.04,.94)', 'none'],
-  cat: ['none', 'translateY(-14px)', 'scale(1.06,.94)', 'none']
+  bag: ['none', 'translateY(-22px) rotate(-6deg)', 'translateY(0)', 'translateY(-14px) rotate(6deg)', 'none'], cat: ['none', 'translateY(-14px)', 'scale(1.06,.94)', 'none']
 };
 let busyT = 0, tuneN = 0;
 function hop(el, k, ms = 900) {
@@ -482,7 +483,7 @@ const HID = {'2-pc': 'Boli na tých obrázkoch.', '4-pc': 'Skrýva sa v slove Bl
 const link = p => { const s = HID[`${dx + 1}-${p.o}`] || /^(?!Ako |A ako |Aká |Z ktorého )(.+?[.?!])\s/.exec(p.ask?.[0] || '')?.[1]; return s ? `<small>${s}</small>` : ''; };
 const HINT = {'7-ward': 'Hlavné slovo sa začína na S.', '9-radio': 'Stačí jedno slovo na K.', '17-radio': 'Stačí jedno slovo na S.', '34-radio': 'Nie je pri niečom na P.'}; // kde by prvé písmeno nepomohlo
 // Preklad prvého slova z pasce ostáva pri druhej otázke na očiach. Kľúč je deň sady.
-const TRAPW = {2: 'eventually = nakoniec, napokon', 5: 'chef = kuchár', 7: 'fabric = látka', 9: 'sensible = rozumná', 11: 'gymnasium = telocvičňa', 14: 'actual = skutočný', 16: 'closet = skriňa', 18: 'ambulance = sanitka', 21: 'pension = dôchodok', 22: 'dress = šaty', 24: 'promotion = povýšenie', 25: 'billion = miliarda', 26: 'novel = román', 28: 'control = ovládať', 29: 'preservative = konzervant', 31: 'brave = statočný', 32: 'list = zoznam', 33: 'pasta = cestoviny', 35: 'cabinet = skrinka', 36: 'paragraph = odsek', 37: 'hazard = riziko', 39: 'receipt = pokladničný blok', 40: 'host = hostiteľ', 42: 'sympathetic = súcitný'};
+const TRAPW = {2: 'eventually = nakoniec, napokon', 5: 'chef = kuchár', 7: 'fabric = látka', 9: 'sensible = rozumná', 11: 'gymnasium = telocvičňa', 14: 'actual = skutočný', 16: 'closet = skriňa', 18: 'ambulance = sanitka', 21: 'pension = dôchodok', 22: 'dress = šaty', 24: 'promotion = povýšenie', 25: 'billion = miliarda', 26: 'novel = román', 28: 'control = ovládať', 29: 'preservative = konzervant', 31: 'brave = statočný', 32: 'list = zoznam', 33: 'pasta = cestoviny', 35: 'cabinet = skrinka', 36: 'paragraph = odsek', 37: 'hazard = riziko', 39: 'receipt = pokladničný blok', 40: 'host = hostiteľ', 42: 'sympathetic = súcitný', 43: 'physician = lekár', 44: 'traffic = premávka', 45: 'evidence = dôkaz', 47: 'argument = hádka', 48: 'transparent = priehľadný', 49: 'lecture = prednáška', 51: 'desk = písací stôl', 52: 'caution = pozor', 54: 'genial = srdečný', 55: 'fraction = zlomok'};
 const known = (p, d = dx) => p.o === 'trap' && TRAPW[d + 1] || p.a;
 const falseF = p => / nie je (?!to, čo)/.test(p.ask?.[0] || '') ? p.ask[0].split('. ')[0] + '. ' : '';
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
@@ -491,7 +492,8 @@ const I = {
   x: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>',
   go: '<svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg>'
 };
-const CROP = {pc: '-100 -212 200 216', skel: '-62 -362 124 134', ward: '-122 -352 244 366', globe: '-36 -218 134 148', radio: '-94 -130 188 142', chest: '-108 -138 216 150', trap: '-72 -58 144 74'};
+const CROP = {pc: '-100 -212 200 216', skel: '-62 -362 124 134', ward: '-122 -352 244 366', globe: '-36 -218 134 148', radio: '-94 -130 188 142', chest: '-108 -138 216 150', trap: '-72 -58 144 74', bag: '-66 -134 132 144'};
+const BAGDAY = 43; // ruksak pribudol 9. 2. 2027, dovtedy na povale nestojí
 const PLAIN = o => DRAW[o].replace(/ id="ld"/, '');
 
 function render(foc) {
@@ -502,6 +504,7 @@ function render(foc) {
   $('dn').textContent = trial() ? `Skúška, deň ${n}` : `Deň ${n}`; $('ln').textContent = lvl().n; $('sc').innerHTML = `${lights()}<small> z 15</small>`; $('sc').setAttribute('aria-label', `${lights()} z 15 svetiel`);
   $('wx').innerHTML = WX[boom() ? 0 : dx % 3]; $('fst').innerHTML = PROPS[PROP()] || ''; $('cx').innerHTML = MICKA.filter(m => played() >= m[0]).map(m => m[2]).join('');
   document.querySelectorAll('#objs [data-o]').forEach(g => { const i = D.findIndex(p => p.o === g.dataset.o); g.classList.toggle('on', i >= 0 && best(rec(i)) === 3); });
+  document.querySelector('#objs [data-o="bag"]').style.display = n < BAGDAY ? 'none' : '';
   document.querySelectorAll('.blb').forEach((b, i) => b.classList.toggle('lt', i < litN()));
   const got = S.col.map(id => { const [d, k] = id.slice(1).split('-').map(Number); return id[0] === 'h' ? {h: HIDDEN[d]?.s} : {p: DAYS[d]?.[k]?.it[1]}; });
   $('items').innerHTML = got.filter(g => g.p).slice(-15).map((g, i) => { const [x, y] = slot(i / 5 | 0, i % 5); return `<svg x="${x - 14}" y="${y - 31}" width="30" height="30" viewBox="0 0 40 40">${g.p}</svg>`; }).join('') + got.filter(g => g.h).slice(-5).map((g, i) => `<svg x="${598 + i * 36}" y="262" width="30" height="30" viewBox="0 0 40 40">${g.h}</svg>`).join('');
@@ -538,7 +541,8 @@ const HOW = {
   skel: {s: 'Lekár', t: 'Reč lekárov', d: 'Povedz to bežnými slovami.', q: 'rinitída', e: ['nos', 'kašeľ', 'nádcha'], p: 'Bežné slovo'},
   pc: {s: 'IT', t: 'IT zo života', d: 'Odpovedz krátko, stačí slovo či dve.', q: 'Čo pripojíš k mailu?', e: ['počítač', 'súbor', 'príloha'], p: 'Slovo či dve'},
   chest: {s: 'Stopy', t: 'Štyri stopy', d: 'Všetky stopy vedú k jednému slovu. Po každej chybe pribudne ďalšia.', q: 'Je to vták. Stojí na stavbe.', e: ['stroj', 'bocian', 'žeriav'], p: 'Ktoré slovo to je?', y: 'Po každej chybe pribudne ďalšia stopa.'},
-  trap: {s: 'English', t: 'Pasca v angličtine', d: 'Anglické slovo vyzerá ako slovenské, no znamená niečo iné. Napíš po slovensky, čo naozaj znamená.', q: 'pathetic', e: ['smutný', 'slabý', 'úbohý'], p: 'Význam po slovensky', y: 'Slovo vyzerá ako slovenské, no znamená niečo iné.'}
+  trap: {s: 'English', t: 'Pasca v angličtine', d: 'Anglické slovo vyzerá ako slovenské, no znamená niečo iné. Napíš po slovensky, čo naozaj znamená.', q: 'pathetic', e: ['smutný', 'slabý', 'úbohý'], p: 'Význam po slovensky', y: 'Slovo vyzerá ako slovenské, no znamená niečo iné.'},
+  bag: {s: 'Výlet', t: 'Výlet po Slovensku', d: 'Hory, zvieratá, jedlo aj zvyky. Odpovedz krátko.', q: 'Kde pramení Hron?', e: ['Slovensko', 'Tatry', 'Kráľova hoľa'], p: 'Slovo či dve'}
 };
 const seenKey = p => choices(p) ? p.o + 'c' : p.o;
 const bulbs = l => `<span class="bu" role="img" aria-label="${['vedľa', 'správny smer', 'blízko', 'presne'][l]}">${[1, 2, 3].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;

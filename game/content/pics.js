@@ -169,4 +169,18 @@ export const TEASE = [
   'príde hádanka na dlhý večer.',
   'príde vlajka, čo vonia morom.',
   'príde poklad, čo sa naozaj ligoce.',
+  'príde niečo sladké a mastné. A zadarmo.',
+  'sa vylezie na najvyšší štít.',
+  'príde vlajka zeleného ostrova.',
+  'kto má slabý internet, bude vo výhode.',
+  'príde zvieratko, čo prespí celú zimu.',
+  'príde slovo pre najlepšiu kamarátku.',
+  'bude treba poznať náš znak.',
+  'sa ide do jaskyne. Vezmi si bundu.',
+  'príde vlajka krajiny, kde za peniaze prší.',
+  'bude babka naliehať. Furt.',
+  'príde najslávnejší zbojník.',
+  'pôjdeme na huby. Opatrne.',
+  'sa bude nalievať z črpáka.',
+  'niekto priletí až z Afriky.'
 ];

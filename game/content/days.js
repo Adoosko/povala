@@ -4,7 +4,7 @@ import { CONT, DAYS, EXTRA, HIDDEN, TWIST } from './data.js';
 // Ďalšie dni sú v days2.js. Nové sady pridávaj vždy na koniec, aby sa nezmenilo poradie už odohraných dní.
 CONT.amerika = 'amerika,america,juzna amerika,severna amerika,stredna amerika,latinska amerika,karibik,argentina,bolivia,brazilia,cile,ekvador,guyana,kolumbia,paraguaj,peru,surinam,uruguaj,venezuela,mexiko,kuba,jamajka,haiti,dominikanska republika,panama,kostarika,nikaragua,honduras,guatemala,salvador,belize,bahamy,barbados,trinidad,kanada,usa,spojene staty';
 CONT.afrika += ',pobrezie slonoviny,slonovina';
-const KIND = {globe:'Vlajka', skel:'Reč lekárov', pc:'IT zo života', ward:'Slovo starých rodičov', chest:'Jedno slovo, viac svetov', radio:'Slovo vnúčat', trap:'Pasca v angličtine'};
+const KIND = {globe:'Vlajka', skel:'Reč lekárov', pc:'IT zo života', ward:'Slovo starých rodičov', chest:'Jedno slovo, viac svetov', radio:'Slovo vnúčat', trap:'Pasca v angličtine', bag:'Výlet po Slovensku'};
 const fl = (w, h, s, l) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
 const bar = (x, y, w, h, c) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`;
 const ICO = {

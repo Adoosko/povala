@@ -1,6 +1,7 @@
 // Kontrola obsahu. Spusti po každej zmene v game/content: npm run check
 import '../game/content/days2.js';
 import '../game/content/days3.js';
+import '../game/content/days4.js';
 import { readFileSync } from 'node:fs';
 import { DAYS, HIDDEN, START, TWIST } from '../game/content/days.js';
 import { CHOICE, WRONG_EN, WRONG_SK } from '../game/content/choice.js';
