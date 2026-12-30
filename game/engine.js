@@ -848,7 +848,7 @@ function tape() {
   const p = $('tp'); let last = 10;
   const show = () => { const v = +p.value; $('to').textContent = num(v); p.setAttribute('aria-valuetext', num(v)); $('ok').disabled = false; const z = Math.round(at(v) * 20); if (z !== last) { last = z; tone(420 + z * 14, 0, .03, 'triangle', .03); } };
   p.oninput = show; p.onpointerup = show;
-  const nudge = d => { p.value = +p.value + d * st; show(); }; hold($('tm1'), () => nudge(-1)); hold($('tp1'), () => nudge(1));
+  const nudge = d => { p.value = +p.value + d * st; show(); }; rapid($('tm1'), () => nudge(-1)); rapid($('tp1'), () => nudge(1));
   $('ok').onclick = () => {
     tipped = +p.value; const d = Math.abs(at(tipped) - at(a)) + 0, v = d <= .0501 ? 3 : d <= .1001 ? 2 : d <= .2001 ? 1 : 0;
     y.r.push(v); shownPic = true; SFX[v](); if (v > 2) burst(600, 300); else if (!v) buzz([60, 40, 60]);
@@ -857,7 +857,7 @@ function tape() {
   };
 }
 // Podržané tlačidlo opakuje krok a po chvíli zrýchli.
-function hold(b, fn) {
+function rapid(b, fn) {
   let t = 0; const stop = () => clearTimeout(t);
   b.onpointerdown = e => { e.preventDefault(); let k = 0; const go = () => { if (!b.isConnected) return; fn(); t = setTimeout(go, k++ ? k > 12 ? 25 : 90 : 380); }; go(); };
   b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = e => { if (!e.detail) fn(); };
