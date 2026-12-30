@@ -24,11 +24,13 @@ export default function Povala() {
       <h3>Obtiažnosť</h3><div id="mlv"></div><div className="line"><h3>Zvuk</h3><button id="snd" className="soft"></button></div>
       <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line"><h3>Písmo</h3><button id="big" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
+      <div className="line"><h3>Impostor</h3><button id="pam" className="soft">Hra pre partiu</button></div>
+      <div className="line"><h3>Hádanka</h3><button id="ram" className="soft">Vymyslieť vlastnú</button></div>
       <div className="line"><h3>Prezývka</h3><button id="nck" className="soft"></button></div>
       <div className="line" id="lgl"><h3>Rebríček</h3><button id="lgs" className="soft">Otvoriť</button></div>
       <div className="line" id="fml"><h3>Rodina</h3><button id="fms" className="soft"></button></div>
       <h3 id="mcol"></h3><div id="mit"></div><details name="m"><summary>Ako sa hrá</summary><ul className="rul"><li><b>Body</b><span>Približne 1, skoro 2, presne najviac.</span></li><li><b>Anglicky +1</b><span>Za slovo navyše po odpovedi.</span></li><li><b>Rýchlosť +2</b><span>Len pri vlajkách a slangu.</span></li><li><b>Verím si ×2</b><span>Raz za deň. Presná odpoveď za dvojnásobok, inak nič.</span></li><li><b>Chyták</b><span>Občas ťa babka prekvapí.</span></li><li><b>Po dohraní</b><span>Bleskovka a krátky hlavolam.</span></li></ul><p>Prvý deň je bez časomiery a stávky.</p></details><details name="m" id="dic"><summary id="dcs"></summary><ul id="dcl"></ul></details>
-      <details name="m" id="old"><summary>Staršie povaly</summary><p>Vynechaný deň sa dá dohrať aj neskôr. Séria sa tým nemení.</p><div id="ols" className="test"></div></details>
+      <details name="m" id="old"><summary>Staršie povaly</summary><p>Vynechaný deň sa dá dohrať aj neskôr. Do série sa ráta len deň, v ktorý si stihneš aspoň tri veci.</p><div id="ols" className="test"></div></details>
       <details name="m"><summary>Záloha a kódy</summary><p>Postup je uložený len v tomto prehliadači. Kódom ho prenesieš na iný telefón.</p><div className="test"><button id="bak" className="soft">Zálohovať</button><button id="cod" className="soft">Vložiť kód</button></div><p id="mcp" role="status"></p></details>
       <details name="m" id="tst"><summary>Na skúšanie</summary><div className="test"><button id="prev" className="soft">Predošlý deň</button><button id="nxt" className="soft">Ďalší deň</button><button id="now" className="soft">Dnešok</button><button id="again" className="soft">Vymazať deň</button><button id="sall" className="soft">Celé tajomstvo</button></div></details></div></div>
     </>
