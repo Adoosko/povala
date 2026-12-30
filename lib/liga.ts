@@ -62,3 +62,20 @@ export const leave = async () => { await m(api.users.leave, {}); await auth.sign
 export const askCode = (a: { kind: 'add' | 'reset'; email?: string; nick?: string }) => act(api.mail.start, a);
 export const confirm = (code: string) => m(api.mail.confirm, { code });
 export const forget = () => m(api.mail.forget, {});
+
+// ---------- rodina a partia ----------
+// Tie isté volania ako kedysi cez /api/family. Kód, id a kľúč vznikajú tu, na serveri zostane len odtlačok kľúča.
+type Key = { code: string; id: string; token: string };
+const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const rnd = (n: number) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_');
+const newCode = () => { let s = ''; while (s.length < 10) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 248 && s.length < 10) s += ABC[b % 31]; return s; };
+const fail = (error: string, code?: string) => Object.assign(new Error(error), { status: 400, code });
+const good = <T>(r: T): Exclude<T, { error: string }> => { if (r && typeof r === 'object' && 'error' in r) { const e = r as { error: string; gone?: boolean }; throw fail(e.error, e.gone ? 'gone' : undefined); } return r as Exclude<T, { error: string }>; };
+export async function famJoin(nick: string, code?: string): Promise<Key> {
+  const a = { code: code ?? newCode(), id: rnd(6), token: rnd(24) };
+  good(await open.mutation(api.family.join, { ...a, nick, make: !code })); return a;
+}
+export const famBoard = async (a: Key) => good(await open.query(api.family.board, a));
+export const famSave = async (a: Key, r: { n: number; l: string; lv: number; b: number; p: number }) => { good(await open.mutation(api.family.save, { ...a, n: r.n, l: r.l, lv: r.lv, b: r.b, p: r.p })); };
+export const famRename = async (a: Key, nick: string) => { good(await open.mutation(api.family.rename, { ...a, nick })); };
+export const famLeave = async (a: Key, who?: string) => { good(await open.mutation(api.family.leave, { ...a, ...(who && { who }) })); };

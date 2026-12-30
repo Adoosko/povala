@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as board from "../board.js";
 import type * as crons from "../crons.js";
 import type * as day from "../day.js";
+import type * as family from "../family.js";
 import type * as mail from "../mail.js";
 import type * as nick from "../nick.js";
 import type * as users from "../users.js";
@@ -29,6 +30,7 @@ declare const fullApi: ApiFromModules<{
   board: typeof board;
   crons: typeof crons;
   day: typeof day;
+  family: typeof family;
   mail: typeof mail;
   nick: typeof nick;
   users: typeof users;

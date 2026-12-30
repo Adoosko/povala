@@ -15,4 +15,8 @@ export default defineSchema({
   // Kódy z e-mailu. V tabuľke je len odtlačok kódu.
   codes: defineTable({ user: v.id('users'), kind: v.union(v.literal('add'), v.literal('reset')), email: v.string(), hash: v.string(), exp: v.number(), tries: v.number() })
     .index('by_user_kind', ['user', 'kind']),
+  // Rodiny a partie. seen = posledný deň, keď niekto hral, days = dni, keď svietili aspoň dvaja.
+  families: defineTable({ code: v.string(), seen: v.number(), days: v.array(v.number()) }).index('by_code', ['code']).index('by_seen', ['seen']),
+  members: defineTable({ family: v.id('families'), mid: v.string(), k: v.string(), hash: v.string() }).index('by_family', ['family']),
+  lights: defineTable({ family: v.id('families'), day: v.number(), mid: v.string(), l: v.string(), lv: v.number(), b: v.number(), p: v.number() }).index('by_family_day', ['family', 'day']),
 });

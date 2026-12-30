@@ -735,8 +735,8 @@ function end(D) {
   if (gl && ac && finN !== n) SFX.row(byPlace().map(light));
   const one = !trial() && n === today() && played() === 1 && !S.seen?.f1 && !!early(storyNow());
   if (one) { // úplne prvý koniec: výsledok, stopa a zajtrajšok, ostatné až po stope
-    $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div><p class="how">Babka niečo našla: ${storyNow().t}</p><button id="sto" class="wide">Tvoja prvá stopa</button>${duelTile()}<p class="cd"><i>${tease(n + 1)}</i></p>`;
-    $('sto').onclick = () => { (S.seen ||= {}).f1 = 1; save(); openStory(); }; if ($('duo')) $('duo').onclick = () => openDuel('board', +$('duo').dataset.k || n); return tick();
+    $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div><p class="how">Babka niečo našla: ${storyNow().t}</p><button id="sto" class="wide">Tvoja prvá stopa</button>${S.fam ? famTile() : ''}${duelTile()}<p class="cd"><i>${tease(n + 1)}</i></p>`;
+    $('sto').onclick = () => { (S.seen ||= {}).f1 = 1; save(); openStory(); }; if ($('duo')) $('duo').onclick = () => openDuel('board', +$('duo').dataset.k || n); if ($('fam')) $('fam').onclick = () => openFam(); return tick();
   }
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${storyTile(gl)}${nextUp()}
@@ -1065,7 +1065,7 @@ function duel() {
   if (v === 'nick') {
     m.innerHTML = `<p class="tag">${dv.only ? 'Prezývka' : 'Výzva'}</p><h2>Akú prezývku uvidia ostatní?</h2><form id="nf"><input id="nick" maxlength="14" autocomplete="off" aria-label="Prezývka" placeholder="Prezývka"></form><button id="gotit" class="wide">Poslať výzvu</button><p id="cp" role="status"></p>${dv.only ? '' : `<p class="how sm">Uvidia ${LIVE ? 'odkaz' : 'kód'} a tvoje svetlá, nie odpovede.</p>`}`;
     $('nick').value = S.nick || '';
-    const can = allDone() && !dv.only, ok = e => { e?.preventDefault(); const was = S.nick; S.nick = cleanNick($('nick').value); save(); if (fam.on && S.fam && S.nick && S.nick !== was) api('PATCH', '/' + S.fam.c, {nick: S.nick}).then(() => famLoad(), e => { S.nick = was; save(); say(famMsg(e), 'hmm'); }); dv = null; render(); if (can) { say('Nech ukážu, čo vedia!', 'joy'); challenge(); } };
+    const can = allDone() && !dv.only, ok = e => { e?.preventDefault(); const was = S.nick; S.nick = cleanNick($('nick').value); save(); if (fam.on && S.fam && S.nick && S.nick !== was) famApi('famRename', famKey(), S.nick).then(() => famLoad(), e => { S.nick = was; save(); say(famMsg(e), 'hmm'); }); dv = null; render(); if (can) { say('Nech ukážu, čo vedia!', 'joy'); challenge(); } };
     if (!can) $('gotit').textContent = 'Uložiť';
     $('nf').onsubmit = ok; $('gotit').onclick = ok; if (!touch) $('nick').focus(); return;
   }
@@ -1091,12 +1091,10 @@ async function openCode(t) {
 function fromLink() { const t = location.hash; if (t === '#impostor') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} return openParty(); } if (/^#h=P3/.test(t)) { const q = rOpen(t); try { history.replaceState(null, '', location.pathname + location.search); } catch {} return q ? openRid(q) : say('Tento odkaz je neúplný. Skopíruj ho celý.', 'hmm'); } const r = /^#r=([A-Za-z2-9]{10})$/.exec(t); if (!r && !/^#v=P1/.test(t)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (r) return !LIVE ? 0 : S.fam?.c !== r[1].toUpperCase() ? openFam(r[1].toUpperCase()) : openFam(); if (S.intro === false || S.intro === undefined) { const m = accept(t); if (m && m.q) say(`Vyzýva ťa ${m.q.k}! Ukáž, čo vieš.`, 'joy'); return; } openCode(t); }
 on('hashchange', () => fromLink());
 // ---------- rodina online ----------
-// Beží len vo verzii na webe a len keď je pripojená databáza. S.fam = {c: kód rodiny, id, t: tajný kľúč}.
+// Beží len vo verzii na webe s databázou Convex, cez lib/liga.ts. Netreba účet, stačí prezývka a kód. S.fam = {c: kód rodiny, id, t: tajný kľúč}.
 const fam = {on: false, b: null, busy: false, wait: 0}; // wait = po chybe sa skúša znova až o chvíľu
-async function api(method, path = '', body) {
-  const r = await fetch('/api/family' + path, {method, headers: {...(body && {'Content-Type': 'application/json'}), ...(S.fam && path && {Authorization: `Bearer ${S.fam.id}.${S.fam.t}`})}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000)});
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Nepodarilo sa spojiť.'), {status: r.status, code: j.code}); return j;
-}
+const famKey = (F = S.fam) => ({code: F.c, id: F.id, token: F.t});
+const famApi = async (f, ...a) => (await ligaApi())[f](...a);
 const famMsg = e => e.status ? e.message : 'Nie je spojenie. Skús to o chvíľu.';
 // Dohrané dni, ktoré rodina ešte nemá: dnešok aj včerajšok. S.fam.s[deň] = naposledy odoslaný výsledok.
 function famDue() {
@@ -1108,32 +1106,32 @@ async function famLoad() { // pošle, čo treba, a načíta tabuľku
   const old = JSON.stringify([fam.b, fam.err]), same = () => S.fam?.t === F.t; let b = null;
   try {
     for (const q of famDue()) {
-      try { b = await api('PUT', '/' + F.c, q.body); } catch (e) { if (e.status !== 409 && e.status !== 400) throw e; } // deň sa už zapísať nedá
+      await famApi('famSave', famKey(F), q.body);
       if (same()) { S.fam.s = {...Object.fromEntries(Object.entries(S.fam.s || {}).filter(([k]) => +k >= q.k - 1)), [q.k]: q.key}; save(); }
     }
-    b ||= await api('GET', '/' + F.c); if (same()) { fam.b = b; fam.err = ''; fam.wait = 0; }
+    b = await famApi('famBoard', famKey(F)); if (same()) { fam.b = b; fam.err = ''; fam.wait = 0; }
   } catch (e) { if (same()) { fam.err = famMsg(e); fam.wait = Date.now() + 45e3; if (e.code === 'gone') { delete S.fam; fam.b = null; save(); } } }
   fam.busy = false;
   const show = () => { if (dv?.v === 'fam' || $('fam') && !dv) render(); };
   if (old !== JSON.stringify([fam.b, fam.err])) document.querySelector('.fl.go') ? setTimeout(show, 1700) : show(); // svetlá dňa sa nechajú dosvietiť
 }
 on('online', () => { fam.wait = 0; famLoad(); });
-async function famInit() { if (!LIVE) return; try { fam.on = (await api('GET')).on; } catch {} if (fam.on) { await famLoad(); if (document.body.dataset.m === 'end') render(); } }
+function famInit() { fam.on = !!LIGA; if (!fam.on) return; if (document.body.dataset.m === 'end') render(); famLoad(); }
 function famTile() {
   if (!fam.on || trial() || n !== today()) return '';
   if (S.fam && !fam.busy && Date.now() >= fam.wait && (!fam.b || famDue().length)) setTimeout(famLoad, 0);
   const b = fam.b, k = b ? b.members.filter(m => m.played).length : 0;
-  return `<button id="fam" class="sto due"><span><b>${S.fam ? 'Rodina na povale' : 'Rodinný rebríček'}</b><small>${!S.fam ? 'Založ ho a pozvi svojich' : b ? `Dnes svieti ${k} ${zo(b.members.length)}${b.spolu > 1 ? `, spolu už ${b.spolu} ${b.spolu < 5 ? 'dni' : 'dní'}` : ''}` : fam.err || 'Načítavam'}</small></span><i aria-hidden="true">›</i></button>`;
+  return `<button id="fam" class="sto due"><span><b>${S.fam ? 'Vaša povala' : 'Povala pre vašich'}</b><small>${!S.fam ? 'Rodina alebo partia, bez registrácie' : b ? `Dnes svieti ${k} ${zo(b.members.length)}${b.spolu > 1 ? `, spolu už ${b.spolu} ${b.spolu < 5 ? 'dni' : 'dní'}` : ''}` : fam.err || 'Načítavam'}</small></span><i aria-hidden="true">›</i></button>`;
 }
-function openFam(join) { dv = {v: 'fam', tab: 'day', join}; sel = null; sv = null; draft = ''; SFX.open(); say(S.fam && !join ? 'Pozrime, kto dnes svieti.' : join ? 'Volajú ťa k sebe! Ako ťa majú volať?' : 'Celá rodina na jednej povale? To chcem vidieť!', 'joy'); render(true); $('panel').scrollTop = 0; if (S.fam) famLoad(); }
+function openFam(join) { dv = {v: 'fam', tab: 'day', join}; sel = null; sv = null; draft = ''; SFX.open(); say(S.fam && !join ? 'Pozrime, kto dnes svieti.' : join ? 'Volajú ťa k sebe! Ako ťa majú volať?' : 'Všetci na jednej povale? To chcem vidieť!', 'joy'); render(true); $('panel').scrollTop = 0; if (S.fam) famLoad(); }
 function family() {
   const m = $('main'), join = dv.join;
   if (!S.fam || join && join !== S.fam.c) {
-    m.innerHTML = `<p class="tag">Rodinný rebríček</p><h2>${join ? 'Pridaj sa k rodine' : 'Založ rodinu'}</h2>${join && S.fam ? '<p class="how sm">Zo svojej terajšej rodiny tým odídeš.</p>' : ''}<form id="nf"><input id="nick" maxlength="14" autocomplete="off" aria-label="Prezývka" placeholder="Prezývka, nie celé meno"></form><button id="gotit" class="wide">${join ? 'Pridať sa' : 'Založiť'}</button><p id="cp" role="status"></p><p class="how sm">Ostatní v rodine uvidia prezývku a svetlá. Nikto iný. Odísť sa dá kedykoľvek a údaje sa zmažú.</p>`;
+    m.innerHTML = `<p class="tag">Rodina alebo partia</p><h2>${join ? 'Pridaj sa k nim' : 'Vaša spoločná povala'}</h2>${join ? '' : '<p class="how">Uvidíte, kto dnes svieti, a spolu si udržíte sériu.</p>'}${join && S.fam ? '<p class="how sm">Zo svojej terajšej partie tým odídeš.</p>' : ''}<form id="nf"><input id="nick" maxlength="14" autocomplete="off" aria-label="Prezývka" placeholder="Prezývka, nie celé meno"></form><button id="gotit" class="wide">${join ? 'Pridať sa' : 'Založiť'}</button><p id="cp" role="status"></p><p class="how sm">Tvoju prezývku a svetlá uvidia len oni. Odísť sa dá kedykoľvek a údaje sa zmažú.</p>`;
     $('nick').value = S.nick || '';
     const ok = async e => {
       e?.preventDefault(); const k = cleanNick($('nick').value); if (!k) { $('cp').textContent = 'Napíš prezývku.'; return; } if ($('gotit').disabled) return; $('gotit').disabled = true;
-      try { const old = S.fam, r = await api('POST', join ? '/' + join : '', {nick: k}); if (old) api('DELETE', '/' + old.c).catch(() => {}); S.nick = k; S.fam = {c: r.code, id: r.id, t: r.token}; save(); fam.b = null; fam.wait = 0; if (dv) dv.join = null; SFX[3](); say(join ? 'Vitaj medzi nami!' : 'A teraz ich pozvi!', 'joy'); render(); famLoad(); }
+      try { const old = S.fam, r = await famApi('famJoin', k, join); if (old) famApi('famLeave', famKey(old)).catch(() => {}); S.nick = k; S.fam = {c: r.code, id: r.id, t: r.token}; save(); fam.b = null; fam.wait = 0; if (dv) dv.join = null; SFX[3](); say(join ? 'Vitaj medzi nami!' : 'A teraz ich pozvi!', 'joy'); render(); famLoad(); }
       catch (e) { if ($('cp')) { $('cp').textContent = famMsg(e); $('gotit').disabled = false; } }
     };
     $('nf').onsubmit = ok; $('gotit').onclick = ok; if (!touch) $('nick').focus(); return;
@@ -1148,13 +1146,13 @@ function family() {
     const rows = [...b.members].sort((x, y) => tot(y) - tot(x)), mon = weekOf(b.today) * 7;
     list = `<div class="duel wkt"><div class="dr"><span></span>${WD.map(w => `<i>${w}</i>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}</span>${out(q, WD.map((_, i) => { const j = b.days.indexOf(mon + i), r = j < 0 ? null : q.rows[j]; return `<i>${r ? lit(r) : j < 0 ? '' : '·'}</i>`; }).join(''))}<b>${tot(q)}</b></div>`).join('')}</div>`;
   }
-  m.innerHTML = `<p class="tag">Rodina na povale</p><div class="lv tabs"><button data-tab="day" aria-pressed="${day}">Dnes</button><button data-tab="week" aria-pressed="${!day}">Tento týždeň</button></div>${fam.err ? `<p class="hint">${esc(fam.err)}</p>` : ''}${b && b.members.length > 1 ? `<p class="spo">${b.spolu > 1 ? `<b>${b.spolu}</b> ${b.spolu < 5 ? 'dni' : 'dní'} po sebe svietite spolu` : 'Spoločná séria'}<small>${b.spolu > 1 ? 'Stačí, keď denne dohrajú aspoň dvaja.' : 'Rastie každý deň, keď dohrajú aspoň dvaja.'}</small></p>` : ''}${list}${S.days[today()]?.fin ? '<button id="inv" class="wide">Pozvať do rodiny</button>' : '<button id="play" class="wide">Hrať</button>'}<p id="cp" role="status"></p><div class="row">${S.days[today()]?.fin ? '' : '<button class="t" id="inv">Pozvať</button>'}${owner && b.members.length > 1 ? `<button class="t" id="edi">${dv.edit ? 'Hotovo' : 'Upraviť'}</button>` : ''}<button class="t" id="lea">Odísť z rodiny</button></div>`;
+  m.innerHTML = `<p class="tag">Vaša povala</p><div class="lv tabs"><button data-tab="day" aria-pressed="${day}">Dnes</button><button data-tab="week" aria-pressed="${!day}">Tento týždeň</button></div>${fam.err ? `<p class="hint">${esc(fam.err)}</p>` : ''}${b && b.members.length > 1 ? `<p class="spo">${b.spolu > 1 ? `<b>${b.spolu}</b> ${b.spolu < 5 ? 'dni' : 'dní'} po sebe svietite spolu` : 'Spoločná séria'}<small>${b.spolu > 1 ? 'Stačí, keď denne dohrajú aspoň dvaja.' : 'Rastie každý deň, keď dohrajú aspoň dvaja.'}</small></p>` : ''}${list}${S.days[today()]?.fin ? '<button id="inv" class="wide">Pozvať ďalších</button>' : '<button id="play" class="wide">Hrať</button>'}<p id="cp" role="status"></p><div class="row">${S.days[today()]?.fin ? '' : '<button class="t" id="inv">Pozvať</button>'}${owner && b.members.length > 1 ? `<button class="t" id="edi">${dv.edit ? 'Hotovo' : 'Upraviť'}</button>` : ''}<button class="t" id="lea">Odísť z partie</button></div>`;
   m.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { dv.tab = x.dataset.tab; render(); });
   if ($('play')) $('play').onclick = () => go(today());
-  $('inv').onclick = () => send(`Poď k nám na povalu! Pridaj sa do rodinného rebríčka:\n${location.origin}/#r=${S.fam.c}`);
+  $('inv').onclick = () => send(`Poď k nám na povalu! Uvidíme, kto dnes svieti najviac:\n${location.origin}/#r=${S.fam.c}`);
   if ($('edi')) $('edi').onclick = () => { dv.edit = !dv.edit; render(); };
-  m.querySelectorAll('[data-rm]').forEach(x => sure(x, async () => { try { await api('DELETE', `/${S.fam.c}?id=${encodeURIComponent(x.dataset.rm)}`); } catch (e) { fam.err = famMsg(e); } famLoad(); }));
-  sure($('lea'), async () => { try { await api('DELETE', '/' + S.fam.c); delete S.fam; fam.b = null; save(); closeDuel(); } catch (e) { $('cp').textContent = famMsg(e); } });
+  m.querySelectorAll('[data-rm]').forEach(x => sure(x, async () => { try { await famApi('famLeave', famKey(), x.dataset.rm); } catch (e) { fam.err = famMsg(e); } famLoad(); }));
+  sure($('lea'), async () => { try { await famApi('famLeave', famKey()); delete S.fam; fam.b = null; save(); closeDuel(); } catch (e) { $('cp').textContent = famMsg(e); } });
 }
 // ---------- rebríček ----------
 // Len vo verzii na webe s databázou. Pozerať sa dá bez účtu, zapísať výsledok len s ním. LIGA stiahne spojenie s databázou až keď ho treba.
