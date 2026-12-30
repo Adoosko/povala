@@ -52,7 +52,8 @@ function judge(p, text) {
   if (has(Q, t) && t !== norm(p.a)) return {l: 0, q: p.h[quip] || 'To stojí v otázke. Skús to po svojom.'}; // ani cez podobné slovo
   const far = p.cont ? Object.keys(CONT).filter(k => k !== p.cont).flatMap(k => list(CONT[k])) : [];
   const all = [...new Set([...sets[2][1], ...sets[3][1], ...far])].filter(w => w.length > 2 && has(t, w)); // vymenovanie možností nie je odpoveď
-  if (sets[1][1].concat(sets[0][1]).some(w => has(t, w) && all.filter(q => !has(w, q)).length > 1) && t.split(' ').length > 2) return {l: 0, many: true};
+  const hit = sets[1][1].concat(sets[0][1]).filter(w => has(t, w)), out = all.filter(q => !hit.some(w => has(w, q)) && !all.some(o => o !== q && has(o, q)));
+  if (hit.length && out.length > 2 && !p.clues && !t.split(' ').some(w => !/^(a|aj|i|ci|alebo|mozno)$/.test(w) && ![...hit, ...all].some(q => has(q, w)))) return {l: 0, many: true};
   for (const f of p.strict ? [has] : [has, near]) {
     for (const [l, ws, en] of f === near ? [sets[1], sets[0], sets[2], sets[3]] : sets) if (ws.some(w => own(w, l) && f(t, w))) return {l, en: !!en, q: p.h[quip]};
     if (far.some(w => f(t, w))) return {l: 0, far: true, q: p.h[quip]};
@@ -197,6 +198,7 @@ const SFX = {
 // Výslovnosť číta hlas v zariadení, len na ťuknutie. Bez anglického hlasu alebo pri vypnutom zvuku sa reproduktor neukáže.
 const synth = window.speechSynthesis, voice = () => { try { const v = synth.getVoices().filter(v => /^en\b|^en_/i.test(v.lang)); return v.find(v => /^en.GB/i.test(v.lang)) || v[0]; } catch {} };
 voice(); // niektoré prehliadače načítajú hlasy až po prvom opýtaní
+try { synth.onvoiceschanged = () => { if (document.querySelector('#next') && !document.querySelector('#say')) render(); }; } catch {}
 const talks = () => S.snd && !!synth && !!voice();
 function speak(t) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ')); u.voice = voice(); u.lang = 'en-GB'; u.rate = .85; synth.speak(u); } catch {} }
 
@@ -438,7 +440,7 @@ function greet() {
   if (f) return say(f, 'joy');
   if (!count() && d[n - 1] === 0 && streak() > 1) return say('Včera tu bola tma. Svetielko som ti podržala, séria trvá.', 'joy');
   const lastDay = Math.max(0, ...Object.keys(S.days).map(Number).filter(k => k < n && S.days[k].fin)), sn = !trial() && storyNow();
-  if (!count() && lastDay && n - lastDay > 4) return say(sn && sn.from > lastDay ? 'Dobre, že si tu! Mám aj novú záhadu.' : 'Dobre, že si tu! Nič ti neušlo.', 'joy');
+  if (n === today() && !count() && lastDay && n - lastDay > 4) return say(sn && sn.from > lastDay ? 'Dobre, že si tu! Mám aj novú záhadu.' : 'Dobre, že si tu!', 'joy');
   say(old || count() ? L.hi[dx % 3] : touch ? 'Ťukni na vec, čo sa blyští.' : 'Klikni na vec, čo sa blyští.');
 }
 
@@ -637,7 +639,7 @@ function guess(p, i, r, t, right) { // right = výsledok výberu, pri písaní n
   const was = best(r), had = pts(i), v = judge(p, t), C = right !== undefined; if (v.many && !C) { say('Naraz len jednu! Ktorá to je?', 'hmm'); return render(true); } lockLv(r); Z.r[i] = r; (S.seen ||= {})[seenKey(p)] = 1;
   if (C) { v.l = right ? 3 : 0; v.en = v.far = false; v.tr = !right && (v.tr || list(p.tr).some(w => has(norm(t), w))); if (v.tr) v.q = p.tq; r.ch = true; }
   r.g.push({t, l: v.l, ...(v.tr && {tr: true}), ...(C && {c: true})});
-  if (v.l === 3) { if (timed(p) && remain(i) > 0) r.fast = true; r.done = true; collect(`p${dx}-${i}`); if (v.en && !p.ask) r.en = true; const f = focus(p.o); burst(f.x, f.y); }
+  if (v.l === 3) { if (timed(p) && remain(i) > 0) r.fast = true; r.done = true; collect(`p${dx}-${i}`); if (v.en && !p.ask && ENG[dx].includes(i)) r.en = true; const f = focus(p.o); burst(f.x, f.y); }
   else if (r.g.length >= tries(p)) r.done = true;
   SFX[v.l](); buzz(v.l === 3 ? [30, 50, 30, 50, 80] : v.l ? 25 : [60, 40, 60]);
   let m = v.l === 3 ? pick(L.yes) : v.q || (v.l && v.l < was ? 'Predtým to bolo bližšie.' : v.l ? (lvOf(sel) === 3 ? L.hard[v.l] : p.n[v.l - 1]) : v.far ? 'Kdeže, to je iný svetadiel!' : pick(L.miss));
@@ -1180,7 +1182,7 @@ function story() {
       SFX[0](); buzz([60, 40, 60]); say(pick(L.miss), 'oh'); go({bad: sv.bad + 1}); });
     $('no').onclick = () => go({v: 'board'}); if (!touch) inp.focus({preventScroll: true}); return;
   }
-  const oldS = !demo && [...STORIES].reverse().find(o => o.from < s.from && !stState(o).ok && foundIn(o).length); // rozohratá záhada nezmizne
+  const oldS = !demo && [...STORIES].reverse().find(o => o.from < s.from && !stState(o).ok && !S.st?.[o.id]?.ok && foundIn(o).length); // rozohratá záhada nezmizne
   const p = s.pieces[k], have = f.includes(k), miss = s.pieces.findIndex((_, i) => !f.includes(i) && s.from + i < n);
   const thumbs = s.pieces.map((q, i) => { const h = f.includes(i), past = s.from + i < n; return `<button data-i="${i}" class="${i === k ? 'cur' : ''} ${h ? '' : 'q'}" aria-label="${h ? q.n : past ? 'Dohrať vynechanú stopu' : 'Stopa čaká'}" ${h || past ? '' : 'disabled'}>${h ? art(q.a) : past ? '+' : weekday(s.from + i)}</button>`; }).join('');
   m.innerHTML = `<p class="tag">Tajomstvo povaly</p><h2>${s.t}</h2>${have ? `${art(p.a)}<p class="how"><b>${p.n}.</b> ${p.s}</p>` : `<p class="how">${miss < 0 ? 'Prvú stopu dostaneš, keď dnes dohráš povalu.' : 'Vynechané stopy získaš krátkou otázkou.'}</p>`}<div class="thumbs" style="--k:${s.pieces.length}">${thumbs}</div>
