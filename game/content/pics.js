@@ -39,13 +39,13 @@ export const ORD = [
   ['Staré miery, od najkratšej', ['Piaď', 'Lakeť', 'Siaha', 'Míľa'], ['roztiahnutá dlaň', 'predlaktie', 'rozpažené ruky', 'kilometre'], 'Merať sa dalo vlastným telom. Meter prišiel z Francúzska až koncom 18. storočia.'],
   ['Od najmenšieho', ['Vírus', 'Baktéria', 'Červená krvinka', 'Zrnko piesku'], [], 'Antibiotiká pomáhajú proti baktériám, na vírusy nezaberajú.'],
   ['Na čom hrala hudba? Od najstaršieho', ['Gramofón', 'Kazeta', 'CD', 'Spotify'], ['1887', '1963', '1982', '2008'], 'Kazety sa dali previnúť aj ceruzkou. Šetrili sa tým baterky.'],
-  ['Od najnižšieho', ['Zobor', 'Kráľova hoľa', 'Gerlach', 'Mont Blanc'], ['587 m', '1 946 m', '2 654 m', '4 806 m'], 'Mont Blanc je najvyšší vrch Álp.'],
+  ['Od najnižšieho', ['Zobor', 'Kráľova hoľa', 'Gerlach', 'Mont Blanc'], ['587 m', '1 946 m', '2 654 m', '4 807 m'], 'Mont Blanc je najvyšší vrch Álp.'],
   ['Od najmladšieho', ['baby', 'toddler', 'teenager', 'adult'], ['bábätko', 'batoľa', 'tínedžer', 'dospelý'], 'Teen je koncovka čísel thirteen až nineteen. Preto teenager.'],
   ['Medicína, od najstaršieho', ['Očkovanie', 'Röntgen', 'Penicilín', 'Transplantácia srdca'], ['1796', '1895', '1928', '1967'], 'Penicilín objavil Alexander Fleming vďaka plesni v miske.'],
   ['Planéty, od Slnka ďalej', ['Merkúr', 'Zem', 'Jupiter', 'Neptún'], [], 'Svetlo zo Slnka letí k Zemi asi osem minút, k Neptúnu vyše štyroch hodín.'],
   ['Od najmenšieho', ['Kilobajt', 'Megabajt', 'Gigabajt', 'Terabajt'], ['krátky text', 'pesnička', 'film', 'veľký disk'], 'Každý ďalší je asi tisíckrát väčší.'],
-  ['Doprava, od najstaršieho', ['Parný vlak', 'Auto', 'Lietadlo', 'Let na Mesiac'], ['1804', '1886', '1903', '1969'], 'Od prvého lietadla po kroky na Mesiaci ubehlo len 66 rokov.'],
-  ['Čo bolo skôr?', ['Vajíčko', 'Húsenica', 'Kukla', 'Motýľ'], [], 'Premene hmyzu sa odborne hovorí metamorfóza.']
+  ['Doprava, od najstaršieho', ['Parný vlak', 'Auto', 'Lietadlo', 'Pristátie na Mesiaci'], ['1804', '1886', '1903', '1969'], 'Od prvého lietadla po kroky na Mesiaci ubehlo len 66 rokov.'],
+  ['Ako vzniká motýľ? Od vajíčka', ['Vajíčko', 'Húsenica', 'Kukla', 'Motýľ'], [], 'Premene hmyzu sa odborne hovorí metamorfóza.']
 ];
 // Čo sem nepatrí. Dve štvorice. [prvé slovo nepatrí, nápoveda po chybe, vysvetlenie]
 export const ODD = [
