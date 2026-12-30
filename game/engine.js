@@ -460,6 +460,9 @@ function back() { sel = null; help = false; if (rolled && !late()) return roll()
 // Slovo, ktoré sa prekladá v druhej otázke. Pri vlastnej otázke je to úplne iné slovo než v prvej, preto stojí veľké v samostatnej karte.
 const skOf = p => p.ask ? /Ako sa .*?(?:povie|povedia) (?:po anglicky )?(?!po anglicky\?)(.+?)\?/.exec(p.ask[0])?.[1] || p.ask[3] : BASE[p.a] || p.a;
 const HID = {'4-pc': 'Skrýva sa v slove Bluetooth.', '5-radio': 'Skrýva sa v slove ghosting.', '9-radio': 'Skrýva sa v slove spoiler.', '12-pc': 'Vyslovuje sa rovnako ako phishing.'};
+// Preklad prvého slova z pasce ostáva pri druhej otázke na očiach. Kľúč je deň sady.
+const TRAPW = {2: 'eventually = nakoniec, napokon', 5: 'chef = kuchár', 7: 'fabric = látka', 9: 'sensible = rozumná', 11: 'gymnasium = telocvičňa', 14: 'actual = skutočný', 16: 'closet = skriňa', 18: 'ambulance = sanitka', 21: 'pension = dôchodok', 22: 'dress = šaty', 24: 'promotion = povýšenie', 25: 'billion = miliarda', 26: 'novel = román', 28: 'control = ovládať', 29: 'preservative = konzervant', 31: 'brave = statočný', 32: 'list = zoznam', 33: 'pasta = cestoviny', 35: 'cabinet = skrinka', 36: 'paragraph = odsek', 37: 'hazard = riziko', 39: 'receipt = pokladničný blok', 40: 'host = hostiteľ', 42: 'sympathetic = súcitný'};
+const known = p => p.o === 'trap' && TRAPW[dx + 1] || p.a;
 const falseF = p => / nie je (?!to, čo)/.test(p.ask?.[0] || '') ? p.ask[0].split('. ')[0] + '. ' : '';
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
 
@@ -609,10 +612,10 @@ function task(p, i, foc) {
     if (more) $('give').onclick = () => { lockLv(r); Z.r[i] = r; r.g.push({t: '›', l: 0, c: true}); draft = ''; SFX[1](); say(ez ? 'Tu máš, ako sa to začína.' : 'Pozri na ďalšiu stopu.', 'hmm'); save(); render(true); };
     if ($('bet')) $('bet').onclick = () => { Z.bet = on ? null : i; if (!on) say('Trafíš? Dvojnásobok. Inak nič.', 'oh'); save(); render(!touch); };
   } else if (ph === 'e') {
-    $('pq').innerHTML = `<div class="res was"><p>${b === 3 ? '<i aria-hidden="true">✓</i>' : 'Bolo to: '}<b>${p.a}</b></p><b class="plus">+${pts(i)}</b></div><div class="nw"><p><b>${p.ask ? 'Nové slovo' : 'Ešte anglicky'}</b><span>Bonus +1</span></p><h2>Ako sa po anglicky povie <mark>${skOf(p)}</mark></h2>${HID[`${dx + 1}-${p.o}`] ? `<small>${HID[`${dx + 1}-${p.o}`]}</small>` : ''}</div>`;
+    $('pq').innerHTML = `<div class="res was"><p>${b === 3 ? '<i aria-hidden="true">✓</i>' : 'Bolo to: '}<b>${known(p)}</b></p><b class="plus">+${pts(i)}</b></div><div class="nw"><p><b>${p.ask ? 'Nové slovo' : 'Ešte anglicky'}</b><span>Bonus +1</span></p><h2>Ako sa po anglicky povie <mark>${skOf(p)}</mark></h2>${HID[`${dx + 1}-${p.o}`] ? `<small>${HID[`${dx + 1}-${p.o}`]}</small>` : ''}</div>`;
     $('po').innerHTML = '<div class="row"><span></span><button class="t" id="give">Preskočiť</button></div>';
   } else {
-    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<div><h2>${p.a}</h2><p class="ask ${r.en === true ? 'yes' : ''}">${r.en === true ? '✓ ' : ''}${p.ask && ENG[dx].includes(i) ? 'Nové slovo: ' : ''}${en(p)}${talks() ? hear('id="say"', p) : ''}</p></div><b class="plus">+${pts(i)}</b></div><p>${ENG[dx].includes(i) ? falseF(p) : ''}${p.f}</p>${dodged(i) || r.fast ? `<p class="hint">${[dodged(i) ? 'Chyták ťa nedostal +2' : '', r.fast ? 'Blesková odpoveď +2' : ''].filter(Boolean).join(', ')}</p>` : ''}`;
+    $('pq').innerHTML = `<div class="res">${b === 3 ? gift(p) : ''}<div><h2>${known(p)}</h2><p class="ask ${r.en === true ? 'yes' : ''}">${r.en === true ? '✓ ' : ''}${p.ask && ENG[dx].includes(i) ? 'Nové slovo: ' : ''}${en(p)}${talks() ? hear('id="say"', p) : ''}</p></div><b class="plus">+${pts(i)}</b></div><p>${ENG[dx].includes(i) ? falseF(p) : ''}${p.f}</p>${dodged(i) || r.fast ? `<p class="hint">${[dodged(i) ? 'Chyták ťa nedostal +2' : '', r.fast ? 'Blesková odpoveď +2' : ''].filter(Boolean).join(', ')}</p>` : ''}`;
     $('po').innerHTML = '<button id="next" class="wide">Ďalej</button>';
   }
   if (ph === 'x') { if (touch) document.activeElement?.blur?.(); $('next').onclick = forward; if ($('say')) $('say').onclick = () => speak(p.ask ? p.ask[1] : p.e); if (foc && !touch) $('next').focus({preventScroll: true}); return; }
