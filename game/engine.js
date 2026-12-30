@@ -105,7 +105,7 @@ function clean(s) {
   if (/^[\w-]{4}$/.test(s.pid)) o.pid = s.pid;
   if (s.seen) o.seen = Object.fromEntries(obj(s.seen).filter(([k]) => /^[\w-]{1,20}$/.test(k)).map(([k]) => [k, 1]));
   if (s.duel) o.duel = Object.fromEntries(obj(s.duel).filter(([k]) => /^\d{1,4}$/.test(k)).map(([k, L]) => [k, arr(L).map(cleanRow).filter(Boolean).slice(0, 9)]));
-  if (s.st) o.st = Object.fromEntries(STORIES.filter(q => s.st[q.id]).map(q => { const z = s.st[q.id]; return [q.id, {p: arr(z.p).filter(i => q.pieces[i]), ok: !!z.ok, out: arr(z.out).filter(k => q.who.o.some(m => m.k === k))}]; }));
+  if (s.st) o.st = Object.fromEntries(STORIES.filter(q => s.st[q.id]).map(q => { const z = s.st[q.id]; return [q.id, {p: arr(z.p).filter(i => q.pieces[i]), ok: !!z.ok, out: arr(z.out).filter(k => q.who.o.some(m => m.k === k)), x: arr(z.x).filter(k => q.who.o.some(m => m.k === k))}]; }));
   if (s.rep) o.rep = Object.fromEntries(obj(s.rep).filter(([k, v]) => /^\d{1,4}-[0-4]-[ae]$/.test(k) && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)));
   if (Array.isArray(s.rq) && s.rq.length === 2 && s.rq.every(Number.isFinite)) o.rq = s.rq;
   const f = s.fam; if (f && /^[A-Z2-9]{10}$/.test(f.c) && /^[\w-]{8}$/.test(f.id) && /^[\w-]{32}$/.test(f.t)) o.fam = {c: f.c, id: f.id, t: f.t, s: Object.fromEntries(obj(f.s).filter(([k, v]) => /^\d{1,4}$/.test(k) && typeof v === 'string').slice(-3))};
@@ -1309,6 +1309,7 @@ function early(s) {
 const foundIn = s => s.pieces.map((_, i) => i).filter(i => stState(s).p.includes(i) || dayDone(s.from + i));
 const storyNow = () => STORIES.find(s => n >= s.from && n < s.from + s.pieces.length) || [...STORIES].reverse().find(s => n >= s.from && !(trial() ? trialSt : S.st || {})[s.id]?.ok);
 const WD = ['po', 'ut', 'st', 'št', 'pi', 'so', 'ne'], weekday = d => WD[d % 7]; // deň 1 je utorok
+const crossed = (st, k) => (st.x || []).includes(k);
 const art = a => `<svg class="art" viewBox="0 0 320 190" aria-hidden="true">${a}</svg>`;
 function storyTile(go) {
   const s = early(storyNow()); if (!s) return '';
@@ -1336,9 +1337,9 @@ function story() {
     $('give').onclick = () => go({q: sv.q + 1}); $('no').onclick = () => go({v: 'board', k: f[0] ?? 0}); if (!touch) inp.focus({preventScroll: true}); return;
   }
   if (v === 'who') {
-    m.innerHTML = `<p class="tag">${s.t}</p><h2>${s.who.q}</h2><div class="men">${s.who.o.map(o => `<button data-k="${o.k}" ${st.out.includes(o.k) ? 'disabled' : ''}><svg viewBox="-40 -120 80 122" aria-hidden="true">${MEN[o.k]}</svg>${o.n}</button>`).join('')}</div><p class="ct"><button id="no" class="t">Pozrieť stopy</button></p>`;
+    m.innerHTML = `<p class="tag">${s.t}</p><h2>${s.who.q}</h2><div class="men">${s.who.o.map(o => `<button data-k="${o.k}" class="${crossed(st, o.k) ? 'x' : ''}" ${st.out.includes(o.k) ? 'disabled' : ''}><svg viewBox="-40 -120 80 122" aria-hidden="true">${MEN[o.k]}</svg>${o.n}</button>`).join('')}</div><p class="ct"><button id="no" class="t">Pozrieť stopy</button></p>`;
     m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const o = s.who.o.find(o => o.k === b.dataset.k);
-      if (o.ok) { SFX[2](); say(s.who.yes || 'Dedko?! No to som si mohla myslieť!', 'joy'); return go({v: 'word', bad: 0}); }
+      if (o.ok) { SFX[2](); const sharp = !st.out.length && (st.x || []).length === s.who.o.length - 1 && !crossed(st, o.k); say((s.who.yes || 'Dedko?! No to som si mohla myslieť!') + (sharp ? ' Zápisník ako od detektíva!' : ''), 'joy'); return go({v: 'word', bad: 0}); }
       st.out.push(o.k); SFX[0](); buzz([60, 40, 60]); say(o.no, 'hmm'); save(); render(true); });
     $('no').onclick = () => go({v: 'board'}); return;
   }
@@ -1353,8 +1354,11 @@ function story() {
   const oldS = !demo && [...STORIES].reverse().find(o => o.from < s.from && !stState(o).ok && !S.st?.[o.id]?.ok && foundIn(o).length); // rozohratá záhada nezmizne
   const p = s.pieces[k], have = f.includes(k), miss = s.pieces.findIndex((_, i) => !f.includes(i) && s.from + i < n);
   const thumbs = s.pieces.map((q, i) => { const h = f.includes(i), past = s.from + i < n; return `<button data-i="${i}" class="${i === k ? 'cur' : ''} ${h ? '' : 'q'}" aria-label="${h ? q.n : past ? 'Dohrať vynechanú stopu' : 'Stopa čaká'}" ${h || past ? '' : 'disabled'}>${h ? art(q.a) : past ? '+' : weekday(s.from + i)}</button>`; }).join('');
-  m.innerHTML = `<p class="tag">Tajomstvo povaly</p><h2>${s.t}</h2>${have ? `${art(p.a)}<p class="how"><b>${p.n}.</b> ${p.s}</p>` : `<p class="how">${miss < 0 ? 'Prvú stopu dostaneš, keď dnes dohráš povalu.' : 'Vynechané stopy získaš krátkou otázkou.'}</p>`}<div class="thumbs" style="--k:${s.pieces.length}">${thumbs}</div>
+  // Zápisník: hráč si škrtá možnosti, ktoré podľa stôp nesedia. Hra neprezradí, či škrtá dobre, ukáže sa to až pri lúštení.
+  const notes = !st.ok && have && f.length > 1 ? `<div class="sus"><p>${s.who.q} <span>Škrtni, čo nesedí.</span></p><div>${s.who.o.map(o => `<button data-x="${o.k}" aria-pressed="${crossed(st, o.k)}" aria-label="Škrtnúť: ${o.n}"><svg viewBox="-40 -120 80 122" aria-hidden="true">${MEN[o.k]}</svg><i>${o.n}</i></button>`).join('')}</div></div>` : '';
+  m.innerHTML = `<p class="tag">Tajomstvo povaly</p><h2>${s.t}</h2>${have ? `${art(p.a)}<p class="how"><b>${p.n}.</b> ${p.s}</p>` : `<p class="how">${miss < 0 ? 'Prvú stopu dostaneš, keď dnes dohráš povalu.' : 'Vynechané stopy získaš krátkou otázkou.'}</p>`}<div class="thumbs" style="--k:${s.pieces.length}">${thumbs}</div>${notes}
    ${st.ok ? '<button id="gotit" class="wide">Ako to dopadlo</button>' : all ? '<button id="gotit" class="wide">Rozlúštiť</button>' : miss >= 0 ? '<button id="gotit" class="wide">Dohrať vynechanú stopu</button>' : have ? `<p class="next">${!f.includes(n - s.from) ? 'Dnešnú stopu dostaneš, keď dohráš povalu.' : s.from + s.pieces.length - 1 === n + 1 ? 'Zajtra príde posledná stopa a rozlúštenie.' : 'Ďalšia stopa čaká zajtra.'}</p>` : ''}${oldS ? `<p class="also">Staršia záhada: <button id="olds" class="t">${oldS.t}</button></p>` : ''}`;
+  m.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x, on = !crossed(st, x); st.x = (st.x || []).filter(k => k !== x); if (on) st.x.push(x); tone(on ? 220 : 330, 0, .08, 'triangle'); b.setAttribute('aria-pressed', on); save(); });
   if (oldS) $('olds').onclick = () => openStory(oldS);
   m.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; tone(300, 0, .1, 'triangle'); go(f.includes(i) ? {k: i} : {v: 'miss', k: i, q: 0}); });
   if ($('gotit')) $('gotit').onclick = () => st.ok ? go({v: 'end'}) : all ? go({v: 'who'}) : go({v: 'miss', k: miss, q: 0});
