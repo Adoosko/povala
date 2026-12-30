@@ -49,7 +49,7 @@ function judge(p, text) {
   if (!list(p.x).some(w => has(t, w)) && list(p.tr).some(w => has(t, w) || (!p.strict && near(t, w)))) return {l: 0, tr: true, q: p.tq};
   const sets = [[3, list(p.en), true], [3, list(p.x)], [2, list(p.c)], [1, list(p.w + (p.cont ? ',' + CONT[p.cont] : ''))]];
   const Q = p.clues ? '' : norm(p.q), K = p.clues ? norm(p.clues.join(' ')) : '', own = (w, l) => !has(Q, w) && !(l === 1 && has(K, w)); // slovo opísané z otázky nie je odpoveď
-  if (has(Q, t) && t !== norm(p.a)) return {l: 0, q: 'To stojí v otázke. Skús to po svojom.'}; // ani cez podobné slovo
+  if (has(Q, t) && t !== norm(p.a)) return {l: 0, q: p.h[quip] || 'To stojí v otázke. Skús to po svojom.'}; // ani cez podobné slovo
   const far = p.cont ? Object.keys(CONT).filter(k => k !== p.cont).flatMap(k => list(CONT[k])) : [];
   for (const f of p.strict ? [has] : [has, near]) {
     for (const [l, ws, en] of sets) if (ws.some(w => own(w, l) && f(t, w))) return {l, en: !!en, q: p.h[quip]};
@@ -437,7 +437,7 @@ function forward() { const s = sel; sel = null; if (rolled && !late() || twistin
 // Časomiera sa prvýkrát ukáže až na druhý deň, preto ju babka vtedy vysvetlí.
 function rush(i) { if (trial() || !timed(DAYS[dx][i]) || S.seen?.tm || rec(i).g.length) return ''; (S.seen ||= {}).tm = 1; return `Do ${limit(i)} sekúnd +2 body!`; }
 function open(i) { sel = i; help = false; draft = ''; const r = rec(i); SFX.open(); say(r.done ? 'Toto už máme za sebou.' : rush(i) || pick(timed(DAYS[dx][i]) ? L.fast : L.open), 'calm'); ptr = null; render(!touch); }
-function back() { sel = null; help = false; if (rolled && !late()) return roll(); draft = ''; twDone = null; if (twisting()) { say(TWIST[dx].say, TWIST[dx].t === 'mouse' ? 'oh' : 'hmm'); twGo = 0; if (TWIST[dx].t === 'mouse') SFX[0](); return render(true); } const f = allDone(); if (f && !Z.fin) save(); if (!f) aim = look();
+function back() { sel = null; help = false; if (rolled && !late()) return roll(); draft = ''; twDone = null; if (twisting()) { say(TWIST[dx].say, TWIST[dx].t === 'mouse' ? 'oh' : 'hmm'); twGo = 0; if (TWIST[dx].t === 'mouse') SFX[0](); return render(true); } const f = allDone(); if (f && !Z.fin) save(); if (!f) aim = nextOne() === undefined ? look() : focus(DAYS[dx][nextOne()].o);
   if (!f || !present()) say(f ? pick(Z.hid ? L.end : L.gem) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
 
@@ -466,9 +466,9 @@ function render(foc) {
   if (mode === 'task') { const p = D[sel], r = rec(sel); if (help || (!choices(p) && !r.g.length && !r.done && !Object.keys(S.seen || {}).some(k => HOW[k]))) howto(p); else task(p, sel, foc); } else if (mode === 'twist') twist(tw); else if (mode === 'end') end(D); else if (mode === 'blitz') blitz(); else if (mode === 'story') story(); else if (mode === 'duel') duel(); else if (mode === 'pic') picture(); else if (mode === 'start') intro(); else { m.innerHTML = ''; hub(D, mode); }
   const kb = own() && !!$('guess'); document.body.classList.toggle('kb', kb); $('kb').hidden = !kb;
   if (kb) { if (!$('kb').innerHTML) keys(); caret(); const f = $('f').getBoundingClientRect(), top = $('kb').getBoundingClientRect(); if (f.left < top.right && f.bottom > top.top - 6) P.scrollTop += f.bottom - top.top + 10;
-    const l = m.querySelector('.tries li')?.getBoundingClientRect(), g = $('f').getBoundingClientRect(); // posledná odpoveď má byť nad klávesnicou, políčko však ostane vidno
+    const l = m.querySelector('.tries li')?.getBoundingClientRect(), g = (m.querySelector('#pq .hint') || $('f')).getBoundingClientRect(); // posledná odpoveď má byť nad klávesnicou, políčko však ostane vidno
     if (l && l.left < top.right && l.bottom > top.top - 6) P.scrollTop += Math.min(l.bottom - top.top + 8, Math.max(0, g.top - P.getBoundingClientRect().top - 8)); }
-  if (keyed && $('menu').hidden && (document.activeElement === document.body || !document.activeElement)) ($('gotit') || $('play') || $('next') || (mode === 'hub' ? document.querySelector('.th.nx') : mode === 'end' ? $('sto') : null))?.focus({preventScroll: true});
+  if (keyed && $('menu').hidden && (document.activeElement === document.body || !document.activeElement)) ($('gotit') || $('play') || $('next') || (mode === 'hub' ? document.querySelector('.th.nx') || $('no') : mode === 'end' ? $('sto') : null))?.focus({preventScroll: true});
   view();
 }
 let keyed = false; // kto ovláda hru klávesnicou, má po každom kroku fokus na hlavnom tlačidle
@@ -545,7 +545,7 @@ function wireForm(ph, f) {
   $('f').classList.remove('shake'); const inp = $('guess'); if (inp.value !== draft) inp.value = draft;
   inp.readOnly = own(); inp.inputMode = own() ? 'none' : 'text'; caret();
   inp.placeholder = ph; inp.setAttribute('aria-label', ph); inp.oninput = () => draft = inp.value;
-  $('f').onsubmit = e => { e.preventDefault(); if (/^(neviem|netusim|neviem to|to neviem|nemam sajnu)$/.test(norm(inp.value)) && $('give')) { inp.value = draft = ''; const g = $('give'); if (g.dataset.q === '1') { g.dataset.q = 2; return say('Naozaj nevieš? Napíš to ešte raz a poviem ti to.', 'hmm'); } g.dataset.s = 1; return g.click(); } if (norm(inp.value)) return f(inp.value); const s = $('f'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); };
+  $('f').onsubmit = e => { e.preventDefault(); if (/^(neviem|netusim|neviem to|to neviem|nemam sajnu)$/.test(norm(inp.value)) && $('give')) { inp.value = draft = ''; caret(); const g = $('give'); if (g.dataset.q === '1') { g.dataset.q = 2; return say('Naozaj nevieš? Napíš to ešte raz a poviem ti to.', 'hmm'); } g.dataset.s = 1; return g.click(); } if (norm(inp.value)) return f(inp.value); const s = $('f'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); };
   $('go').onpointerdown = $('go').onmousedown = e => e.preventDefault(); // klávesnica ostane otvorená
   return inp;
 }
@@ -630,7 +630,7 @@ function guess(p, i, r, t, right) { // right = výsledok výberu, pri písaní n
   if (!v.l) { flick = 26; const g = document.querySelector(`[data-o="${p.o}"] .in`); g.classList.remove('shake'); void g.getBoundingClientRect(); g.classList.add('shake'); }
   say(m, v.l === 3 ? 'joy' : v.l === 0 ? 'oh' : v.l === 1 ? 'hmm' : 'calm');
   save(); render(true); if (pts(i) > had) pop('+' + (pts(i) - had));
-  if (v.l === 3) win(); else $('main').querySelector('.tries li:last-child')?.classList.add('new');
+  if (v.l === 3) win(); else $('main').querySelector('.tries li:first-child')?.classList.add('new');
 }
 // Výhra sa ukáže aj v paneli: predmet poskočí a riadok zlato preblikne. Trieda platí len do ďalšieho prekreslenia.
 const win = () => $('main').querySelector('.res')?.classList.add('win');
@@ -1060,7 +1060,8 @@ function due() {
   const t = today(), out = []; if (trial() || n !== t) return out;
   for (let k = Math.max(1, t - 40); k < t; k++) DAYS[(k - 1) % DAYS.length].forEach((p, i) => {
     const r = S.days[k]?.r[i]; if (!r?.done) return;
-    for (const w of ['a', 'e']) { if (w === 'a' ? best(r) === 3 : r.en !== false) continue; const id = `${k}-${i}-${w}`, [b, d] = S.rep?.[id] || [0, k + GAP[0]]; if (b < GAP.length && d <= t) out.push({id, b, d, p, w, k: (k - 1) % DAYS.length}); }
+    for (const w of ['a', 'e']) { const o = S.rep?.[`${k}-${i}-${w === 'a' ? 'e' : 'a'}`]; if (o && o[1] - (GAP[o[0]] || 0) === t) continue; // tá istá vec už dnes bola
+      if (w === 'a' ? best(r) === 3 : r.en !== false) continue; const id = `${k}-${i}-${w}`, [b, d] = S.rep?.[id] || [0, k + GAP[0]]; if (b < GAP.length && d <= t) out.push({id, b, d, p, w, k: (k - 1) % DAYS.length}); }
   });
   return out.sort((a, b) => a.d - b.d).filter((q, i, l) => l.findIndex(o => o.p === q.p) === i).slice(0, Math.max(0, 2 - asked()));
 }
@@ -1224,7 +1225,7 @@ function words() {
 }
 $('mb').onclick = $('pill').onclick = () => menu(true); $('mx').onclick = () => menu(false);
 $('menu').onclick = e => { if (e.target === $('menu')) menu(false); };
-on('keydown', e => { if (e.key === 'Escape') $('menu').hidden ? sv ? closeStory() : dv ? closeDuel() : pv ? closePic() : sel !== null && back() : menu(false); });
+on('keydown', e => { if (e.key === 'Escape') $('menu').hidden ? sv ? closeStory() : dv ? closeDuel() : pv ? closePic() : sel !== null ? back() : hunt && mode() === 'hub' && $('no')?.click() : menu(false); });
 $('x').onclick = () => sv ? closeStory() : dv ? closeDuel() : pv ? closePic() : back();
 $('tms').onclick = () => { S.tm = S.tm === false; if (twGo) twGo = Date.now() + (twSec(TWIST[dx].t === 'bluff') || 1e6) * 1000; save(); delete $('main').dataset.k; render(); menu(true); };
 $('sts').onclick = () => { menu(false); demo = null; openStory(); };
