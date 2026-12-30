@@ -625,7 +625,7 @@ function english(p, i, r, t, right) {
   if (!yes && right === undefined && has(norm(p.q), t)) { say('To slovo už je v otázke. Skús iné, pokus ti ostáva.', 'hmm'); return render(true); }
   r.en = yes;
   SFX[r.en ? 2 : 0](); say(r.en ? pick(L.en) : 'Nevadí, zapíš si ho.', r.en ? 'joy' : 'hmm');
-  save(); render(true); if (r.en) win();
+  save(); render(true); if (r.en) { win(); pop('+1'); }
 }
 // Na telefóne otvorí zdieľanie, inde skopíruje. Keď sa nedá ani jedno, text ukáže.
 async function send(text, el = 'cp') {
