@@ -254,3 +254,24 @@ for (const [k, add] of Object.entries(MORE_B)) {
   for (const f in add) if (f !== 'e') p[f] = [p[f], add[f]].filter(Boolean).join(','); else if (p.ask) p.ask[2] += ',' + add.e; else p.en = [p.en, add.e].filter(Boolean).join(',');
 }
 for (const [d, x] of Object.entries({"19": "hubka,spongia,spongie,handricka,rucnicek,mop,frotak,hadr", "22": "orloj,cifernik,budicek,kukucky,stopky,pendlovky", "26": "lahev,lahva,karafa,demizon,dzbanok,krcazok,bandaska,flasticka,amfora,cutora,ploskacka,kanvica,vazicka", "29": "jamy,vykop,otvor,sachta,bana,studna,priehlbina,krater", "33": "listnac,orech,javor,jablon,ceresna,stromcek,topol,vrba,gastan,kastan,platan,agat,jasen,hrab,slivka,hruska,krik,ker,duby,listie", "36": "slovnik,ucebnica,atlas,album,kronika,biblia,citanka,zapisnik,dennik,diar,notes,casopis,slabikar", "40": "potocik,potucek,riava,bystrina,tok,prud,dunaj,vah,hron,jarok,jarcek,strumen"})) TWIST[d - 1].x += ',' + x;
+// Možnosti prepísané tak, aby správna nevyčnievala dĺžkou ani podrobnosťou. Prvá je správna.
+for (const [k, a] of Object.entries({
+  '4-pc': ['Bluetooth', 'Hotspot', 'Wi-Fi', 'Ethernet'],
+  '8-pc': ['Všetkých dvanásť', 'Iba jeden', 'Každý štvrtý', 'Šesť z nich'],
+  '13-pc': ['Adresu stránky', 'Heslo k účtu', 'Fotku obrazovky', 'Číslo na mobil'],
+  '18-pc': ['mokry-kaktus-spieva-dedkovi', 'Bratislava2026!', 'qwertz123456', 'JanaKovacova1990'],
+  '24-pc': ['Volanie cez mobilnú sieť', 'Fotenie predným fotoaparátom', 'Budík nastavený na ráno', 'Kalkulačka'],
+  '26-pc': ['Stráži, čo smie dnu a von', 'Chladí procesor pri hraní', 'Zálohuje fotky na internet', 'Zrýchľuje pripojenie'],
+  '27-skel': ['Elektrickú činnosť srdca', 'Elektrickú činnosť mozgu', 'Hladinu cukru v krvi', 'Objem vzduchu v pľúcach'],
+  '30-pc': ['Rozdeľuje internet zariadeniam', 'Ochladzuje vzduch v miestnosti', 'Ukladá fotky z telefónov', 'Nabíja telefóny bez kábla'],
+  '30-skel': ['Uši, nos a krk', 'Oči a viečka', 'Kožu a nechty', 'Kosti a kĺby'],
+  '31-skel': ['Aspoň dvadsať sekúnd', 'Stačia dve sekundy', 'Asi päť sekúnd', 'Najmenej desať minút'],
+  '33-skel': ['Chladiť pod tečúcou vodou', 'Natrieť maslom alebo olejom', 'Prepichnúť pľuzgier ihlou', 'Priložiť kocky ľadu'],
+  '34-pc': ['Obrázok s textom alebo odkazom', 'Heslo, ktoré odomkne telefón', 'Druh počítačového vírusu', 'Čiarový kód na potraviny'],
+  '36-skel': ['Silná bolesť hlavy', 'Strach z malých miestností', 'Bolesť v kolene', 'Alergia na prach'],
+  '37-pc': ['Jeho kód si môže každý prečítať', 'Nedá sa vypnúť ani odinštalovať', 'Funguje iba s internetom', 'Nemá žiadnych autorov'],
+  '40-pc': ['Zmazať staré videá', 'Nabiť batériu doplna', 'Vypnúť zvuk', 'Zvýšiť jas displeja'],
+  '41-skel': ['Pomáha cukru z krvi do buniek', 'Pomáha krvi zrážať sa pri rane', 'Tíši bolesť a znižuje horúčku', 'Zabíja baktérie'],
+  '41-pc': ['Dokument na čítanie a tlač', 'Pesničku na počúvanie', 'Video z mobilu', 'Hru, ktorá sa dá nainštalovať'],
+  '42-pc': ['Ukazuje, ktorá je novšia', 'Ukazuje počet autorov', 'Je to cena v eurách', 'Je to najnižší vek hráčov']
+})) CHOICE[k].a = a;
