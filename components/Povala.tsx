@@ -26,7 +26,7 @@ export default function Povala() {
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
       <div className="line"><h3>Prezývka</h3><button id="nck" className="soft"></button></div>
       <div className="line" id="fml"><h3>Rodina</h3><button id="fms" className="soft"></button></div>
-      <h3 id="mcol"></h3><div id="mit"></div>
+      <h3 id="mcol"></h3><div id="mit"></div><details id="dic"><summary id="dcs"></summary><ul id="dcl"></ul></details>
       <details id="old"><summary>Staršie povaly</summary><p>Vynechaný deň sa dá dohrať aj neskôr. Séria sa tým nemení.</p><div id="ols" className="test"></div></details>
       <details><summary>Ako sa hrá</summary><p>Pri IT a Lekárovi vyberáš z možností, inde odpoveď píšeš. Správny smer je za 1 bod, blízka odpoveď za 2, presná za najviac. Anglické slovo pridá 1. Pri vlajkách a slangu je za rýchlosť bonus 2. Prvý deň je bez časomiery a stávky. Potom si raz za deň môžeš veriť: presná odpoveď je za dvojnásobok, inak nič. A občas je tu chyták. Keď je povala hotová, otvorí sa minútová bleskovka a krátky hlavolam. Kód výzvy vložíš v časti Záloha a kódy.</p></details>
       <details><summary>Záloha a kódy</summary><p>Postup je uložený len v tomto prehliadači. Kódom ho prenesieš na iný telefón.</p><div className="test"><button id="bak" className="soft">Zálohovať</button><button id="cod" className="soft">Vložiť kód</button></div><p id="mcp" role="status"></p></details>

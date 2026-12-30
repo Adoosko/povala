@@ -5,7 +5,7 @@ import './content/days3.js';
 import { BLITZ } from './content/blitz.js';
 import { PICS, ODD, ORD } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
-import { OBJ, DRAW, BULB, slot, buildScene, WX, babkaSvg, PROPS } from './scene.js';
+import { OBJ, DRAW, BULB, slot, buildScene, WX, babkaSvg, PROPS, MICKA } from './scene.js';
 
 // Spustí hru nad prvkami z components/Povala.tsx. Vracia funkciu, ktorá ju celú zastaví.
 export function startGame() {
@@ -383,13 +383,21 @@ const FEAST = {'31. 12.': 'Dnes je Silvester! Pozri sa z okna.', '1. 1.': 'Šťa
 const EASTER = [90, 475, 825]; // Veľkonočná nedeľa 2027, 2028 a 2029 ako poradie dňa
 const feast = () => EASTER.includes(n) ? 'Veselú Veľkú noc! Mám tu maľované vajíčka.' : FEAST[dateOf(n)];
 // Malá sviatočná vec na povale. Treba ju nájsť baterkou, na ťuknutie nereaguje.
+const played = () => Object.values(S.days).filter(z => z.fin).length;
 const PROP = () => EASTER.includes(n) ? 'egg' : n === 9 ? 'kings' : dateOf(n) === '14. 2.' ? 'coal' : ''; // nápis kriedou je na rok 2027
 const mode = () => document.body.dataset.m;
 const boom = () => ['31. 12.', '1. 1.'].includes(dateOf(n));
 const look = () => { const i = nextOne(); return i === undefined ? {x: 640, y: 420} : focus(DAYS[dx][i].o); };
+// Odmena pre Micku. Povie sa raz, v deň, keď ju hráč získa.
+function present() {
+  const m = !trial() && n === today() && allDone() && !blitzing() && MICKA.find(m => m[0] === played()), k = m && 'm' + m[0];
+  if (!m || S.seen?.[k]) return false;
+  (S.seen ||= {})[k] = 1; save(); say(`${m[0]}. deň na povale! Micka dostala ${m[1]}.`, 'joy'); return true;
+}
 function greet() {
   const old = Object.keys(S.days).some(k => +k !== n && S.days[k].lv);
   if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Novinka: ak si odpoveďou istý ako dedko, ťukni na Verím si. Body sú dvojnásobné.', 'joy'); }
+  if (present()) return;
   if (allDone() && !blitzing()) return say('Dnes už máš hotovo. Pozri si, čo sme našli.', 'calm');
   const f = feast(), d = n === today() ? streakDays() : {};
   if (f) return say(f, 'joy');
@@ -404,7 +412,7 @@ const nextOne = () => byPlace().find(i => { const r = rec(i); return !(r.done &&
 function forward() { const s = sel; sel = null; if (rolled && !late() || twisting() || allDone()) { sel = s; return back(); } open(nextOne()); }
 function open(i) { sel = i; help = false; draft = ''; const r = rec(i); SFX.open(); say(r.done ? 'Toto už máme za sebou.' : pick(['Tak čo?', 'Vieš?', 'No, toto som zvedavá!']), 'calm'); ptr = null; render(!touch); }
 function back() { sel = null; help = false; if (rolled && !late()) return roll(); draft = ''; twDone = null; if (twisting()) { say(TWIST[dx].say, TWIST[dx].t === 'mouse' ? 'oh' : 'hmm'); twGo = 0; if (TWIST[dx].t === 'mouse') SFX[0](); return render(true); } const f = allDone(); if (f && !Z.fin) save(); if (!f) aim = look();
-  say(f ? pick(['Teraz je tu ako v obývačke!', 'To sme si dnes posvietili!']) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
+  if (!f || !present()) say(f ? pick(['Teraz je tu ako v obývačke!', 'To sme si dnes posvietili!']) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
 
 const I = {
@@ -420,7 +428,7 @@ function render(foc) {
   if (document.body.dataset.m !== mode) { document.body.dataset.m = mode; P.scrollTop = 0; }
   P.hidden = mode === 'hub' || mode === 'mouse'; $('dock').hidden = !(mode === 'hub' || mode === 'mouse');
   $('dn').textContent = trial() ? `Skúška, deň ${n}` : `Deň ${n}`; $('ln').textContent = lvl().n; $('sc').textContent = total();
-  $('wx').innerHTML = WX[boom() ? 0 : dx % 3]; $('fst').innerHTML = PROPS[PROP()] || '';
+  $('wx').innerHTML = WX[boom() ? 0 : dx % 3]; $('fst').innerHTML = PROPS[PROP()] || ''; $('cx').innerHTML = MICKA.filter(m => played() >= m[0]).map(m => m[2]).join('');
   document.querySelectorAll('#objs [data-o]').forEach(g => { const i = D.findIndex(p => p.o === g.dataset.o); g.classList.toggle('on', i >= 0 && best(rec(i)) === 3); });
   document.querySelectorAll('.blb').forEach((b, i) => b.classList.toggle('lt', i < count()));
   const got = S.col.map(id => { const [d, k] = id.slice(1).split('-').map(Number); return id[0] === 'h' ? {h: HIDDEN[d]?.s} : {p: DAYS[d]?.[k]?.it[1]}; });
@@ -436,7 +444,7 @@ function render(foc) {
 }
 // Lišta s ikonami: päť vecí v poradí, v akom stoja na povale, a miesto na poklad.
 function hub(D, mode) {
-  if (mode === 'mouse') { $('dock').innerHTML = timer(15) + '<button id="no" class="soft">Vzdať to</button>'; $('no').onclick = () => catchMouse(false); return; }
+  if (mode === 'mouse') { $('dock').innerHTML = timer(twSec(false)) + '<button id="no" class="soft">Vzdať to</button>'; $('no').onclick = () => catchMouse(false); return; }
   const h = HIDDEN[dx];
   $('dock').innerHTML = D.map((p, i) => [p, i]).sort((a, b) => OBJ[a[0].o].x - OBJ[b[0].o].x).map(([p, i]) => { const r = rec(i), dn = r.done && r.en !== null, b = best(r); return `<button id="o${i}" class="th ${dn ? 'dn b' + b : ''}" aria-label="${OBJ[p.o].n}: ${dn ? 'hotovo, ' + pts(i) + ' ' + word(pts(i)) : p.k}"><svg viewBox="${CROP[p.o]}" class="${b === 3 ? 'lit' : ''}">${PLAIN(p.o)}</svg><span>${HOW[p.o].s}</span></button>`; }).join('') +
     `<button id="tre" class="th tre ${Z.hid ? 'dn b3' : ''}" aria-label="${Z.hid ? 'Poklad: ' + h.n : 'Ukrytý poklad'}">${Z.hid ? `<svg viewBox="0 0 40 40">${h.s}</svg>` : '<b>?</b>'}<span>Poklad</span></button>`;
@@ -607,7 +615,7 @@ function nextUp() {
   const rep = repTile(), todo = [[rep, 'rem', 'Babka si pamätá', ''], [Z.y?.r.length !== 2, 'pics', KIND[kind()][0], 'hlavolam'], [!Z.x, 'xtra', 'Bleskovka', `${XT()} sekúnd`]].filter(t => t[0]);
   const done = [Z.y?.r.length === 2 && `${KIND[kind()][0]} <b>${picSum()} zo 6</b>`, Z.x && `Bleskovka <b>${Z.x.ok} z ${XN}</b>`].filter(Boolean), [a, ...rest] = todo;
   $('main').more = !!a;
-  return (a ? `<div class="tiles">${a[1] === 'rem' ? rep : `<button id="${a[1]}" class="soft nx"><span>${a[2]}<small>${a[3]}</small></span><i aria-hidden="true">›</i></button>`}</div>` : '')
+  return (a ? `<div class="tiles">${a[1] === 'rem' ? rep : `<button id="${a[1]}" class="soft upn"><span>${a[2]}<small>${a[3]}</small></span><i aria-hidden="true">›</i></button>`}</div>` : '')
     + (rest.length ? `<p class="also">Alebo: ${rest.map(t => `<button id="${t[1]}" class="t">${t[2]}</button>`).join(' ')}</p>` : '') + (done.length ? `<p class="also got">${done.join(' · ')}</p>` : '');
 }
 function end(D) {
@@ -1045,7 +1053,15 @@ function menu(o) {
   $('kbl').hidden = !touch; $('kbs').textContent = own() ? 'V hre' : 'Telefónu';
   M.querySelectorAll('.line').forEach(l => { const b = l.querySelector('button'); b.setAttribute('aria-label', `${l.querySelector('h3').textContent}: ${b.textContent}`); });
   $('mcol').textContent = `Zbierka ${S.col.length}`;
-  $('mit').innerHTML = S.col.map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<svg viewBox="0 0 40 40" role="img" aria-label="${q[0]}"><title>${q[0]}</title>${q[1]}</svg>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
+  $('mit').innerHTML = S.col.slice(-12).map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<svg viewBox="0 0 40 40" role="img" aria-label="${q[0]}"><title>${q[0]}</title>${q[1]}</svg>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
+  const L = words(); $('dic').hidden = !L.length; $('dic').open = false; $('dcs').textContent = `Slovníček ${L.length}`;
+  $('dcl').innerHTML = L.slice(0, 100).map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${p.a}</b> ${en(p)}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span></li>`).join('');
+}
+// Všetko, čo hráč už stretol, od najnovšieho. Aj to, čo nevedel.
+function words() {
+  const seen = new Set(), out = [];
+  for (const k of Object.keys(S.days).map(Number).filter(k => k > 0).sort((a, b) => b - a)) DAYS[(k - 1) % DAYS.length].forEach((p, i) => { const q = S.days[k].r?.[i]; if (q?.done && q.en !== null && q.en !== undefined && !seen.has(p)) { seen.add(p); out.push([p, best(q) === 3]); } });
+  return out;
 }
 $('mb').onclick = $('pill').onclick = () => menu(true); $('mx').onclick = () => menu(false);
 $('menu').onclick = e => { if (e.target === $('menu')) menu(false); };
