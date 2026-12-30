@@ -754,10 +754,11 @@ const picSum = () => (Z.y?.r || []).reduce((a, b) => a + b, 0);
 const picOf = i => { const [a, b, x, hint, f] = PICS[(turn() + i * 14) % PICS.length]; return {a, b, x: x.split(', '), hint, f, h: f3(x)}; };
 const f3 = x => /^(Červená|Snehul|Popol)/.test(x) ? 'Ktorá rozprávka to je?' : /^(Slneč|Pršip|Autoš|Náuš|Vodop|Volsk)/.test(x) ? 'Spoj ich do jedného názvu' : 'Jedno slovo, dva významy';
 const pair = (q, ok) => `<div class="pair ${ok ? 'ok' : ''}" role="img" aria-label="Dva obrázky"><span>${q.a}</span><i>+</i><span>${q.b}</span></div>`;
-// Hlavolam dňa sa od tretieho dňa strieda po piatich: zoraď to, vzácna odpoveď, tipni číslo, obrázky, čo sem nepatrí. V 42 dňoch sa nič neopakuje.
-const kday = (k = n) => (k - 1) % 42 + 1, kind = (k = n) => { k = kday(k); return k < 3 ? ['pic', 'odd'][k - 1] : ['ord', 'rar', 'tip', 'pic', 'odd'][(k - 3) % 5]; };
+// Hlavolam dňa sa od tretieho dňa strieda po piatich: mapa, vzácna odpoveď, tipni číslo, obrázky, zoraď to. V 42 dňoch sa nič neopakuje.
+// Čo sem nepatrí ostalo len v druhom dni, od tretieho ho nahradila mapa.
+const kday = (k = n) => (k - 1) % 42 + 1, kind = (k = n) => { k = kday(k); return k < 3 ? ['pic', 'odd'][k - 1] : ['map', 'rar', 'tip', 'pic', 'ord'][(k - 3) % 5]; };
 const turn = () => { const k = kday(); return k < 3 ? 0 : ((k - 3) / 5 | 0) + (/pic|odd/.test(kind()) ? 1 : 0); };
-const KIND = {pic: ['Dva obrázky', 'Pozeraj sa poriadne.'], odd: ['Čo sem nepatrí', 'Niekto sa sem zatúlal!'], ord: ['Zoraď to', 'Pomôžeš mi s poriadkom?'], rar: ['Vzácna odpoveď', 'Skús ma prekvapiť!'], tip: ['Tipni číslo', 'Meter mám, len čísla mi chýbajú.']};
+const KIND = {pic: ['Dva obrázky', 'Pozeraj sa poriadne.'], odd: ['Čo sem nepatrí', 'Niekto sa sem zatúlal!'], ord: ['Zoraď to', 'Pomôžeš mi s poriadkom?'], rar: ['Vzácna odpoveď', 'Skús ma prekvapiť!'], tip: ['Tipni číslo', 'Meter mám, len čísla mi chýbajú.'], map: ['Kde to leží?', 'Našla som starú mapu!']};
 const oddOf = i => { const [w, hint, f] = ODD[(turn() * 2 + i) % ODD.length]; return {w, hint, f}; };
 // Dve štvorice, na každú dva pokusy za 3 a 1 bod. Stav je rovnaký ako pri obrázkoch.
 function odd() {
@@ -896,6 +897,31 @@ function tape() {
   };
   if (!touch && document.activeElement !== p) p.focus({preventScroll: true});
 }
+// Kde to leží? Najprv krajina na mape sveta, potom mesto na mape Slovenska, za každé najviac 3 body. Mapa je v mapa.js a načíta sa až tu.
+// Z.y.t = zostávajúce sekundy, keď sa mapa zavrie bez odpovede.
+let mapEl = null, mapGo = null, mapLoad = null;
+const mapFile = () => mapLoad ||= new Promise((ok, no) => { if (window.MAPA) return ok(); const s = document.createElement('script'); s.src = 'mapa.js'; s.onload = () => window.MAPA ? ok() : no(); s.onerror = no; document.head.append(s); }).catch(e => { mapLoad = null; throw e; });
+function mapOff() {
+  if (!mapEl) return; const l = mapGo?.left(), y = mapEl.y; mapGo?.stop(); mapEl.remove(); mapEl = mapGo = null; [...document.body.children].forEach(e => e.inert = false);
+  if (l) { y.t = [String(l)]; save(); }
+}
+function mapOn() {
+  const y = Z.y, i = y.r.length, z = turn() + 8 * ((n - 1) / 42 | 0), L = window.MAPA[i ? 'sk' : 'svet'];
+  mapOff(); mapEl = document.createElement('div'); mapEl.y = y; mapEl.setAttribute('role', 'dialog'); mapEl.setAttribute('aria-modal', 'true'); mapEl.setAttribute('aria-label', 'Kde to leží?');
+  [...document.body.children].forEach(e => e.inert = true); document.body.append(mapEl);
+  mapGo = window.MAPA.open(mapEl, {k: i ? 'sk' : 'svet', id: L[z % L.length], i, left: num(+y.t[0], 0, 20, 0), timed: S.tm !== false && !plain(), tone,
+    done(v) { y.r.push(v); y.t = []; save(); if (v < 1) buzz([60, 40, 60]); },
+    next() { if (y.r.length < 2) return mapOn(); const v = picSum(); closePic(); say(v > 4 ? 'Ty to nájdeš aj potme.' : v > 1 ? 'Pekný výlet!' : 'Nevadí, mapu si odložíme.', v > 1 ? 'joy' : 'calm'); },
+    close: closePic});
+}
+function atlas() {
+  const m = $('main'), y = Z.y; if (mapEl) return; if (y?.r.length > 1) return closePic();
+  const go = () => { const b = $('gotit'), k = n; b.disabled = true; b.textContent = 'Rozbaľujem mapu…';
+    mapFile().then(() => { if (!b.isConnected || n !== k) return; Z.y ||= {t: [], r: []}; SFX.open(); save(); mapOn(); }, () => { if (b.isConnected) { b.disabled = false; b.textContent = 'Skúsiť znova'; say('Mapa sa nenačítala. Máš internet?', 'oh'); } }); };
+  m.innerHTML = `<p class="tag">Hlavolam</p><h2>Kde to leží?</h2><p class="how">Nájdi na mape krajinu a potom slovenské mesto. ${S.tm === false || plain() ? '' : 'Na každé máš 20 sekúnd.'}</p>
+     <div class="ex"><p>Krajina</p><div><b>Presne</b><span>+3</span></div><div><b>Sused</b><span>+2</span></div><div><b>Svetadiel</b><span>+1</span></div><p>Mesto</p><div><b>Trafíš menším pukom</b><span>viac bodov</span></div></div><button id="gotit" class="wide">${y ? 'Pokračovať' : 'Začať'}</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
+  $('gotit').onclick = go; $('no').onclick = closePic; mapFile().catch(() => {});
+}
 // Podržané tlačidlo opakuje krok a po chvíli zrýchli.
 function rapid(b, fn) {
   let t = 0; const stop = () => clearTimeout(t);
@@ -907,6 +933,7 @@ function picture() {
   if (kind() === 'ord') return order();
   if (kind() === 'rar') return rare();
   if (kind() === 'tip') return tape();
+  if (kind() === 'map') return atlas();
   const m = $('main'), y = Z.y;
   if (!y) {
     m.innerHTML = `<p class="tag">Hlavolam</p><h2>Dva obrázky, jedno slovo</h2><p class="how">Nájdi slovo, ktoré patrí k obom obrázkom. Na každý hlavolam máš tri pokusy.</p>
@@ -932,7 +959,7 @@ function picture() {
   sure($('give'), () => { say(pick(L.give), 'calm'); done(0); });
   if (!touch) inp.focus({preventScroll: true});
 }
-function closePic() { pv = false; shownPic = false; draft = ''; if (rolled && !late()) return roll(); render(true); }
+function closePic() { mapOff(); pv = false; shownPic = false; draft = ''; if (rolled && !late()) return roll(); render(true); }
 // ---------- výzvy ----------
 // Výsledok dňa sa zmestí do krátkeho kódu, takže súťažiť sa dá aj bez servera. Kód neprezrádza odpovede.
 // Porovnávajú sa svetlá, lebo body závisia od obtiažnosti. S.duel[deň] = [{k: meno, lv, l: svetlá, s: body, b: bleskovka, p: obrázky}].
@@ -994,7 +1021,7 @@ function duel() {
   }
   const k = dv.n, D = DAYS[(k - 1) % DAYS.length], done = dayDone(k), rows = [...(done ? [mine(k)] : []), ...rivals(k)].sort((a, b) => lit(b) - lit(a));
   const cell = l => `<i class="lb l${l}" aria-label="${l} z 3"></i>`;
-  m.innerHTML = `<p class="tag">Výzva, deň ${k}</p><h2>${done ? 'Kto svieti najviac' : 'Najprv dohraj povalu'}</h2>${done ? `<div class="duel" role="table"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${LV[q.lv].n}</small></span>${[...q.l].map(cell).join('')}<b>${lit(q)}</b></div>`).join('')}</div>${rows.some(q => q.b >= 0 || q.p >= 0) ? `<p class="how sm">${rows.filter(q => q.b >= 0 || q.p >= 0).map(q => `<b>${esc(q.k)}:</b> ${[q.b >= 0 ? `bleskovka ${q.b}` : '', q.p >= 0 ? `${{pic: 'obrázky', odd: 'nepatrí', ord: 'zoradenie', rar: 'vzácna odpoveď', tip: 'tipni číslo'}[kind(k)]} ${q.p}` : ''].filter(Boolean).join(', ')}`).join('<br>')}</p>` : ''}` : `<p class="how">Čaká: ${rivals(k).map(q => esc(q.k)).join(', ')}. Porovnanie uvidíš po dohraní.</p>`}<button id="gotit" class="wide">${done ? 'Hotovo' : 'Hrať'}</button>`;
+  m.innerHTML = `<p class="tag">Výzva, deň ${k}</p><h2>${done ? 'Kto svieti najviac' : 'Najprv dohraj povalu'}</h2>${done ? `<div class="duel" role="table"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${LV[q.lv].n}</small></span>${[...q.l].map(cell).join('')}<b>${lit(q)}</b></div>`).join('')}</div>${rows.some(q => q.b >= 0 || q.p >= 0) ? `<p class="how sm">${rows.filter(q => q.b >= 0 || q.p >= 0).map(q => `<b>${esc(q.k)}:</b> ${[q.b >= 0 ? `bleskovka ${q.b}` : '', q.p >= 0 ? `${{pic: 'obrázky', odd: 'nepatrí', ord: 'zoradenie', rar: 'vzácna odpoveď', tip: 'tipni číslo', map: 'mapa'}[kind(k)]} ${q.p}` : ''].filter(Boolean).join(', ')}`).join('<br>')}</p>` : ''}` : `<p class="how">Čaká: ${rivals(k).map(q => esc(q.k)).join(', ')}. Porovnanie uvidíš po dohraní.</p>`}<button id="gotit" class="wide">${done ? 'Hotovo' : 'Hrať'}</button>`;
   $('gotit').onclick = () => done || k === n ? closeDuel() : go(k);
 }
 async function openCode(t) {
@@ -1282,7 +1309,7 @@ function story() {
 // ---------- výmena dňa ----------
 let rolled = false; // o polnoci bola povala rozohratá, nová počká
 const late = () => n !== today() && !allDone() && Object.values(Z.r).some(r => r.done);
-function go(k, hello = true) { loadDay(k); sel = null; M = null; twDone = null; draft = ''; rolled = false; twGo = 0; xv = ''; hunt = pv = shownPic = false; sv = null; dv = null; help = false; demo = null; aim = look(); if (hello) greet(); render(); }
+function go(k, hello = true) { loadDay(k); sel = null; M = null; twDone = null; draft = ''; rolled = false; twGo = 0; xv = ''; mapOff(); hunt = pv = shownPic = false; sv = null; dv = null; help = false; demo = null; aim = look(); if (hello) greet(); render(); }
 function roll() { go(today(), false); say('Polnoc odbila a na povale sú nové veci!', 'joy'); }
 let shown = today();
 function tick() {
