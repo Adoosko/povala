@@ -836,30 +836,33 @@ function tape() {
     $('no').onclick = closePic; return;
   }
   const i = shownPic ? y.r.length - 1 : y.r.length; if (i > 1) return closePic();
-  const [q, u, lo, hi, a, f] = TIP[(turn() * 2 + i) % TIP.length], year = lo > 1000, at = v => (v - lo) / (hi - lo);
+  const [q, u, lo, hi, a, f] = TIP[(turn() * 2 + i + 16 * ((n - 1) / 42 | 0)) % TIP.length], year = lo > 1000, at = v => (v - lo) / (hi - lo);
   const num = v => (year ? String(v) : String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0')) + (u ? '\u00a0' + u : ''), ends = `<div class="mt"><span>${num(lo)}</span><span>${num((lo + hi) / 2)}</span><span>${num(hi)}</span></div>`;
   if (shownPic) {
     const v = y.r[i], off = tipped === null ? null : Math.abs(tipped - a), mark = (x, c, t) => `<b class="${c}" style="left:${at(x) * 100}%"><i style="transform:translateX(${-at(x) * 100}%)">${t}</i></b>`;
     m.innerHTML = `<p class="tag">${q}</p><div class="res"><h2>${num(a)}</h2><b class="plus z">${v} z 3</b></div><div class="tape" aria-hidden="true">${mark(a, 'ok', 'Naozaj')}${tipped === null ? '' : mark(tipped, 'ty', 'Tvoj tip')}</div>${ends}<p>${off === null ? '' : off ? `Tvoj tip bol ${num(tipped)}. ` : 'Úplne presne! '}${f}</p><button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalšie číslo'}</button>`;
-    $('gotit').onclick = () => { shownPic = false; tipped = null; if (i) return closePic(); render(true); }; return;
+    const t0 = performance.now(); // dvojité ťuknutie na Tipujem nesmie výsledok preskočiť
+    $('gotit').onclick = () => { if (performance.now() - t0 < 450) return; shownPic = false; tipped = null; if (i) return closePic(); render(true); }; return;
   }
   const st = hi - lo > 2000 ? 10 : 1;
   m.innerHTML = `<p class="tag">Číslo ${i + 1} z 2</p><h2>${q}</h2><div class="tn"><button id="tm1" class="soft" aria-label="Menej">−</button><output id="to" for="tp">?</output><button id="tp1" class="soft" aria-label="Viac">+</button></div><input id="tp" type="range" min="${lo}" max="${hi}" step="${st}" value="${(lo + hi) / 2}" aria-label="${q}" aria-valuetext="Zatiaľ bez tipu">${ends}<button id="ok" class="wide" disabled>Tipujem</button>`;
   const p = $('tp'); let last = 10;
-  const show = () => { const v = +p.value; $('to').textContent = num(v); p.setAttribute('aria-valuetext', num(v)); $('ok').disabled = false; const z = Math.round(at(v) * 20); if (z !== last) { last = z; tone(420 + z * 14, 0, .03, 'triangle', .03); } };
-  p.oninput = show; p.onpointerup = show;
+  const show = () => { const v = +p.value; draft = p.value; $('to').textContent = num(v); p.setAttribute('aria-valuetext', num(v)); $('ok').disabled = false; const z = Math.round(at(v) * 20); if (z !== last) { last = z; tone(420 + z * 14, 0, .03, 'triangle', .03); } };
+  p.oninput = show; p.onpointerup = show; p.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('ok').click(); } };
+  if (/^\d+$/.test(draft) && draft >= lo && draft <= hi) { p.value = draft; show(); }
   const nudge = d => { p.value = +p.value + d * st; show(); }; rapid($('tm1'), () => nudge(-1)); rapid($('tp1'), () => nudge(1));
   $('ok').onclick = () => {
-    tipped = +p.value; const d = Math.abs(at(tipped) - at(a)) + 0, v = d <= .0501 ? 3 : d <= .1001 ? 2 : d <= .2001 ? 1 : 0;
+    tipped = +p.value; draft = ''; const d = Math.abs(at(tipped) - at(a)) + 0, v = d <= .0501 ? 3 : d <= .1001 ? 2 : d <= .2001 ? 1 : 0;
     y.r.push(v); shownPic = true; SFX[v](); if (v > 2) burst(600, 300); else if (!v) buzz([60, 40, 60]);
     say(tipped === a ? 'Presne! Akoby to bolo odmerané.' : ['No, to je kus vedľa.', 'Približne áno.', 'Veľmi blízko!', 'Oko ako ostriež!'][v], v > 1 ? 'joy' : v ? 'calm' : 'oh');
     save(); render(true); if (v) win(); refocus();
   };
+  if (!touch && document.activeElement !== p) p.focus({preventScroll: true});
 }
 // Podržané tlačidlo opakuje krok a po chvíli zrýchli.
 function rapid(b, fn) {
   let t = 0; const stop = () => clearTimeout(t);
-  b.onpointerdown = e => { e.preventDefault(); let k = 0; const go = () => { if (!b.isConnected) return; fn(); t = setTimeout(go, k++ ? k > 12 ? 25 : 90 : 380); }; go(); };
+  b.onpointerdown = e => { e.preventDefault(); if (e.button) return; stop(); let k = 0; const go = () => { if (!b.isConnected) return; fn(); t = setTimeout(go, k++ ? k > 12 ? 25 : 90 : 380); }; go(); };
   b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = e => { if (!e.detail) fn(); };
 }
 function picture() {
@@ -953,7 +956,7 @@ function duel() {
   }
   const k = dv.n, D = DAYS[(k - 1) % DAYS.length], done = dayDone(k), rows = [...(done ? [mine(k)] : []), ...rivals(k)].sort((a, b) => lit(b) - lit(a));
   const cell = l => `<i class="lb l${l}" aria-label="${l} z 3"></i>`;
-  m.innerHTML = `<p class="tag">Výzva, deň ${k}</p><h2>${done ? 'Kto svieti najviac' : 'Najprv dohraj povalu'}</h2>${done ? `<div class="duel" role="table"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${LV[q.lv].n}</small></span>${[...q.l].map(cell).join('')}<b>${lit(q)}</b></div>`).join('')}</div>${rows.some(q => q.b >= 0 || q.p >= 0) ? `<p class="how sm">${rows.filter(q => q.b >= 0 || q.p >= 0).map(q => `<b>${esc(q.k)}:</b> ${[q.b >= 0 ? `bleskovka ${q.b}` : '', q.p >= 0 ? `${{pic: 'obrázky', odd: 'nepatrí', ord: 'zoradenie', rar: 'vzácna odpoveď'}[kind(k)]} ${q.p}` : ''].filter(Boolean).join(', ')}`).join('<br>')}</p>` : ''}` : `<p class="how">Čaká: ${rivals(k).map(q => esc(q.k)).join(', ')}. Porovnanie uvidíš po dohraní.</p>`}<button id="gotit" class="wide">${done ? 'Hotovo' : 'Hrať'}</button>`;
+  m.innerHTML = `<p class="tag">Výzva, deň ${k}</p><h2>${done ? 'Kto svieti najviac' : 'Najprv dohraj povalu'}</h2>${done ? `<div class="duel" role="table"><div class="dr hd2"><span></span>${D.map(p => `<svg viewBox="${CROP[p.o]}" role="img" aria-label="${HOW[p.o].s}">${PLAIN(p.o)}</svg>`).join('')}<b></b></div>${rows.map(q => `<div class="dr ${q.me ? 'me' : ''}"><span>${esc(q.k)}<small>${LV[q.lv].n}</small></span>${[...q.l].map(cell).join('')}<b>${lit(q)}</b></div>`).join('')}</div>${rows.some(q => q.b >= 0 || q.p >= 0) ? `<p class="how sm">${rows.filter(q => q.b >= 0 || q.p >= 0).map(q => `<b>${esc(q.k)}:</b> ${[q.b >= 0 ? `bleskovka ${q.b}` : '', q.p >= 0 ? `${{pic: 'obrázky', odd: 'nepatrí', ord: 'zoradenie', rar: 'vzácna odpoveď', tip: 'tipni číslo'}[kind(k)]} ${q.p}` : ''].filter(Boolean).join(', ')}`).join('<br>')}</p>` : ''}` : `<p class="how">Čaká: ${rivals(k).map(q => esc(q.k)).join(', ')}. Porovnanie uvidíš po dohraní.</p>`}<button id="gotit" class="wide">${done ? 'Hotovo' : 'Hrať'}</button>`;
   $('gotit').onclick = () => done || k === n ? closeDuel() : go(k);
 }
 async function openCode(t) {

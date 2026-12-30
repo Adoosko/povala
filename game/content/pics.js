@@ -32,7 +32,7 @@ export const PICS = [
 ];
 // Zoraď to. [zadanie, štyri veci v správnom poradí, popisky do riešenia, vysvetlenie]
 export const ORD = [
-  ['Od najstaršieho vynálezu', ['Telefón', 'Televízor', 'Webová stránka', 'iPhone'], ['1876', '1926', '1991', '2007'], 'Telefón je o desať rokov starší než prvé auto.'],
+  ['Od najstaršieho vynálezu', ['Telefón', 'Televízor', 'Web pre verejnosť', 'iPhone'], ['1876', '1926', '1991', '2007'], 'Telefón je o desať rokov starší než prvé auto.'],
   ['Kadiaľ ide jedlo?', ['Ústa', 'Pažerák', 'Žalúdok', 'Črevo'], [], 'Cesta celým telom jedlu trvá zvyčajne jeden až tri dni.'],
   ['Od „nikdy“ po „vždy“', ['never', 'sometimes', 'often', 'always'], ['nikdy', 'niekedy', 'často', 'vždy'], 'Často sa dá povedať aj frequently, zriedka je rarely.'],
   ['Slovensko, od najstaršieho', ['Vznik Československa', 'Povstanie (SNP)', 'Nežná revolúcia', 'Platíme eurom'], ['1918', '1944', '1989', '2009'], 'Medzi prvou a poslednou udalosťou je 91 rokov.'],
@@ -108,7 +108,7 @@ export const TIP = [
   ['Koľko kusov je kopa vajec?', 'ks', 0, 200, 60, 'Takto sa kedysi počítalo na trhu. Kopa sú štyri mandele.'],
   ['V ktorom roku sa potopil Titanic?', '', 1850, 1950, 1912, 'Bola to jeho prvá plavba.'],
   ['Koľko okresov má Slovensko?', '', 0, 200, 79, 'Bratislava ich má päť, Košice štyri.'],
-  ['Koľko dní je po anglicky „a fortnight“?', '', 0, 60, 14, 'Skrátené z „fourteen nights“, štrnásť nocí.'],
+  ['Koľko dní znamená anglické „a fortnight“?', '', 0, 60, 14, 'Skrátené z „fourteen nights“, štrnásť nocí.'],
   ['Koľko klávesov má bežný klavír?', '', 0, 120, 88, 'Bielych je 52, čiernych 36.'],
   ['Koľko zubov má dospelá mačka?', '', 0, 100, 30, 'O dva menej než človek. Micka ich ukazuje nerada.'],
   ['Koľko kilometrov má Váh?', 'km', 0, 1000, 403, 'Je to najdlhšia rieka, ktorá celá tečie na Slovensku.'],
@@ -121,7 +121,7 @@ export const TIP = [
   ['V ktorom roku uzákonil Štúr slovenčinu?', '', 1700, 1900, 1843, 'Dohodli sa na fare v Hlbokom: Štúr, Hurban a Hodža.'],
   ['Koľko kilometrov je sto míľ?', 'km', 0, 200, 161, 'Jedna míľa má asi 1,6 kilometra.'],
   ['Koľko písmen má slovenská abeceda?', '', 0, 60, 46, 'Anglická ich má len 26.'],
-  ['Koľko mesiacov nosí slonica mláďa?', '', 0, 60, 22, 'Je to najdlhšie zo všetkých cicavcov.'],
+  ['Koľko mesiacov nosí slonica mláďa?', '', 0, 60, 22, 'Zo suchozemských cicavcov najdlhšie.'],
   ['Koľko kilometrov má maratón?', 'km', 0, 200, 42, 'Presne 42 kilometrov a 195 metrov.'],
-  ['V ktorom roku prišla na svet prvá webová stránka?', '', 1960, 2010, 1991, 'Vytvoril ju Tim Berners-Lee v ústave CERN.'],
+  ['V ktorom roku sa o webe dozvedela verejnosť?', '', 1960, 2010, 1991, 'Prvá stránka bežala v ústave CERN už koncom roka 1990.'],
 ];
