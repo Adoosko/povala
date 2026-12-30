@@ -12,7 +12,7 @@ export const CHOICE = {
   '5-skel': {a: ['Cukrovka', 'Žltačka', 'Astma', 'Dna'], e: ['sugar', 'salt', 'vinegar']},
   '6-pc': {a: ['Vráti ho späť', 'Uloží ho', 'Vytlačí ho', 'Skopíruje ho'], e: ['undo', 'redo', 'delete']},
   '6-skel': {a: ['Chrípka', 'Angína', 'Alergia', 'Kiahne'], e: ['flu', 'cold', 'cough']},
-  '7-pc': {a: ['Že sa nenašla', 'Že máš vírus', 'Že treba zaplatiť', 'Že si zadal zlé heslo'], e: ['not found', 'not allowed', 'no signal']},
+  '7-pc': {a: ['Že sa nenašla', 'Že máš vírus', 'Že treba zaplatiť', 'Že máš zlé heslo'], e: ['not found', 'not allowed', 'no signal']},
   '7-skel': {a: ['Spať', 'Jesť', 'Chodiť', 'Rozprávať'], e: ['sleep', 'slip', 'sheep']},
   '8-pc': {a: ['Všetkých dvanásť', 'Jeden', 'Štyri', 'Šesť'], e: ['month', 'mouth', 'moon']},
   '8-skel': {a: ['Málokrvnosť', 'Vysoký tlak', 'Cukrovka', 'Krvácanie z nosa'], e: ['anaemia', 'amnesia', 'asthma']},
