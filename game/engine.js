@@ -33,7 +33,7 @@ const has = (t, w) => (' ' + t + ' ').includes(' ' + w + ' ');
 const stem = w => w.replace(/^(.{4,}?)(ami|och|ach|iam|am|om|ou|ov|mi|ho|mu|ej|ym|im|[aeiouy])$/, '$1');
 // Preklepy a skloňovanie: porovnáva každý úsek vety s rovnakým počtom slov ako hľadaná odpoveď.
 // Skutočné slová, ktoré sa na odpoveď len podobajú. Nie sú to preklepy.
-const REAL = new Set('guest guess grass glass story stone score heartache headache passport password plants pants washing watching string spring stool stroj strop dieta potom handla strava strata straka brada bradka blanka kacka kopka zebrak stolovka hniezda moose house better bitter winner sitter plakat kupat hladky ziadny kobylka'.split(' '));
+const REAL = new Set('guest guess grass glass story stone score heartache headache passport password plants pants washing watching string spring stool stroj strop dieta potom handla strava strata straka brada bradka blanka kacka kopka zebrak stolovka hniezda moose house better bitter winner sitter plakat kupat hladky ziadny kobylka tuesday vcela vcera laska bride break physicist pridat'.split(' '));
 const near = (t, w) => {
   if (w.length < 5) return false;
   const a = t.split(' '), n = w.split(' ').length, sw = w.split(' ').map(stem).join(' ');
