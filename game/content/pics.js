@@ -102,3 +102,26 @@ export const RARE = [
   ['Štát pri Baltskom mori', ['Poľsko, Švédsko, Nemecko', 'Fínsko, Dánsko, Rusko', 'Estónsko, Lotyšsko, Litva'], {'norsko': 'Nórsko leží pri Severnom mori.', 'bielorusko,cesko,slovensko': 'Ten štát more nemá.', 'ukrajina': 'Ukrajina má Čierne more.', 'holandsko': 'Holandsko má Severné more.'}],
   ['Prvočíslo do 50', ['2/dva/dvojka, 3/tri/trojka, 5/pat/patka, 7/sedem/sedmicka, 11/jedenast/jedenastka', '13/trinast/trinastka, 17/sedemnast, 19/devatnast, 23/dvadsattri', '29/dvadsatdevat, 31/tridsatjeden, 37/tridsatsedem, 41/styridsatjeden, 43/styridsattri, 47/styridsatsedem'], {'1,jeden,jednotka': 'Jednotka medzi prvočísla nepatrí.'}]
 ];
+// Tipni číslo: [otázka, jednotka, od, do, správne číslo, vysvetlenie]. Dve na deň, len stále čísla. Bodujú sa podľa odchýlky z rozsahu, preto má byť väčšina odpovedí mimo stredu.
+export const TIP = [
+  ['Koľko metrov má Eiffelova veža?', 'm', 0, 1000, 330, 'Šesť metrov pribudlo s novou anténou v roku 2022.'],
+  ['Koľko kusov je kopa vajec?', 'ks', 0, 200, 60, 'Takto sa kedysi počítalo na trhu. Kopa sú štyri mandele.'],
+  ['V ktorom roku sa potopil Titanic?', '', 1850, 1950, 1912, 'Bola to jeho prvá plavba.'],
+  ['Koľko okresov má Slovensko?', '', 0, 200, 79, 'Bratislava ich má päť, Košice štyri.'],
+  ['Koľko dní je po anglicky „a fortnight“?', '', 0, 60, 14, 'Skrátené z „fourteen nights“, štrnásť nocí.'],
+  ['Koľko klávesov má bežný klavír?', '', 0, 120, 88, 'Bielych je 52, čiernych 36.'],
+  ['Koľko zubov má dospelá mačka?', '', 0, 100, 30, 'O dva menej než človek. Micka ich ukazuje nerada.'],
+  ['Koľko kilometrov má Váh?', 'km', 0, 1000, 403, 'Je to najdlhšia rieka, ktorá celá tečie na Slovensku.'],
+  ['V ktorom roku korunovali Máriu Teréziu v Bratislave?', '', 1600, 1800, 1741, 'V Dóme svätého Martina. Bratislava sa vtedy volala Prešporok.'],
+  ['Koľko minút má jeden deň?', 'min', 0, 5000, 1440, 'Dvadsaťštyrikrát šesťdesiat.'],
+  ['Koľko snopov je jeden mandeľ?', 'ks', 0, 60, 15, 'Štyri mandele sú kopa, teda šesťdesiat.'],
+  ['V ktorom roku Slovensko prešlo na euro?', '', 1990, 2020, 2009, 'Prvého januára. Za jedno euro bolo 30,1260 koruny.'],
+  ['Koľko centimetrov je šesť stôp?', 'cm', 0, 250, 183, 'Six feet tall teda znamená poriadne vysoký.'],
+  ['Pri koľkých stupňoch Fahrenheita vrie voda?', '°F', 0, 1000, 212, 'A mrzne pri 32. My máme radšej 100 a 0.'],
+  ['V ktorom roku uzákonil Štúr slovenčinu?', '', 1700, 1900, 1843, 'Dohodli sa na fare v Hlbokom: Štúr, Hurban a Hodža.'],
+  ['Koľko kilometrov je sto míľ?', 'km', 0, 200, 161, 'Jedna míľa má asi 1,6 kilometra.'],
+  ['Koľko písmen má slovenská abeceda?', '', 0, 60, 46, 'Anglická ich má len 26.'],
+  ['Koľko mesiacov nosí slonica mláďa?', '', 0, 60, 22, 'Je to najdlhšie zo všetkých cicavcov.'],
+  ['Koľko kilometrov má maratón?', 'km', 0, 200, 42, 'Presne 42 kilometrov a 195 metrov.'],
+  ['V ktorom roku prišla na svet prvá webová stránka?', '', 1960, 2010, 1991, 'Vytvoril ju Tim Berners-Lee v ústave CERN.'],
+];

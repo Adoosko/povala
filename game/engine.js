@@ -3,7 +3,7 @@ import { CHOICE, WRONG_EN, WRONG_SK } from './content/choice.js';
 import './content/days2.js';
 import './content/days3.js';
 import { BLITZ } from './content/blitz.js';
-import { PICS, ODD, ORD, RARE } from './content/pics.js';
+import { PICS, ODD, ORD, RARE, TIP } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
 import { OBJ, DRAW, BULB, slot, buildScene, WX, babkaSvg, PROPS, MICKA } from './scene.js';
 
@@ -717,10 +717,10 @@ const picSum = () => (Z.y?.r || []).reduce((a, b) => a + b, 0);
 const picOf = i => { const [a, b, x, hint, f] = PICS[(turn() + i * 14) % PICS.length]; return {a, b, x: x.split(', '), hint, f, h: f3(x)}; };
 const f3 = x => /^(Červená|Snehul|Popol)/.test(x) ? 'Ktorá rozprávka to je?' : /^(Slneč|Pršip|Autoš|Náuš|Vodop|Volsk)/.test(x) ? 'Spoj ich do jedného názvu' : 'Jedno slovo, dva významy';
 const pair = (q, ok) => `<div class="pair ${ok ? 'ok' : ''}" role="img" aria-label="Dva obrázky"><span>${q.a}</span><i>+</i><span>${q.b}</span></div>`;
-// Hlavolam dňa sa od tretieho dňa strieda po štyroch: zoraď to, vzácna odpoveď, obrázky, čo sem nepatrí. V 42 dňoch sa nič neopakuje.
-const kday = (k = n) => (k - 1) % 42 + 1, kind = (k = n) => { k = kday(k); return k < 3 ? ['pic', 'odd'][k - 1] : ['ord', 'rar', 'pic', 'odd'][(k - 3) % 4]; };
-const turn = () => { const k = kday(); return k < 3 ? 0 : ((k - 3) / 4 | 0) + (/pic|odd/.test(kind()) ? 1 : 0); };
-const KIND = {pic: ['Dva obrázky', 'Pozeraj sa poriadne.'], odd: ['Čo sem nepatrí', 'Niekto sa sem zatúlal!'], ord: ['Zoraď to', 'Pomôžeš mi s poriadkom?'], rar: ['Vzácna odpoveď', 'Skús ma prekvapiť!']};
+// Hlavolam dňa sa od tretieho dňa strieda po piatich: zoraď to, vzácna odpoveď, tipni číslo, obrázky, čo sem nepatrí. V 42 dňoch sa nič neopakuje.
+const kday = (k = n) => (k - 1) % 42 + 1, kind = (k = n) => { k = kday(k); return k < 3 ? ['pic', 'odd'][k - 1] : ['ord', 'rar', 'tip', 'pic', 'odd'][(k - 3) % 5]; };
+const turn = () => { const k = kday(); return k < 3 ? 0 : ((k - 3) / 5 | 0) + (/pic|odd/.test(kind()) ? 1 : 0); };
+const KIND = {pic: ['Dva obrázky', 'Pozeraj sa poriadne.'], odd: ['Čo sem nepatrí', 'Niekto sa sem zatúlal!'], ord: ['Zoraď to', 'Pomôžeš mi s poriadkom?'], rar: ['Vzácna odpoveď', 'Skús ma prekvapiť!'], tip: ['Tipni číslo', 'Meter mám, len čísla mi chýbajú.']};
 const oddOf = i => { const [w, hint, f] = ODD[(turn() * 2 + i) % ODD.length]; return {w, hint, f}; };
 // Dve štvorice, na každú dva pokusy za 3 a 1 bod. Stav je rovnaký ako pri obrázkoch.
 function odd() {
@@ -825,10 +825,48 @@ function rare() {
   sure($('give'), () => { say(pick(L.give), 'calm'); done(0); });
   if (!touch) inp.focus({preventScroll: true});
 }
+// Tipni číslo: posúva sa ukazovateľ po babkinom metri, jeden pokus. Odchýlka do 5, 10 a 20 % rozsahu dáva 3, 2 a 1 bod.
+let tipped = null; // posledný tip, ukazuje sa vedľa správneho čísla
+function tape() {
+  const m = $('main'), y = Z.y;
+  if (!y) {
+    m.innerHTML = `<p class="tag">Hlavolam</p><h2>Tipni číslo</h2><p class="how">Nemusíš to vedieť presne. Posuň značku na metri tam, kde to asi bude. Čím bližšie, tým viac bodov.</p>
+     <div class="ex"><p>Príklad: koľko dní má rok</p><div><b>Tip 350</b><span>+3</span></div><div><b>Tip 250</b><span>+1</span></div></div><button id="gotit" class="wide">Začať</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
+    $('gotit').onclick = () => { Z.y = {t: [], r: []}; SFX.open(); save(); render(true); };
+    $('no').onclick = closePic; return;
+  }
+  const i = shownPic ? y.r.length - 1 : y.r.length; if (i > 1) return closePic();
+  const [q, u, lo, hi, a, f] = TIP[(turn() * 2 + i) % TIP.length], year = lo > 1000, at = v => (v - lo) / (hi - lo);
+  const num = v => (year ? String(v) : String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0')) + (u ? '\u00a0' + u : ''), ends = `<div class="mt"><span>${num(lo)}</span><span>${num((lo + hi) / 2)}</span><span>${num(hi)}</span></div>`;
+  if (shownPic) {
+    const v = y.r[i], off = tipped === null ? null : Math.abs(tipped - a), mark = (x, c, t) => `<b class="${c}" style="left:${at(x) * 100}%"><i style="transform:translateX(${-at(x) * 100}%)">${t}</i></b>`;
+    m.innerHTML = `<p class="tag">${q}</p><div class="res"><h2>${num(a)}</h2><b class="plus z">${v} z 3</b></div><div class="tape" aria-hidden="true">${mark(a, 'ok', 'Naozaj')}${tipped === null ? '' : mark(tipped, 'ty', 'Tvoj tip')}</div>${ends}<p>${off === null ? '' : off ? `Tvoj tip bol ${num(tipped)}. ` : 'Úplne presne! '}${f}</p><button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalšie číslo'}</button>`;
+    $('gotit').onclick = () => { shownPic = false; tipped = null; if (i) return closePic(); render(true); }; return;
+  }
+  const st = hi - lo > 2000 ? 10 : 1;
+  m.innerHTML = `<p class="tag">Číslo ${i + 1} z 2</p><h2>${q}</h2><div class="tn"><button id="tm1" class="soft" aria-label="Menej">−</button><output id="to" for="tp">?</output><button id="tp1" class="soft" aria-label="Viac">+</button></div><input id="tp" type="range" min="${lo}" max="${hi}" step="${st}" value="${(lo + hi) / 2}" aria-label="${q}" aria-valuetext="Zatiaľ bez tipu">${ends}<button id="ok" class="wide" disabled>Tipujem</button>`;
+  const p = $('tp'); let last = 10;
+  const show = () => { const v = +p.value; $('to').textContent = num(v); p.setAttribute('aria-valuetext', num(v)); $('ok').disabled = false; const z = Math.round(at(v) * 20); if (z !== last) { last = z; tone(420 + z * 14, 0, .03, 'triangle', .03); } };
+  p.oninput = show; p.onpointerup = show;
+  const nudge = d => { p.value = +p.value + d * st; show(); }; hold($('tm1'), () => nudge(-1)); hold($('tp1'), () => nudge(1));
+  $('ok').onclick = () => {
+    tipped = +p.value; const d = Math.abs(at(tipped) - at(a)) + 0, v = d <= .0501 ? 3 : d <= .1001 ? 2 : d <= .2001 ? 1 : 0;
+    y.r.push(v); shownPic = true; SFX[v](); if (v > 2) burst(600, 300); else if (!v) buzz([60, 40, 60]);
+    say(tipped === a ? 'Presne! Akoby to bolo odmerané.' : ['No, to je kus vedľa.', 'Približne áno.', 'Veľmi blízko!', 'Oko ako ostriež!'][v], v > 1 ? 'joy' : v ? 'calm' : 'oh');
+    save(); render(true); if (v) win(); refocus();
+  };
+}
+// Podržané tlačidlo opakuje krok a po chvíli zrýchli.
+function hold(b, fn) {
+  let t = 0; const stop = () => clearTimeout(t);
+  b.onpointerdown = e => { e.preventDefault(); let k = 0; const go = () => { if (!b.isConnected) return; fn(); t = setTimeout(go, k++ ? k > 12 ? 25 : 90 : 380); }; go(); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = e => { if (!e.detail) fn(); };
+}
 function picture() {
   if (kind() === 'odd') return odd();
   if (kind() === 'ord') return order();
   if (kind() === 'rar') return rare();
+  if (kind() === 'tip') return tape();
   const m = $('main'), y = Z.y;
   if (!y) {
     m.innerHTML = `<p class="tag">Hlavolam</p><h2>Dva obrázky, jedno slovo</h2><p class="how">Nájdi slovo, ktoré patrí k obom obrázkom. Na každý hlavolam máš tri pokusy.</p>

@@ -4,7 +4,7 @@ import '../game/content/days3.js';
 import { DAYS, HIDDEN, TWIST } from '../game/content/days.js';
 import { CHOICE, WRONG_EN, WRONG_SK } from '../game/content/choice.js';
 import { BLITZ } from '../game/content/blitz.js';
-import { ODD, ORD, PICS, RARE } from '../game/content/pics.js';
+import { ODD, ORD, PICS, RARE, TIP } from '../game/content/pics.js';
 import { STORIES } from '../game/content/story.js';
 
 // Tu je podobné slovo zámer: phishing z fishing, čelo je po anglicky forehead aj cello.
@@ -59,6 +59,8 @@ STORIES.forEach((s, i) => {
 
 BLITZ.forEach((b) => b.q.forEach((q) => bad(/^[^|]+\|[^|]+$/.test(q), `Bleskovka, ${b.k}: zlý zápis „${q}“`)));
 
-console.log(`Dni ${DAYS.length}, Bleskovka ${BLITZ.reduce((n, b) => n + b.q.length, 0)}, obrázky ${PICS.length}, štvorice ${ODD.length}, poradia ${ORD.length}, vzácne ${RARE.length}, záhady ${STORIES.length}`);
+TIP.forEach(([q, , lo, hi, a, f]) => bad(lo < a && a < hi && f && q.endsWith('?'), `Tipni číslo: zlý zápis „${q}“`));
+
+console.log(`Dni ${DAYS.length}, Bleskovka ${BLITZ.reduce((n, b) => n + b.q.length, 0)}, obrázky ${PICS.length}, štvorice ${ODD.length}, poradia ${ORD.length}, vzácne ${RARE.length}, čísla ${TIP.length}, záhady ${STORIES.length}`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Obsah je v poriadku.');
