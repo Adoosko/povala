@@ -27,9 +27,11 @@ Uložený postup hráčov sa viaže na poradie sád. Nový deň preto pridávaj 
 
 Postup sa ukladá len v prehliadači hráča. V menu je záloha, ktorá ho kódom prenesie inam.
 
-## Rodinný rebríček
+## Rodina a partia
 
-Zapne sa sám, keď má projekt databázu Upstash Redis (premenné `KV_REST_API_URL` a `KV_REST_API_TOKEN`). Na Verceli: Storage, Upstash for Redis, plán Free, pripojiť k projektu a nasadiť znova. Bez databázy hra funguje, len sa rebríček neukáže. Pri `npm run dev` sa použije pamäť procesu.
+Uzavretá skupina do 12 ľudí bez registrácie: prezývka, svetlá za deň a spoločná séria. Beží na databáze Convex ako rebríček a zapne sa spolu s ním.
 
-- `server/kv.ts` úložisko, `server/family.ts` pravidlá, `app/api/family/` cesty
+- `convex/family.ts` pravidlá, `lib/liga.ts` volania z hry, `tests/family.test.mjs` testy
 - ukladá sa prezývka, svetlá za deň a odtlačok tajného kľúča, nič viac
+- `server/` a `app/api/family/` sú stará verzia nad Upstash, hra ju už nevolá
+
