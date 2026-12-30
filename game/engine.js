@@ -408,7 +408,7 @@ function present() {
 }
 function greet() {
   const old = Object.keys(S.days).some(k => +k !== n && S.days[k].lv);
-  if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Novinka: ak si odpoveďou istý ako dedko, ťukni na Verím si. Trafíš presne, body sú dvojnásobné. Inak nič.', 'joy'); }
+  if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Novinka: ak svojej odpovedi naozaj veríš, ťukni na Verím si. Trafíš presne, body sú dvojnásobné. Inak nič.', 'joy'); }
   if (present()) return;
   if (allDone() && !blitzing()) return say('Dnes už máš hotovo. Pozri si, čo sme našli.', 'calm');
   const f = feast(), d = n === today() ? streakDays() : {};
