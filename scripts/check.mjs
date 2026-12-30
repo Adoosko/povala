@@ -1,0 +1,51 @@
+// Kontrola obsahu. Spusti po každej zmene v game/content: npm run check
+import '../game/content/days2.js';
+import '../game/content/days3.js';
+import { DAYS, HIDDEN, TWIST } from '../game/content/days.js';
+import { CHOICE, WRONG_EN, WRONG_SK } from '../game/content/choice.js';
+import { BLITZ } from '../game/content/blitz.js';
+import { ODD, ORD, PICS, RARE } from '../game/content/pics.js';
+import { STORIES } from '../game/content/story.js';
+
+const errors = [];
+const bad = (ok, text) => { if (!ok) errors.push(text); };
+const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const words = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+
+// Každý deň má päť rôznych vecí, zvrat a skrytú otázku.
+bad(TWIST.length >= DAYS.length, `TWIST má ${TWIST.length} položiek, dní je ${DAYS.length}`);
+bad(HIDDEN.length >= DAYS.length, `HIDDEN má ${HIDDEN.length} položiek, dní je ${DAYS.length}`);
+const seen = new Map();
+DAYS.forEach((day, i) => {
+  const d = `deň ${i + 1}`;
+  bad(day.length === 5, `${d}: vecí je ${day.length}, má ich byť 5`);
+  bad(new Set(day.map((p) => p.o)).size === day.length, `${d}: tá istá vec je v dni dvakrát`);
+  for (const p of day) {
+    const key = `${i + 1}-${p.o}`, name = `${d}, ${p.o}`;
+    bad(p.a && p.f, `${name}: chýba odpoveď alebo vysvetlivka`);
+    // Anglický doplnok sa nesmie pýtať na slovo, ktoré je v otázke alebo v odpovedi.
+    const en = p.ask ? p.ask[1] : p.e, shown = words(`${p.q || ''} ${p.a}`);
+    if (en && p.o !== 'trap') for (const w of words(en)) bad(!shown.includes(w), `${name}: anglické „${w}“ už zaznelo, pridaj ask`);
+    if (CHOICE[key]) {
+      bad(new Set(CHOICE[key].a.map(norm)).size === CHOICE[key].a.length, `${name}: opakovaná možnosť`);
+      bad(CHOICE[key].e.length > 1, `${name}: málo anglických možností`);
+    }
+    const id = norm(`${p.o} ${p.q} ${p.o === 'globe' || p.o === 'chest' ? p.a : ''}`);
+    bad(!seen.has(id), `${name}: rovnaká otázka je aj v ${seen.get(id)}`); seen.set(id, name);
+  }
+});
+for (const k of Object.keys({ ...CHOICE, ...WRONG_EN, ...WRONG_SK })) {
+  const [d, o] = k.split('-');
+  bad(DAYS[d - 1]?.some((p) => p.o === o), `možnosti ${k} nepatria k žiadnej otázke`);
+}
+
+// Záhady na seba nadväzujú a majú práve jedného správneho.
+STORIES.forEach((s, i) => {
+  const next = STORIES[i + 1];
+  bad(s.who.o.filter((o) => o.ok).length === 1, `záhada ${s.t}: správna možnosť má byť jedna`);
+  if (next) bad(s.from + s.pieces.length <= next.from, `záhada ${s.t} sa prekrýva s ${next.t}`);
+});
+
+console.log(`Dni ${DAYS.length}, Bleskovka ${BLITZ.reduce((n, b) => n + b.q.length, 0)}, obrázky ${PICS.length}, štvorice ${ODD.length}, poradia ${ORD.length}, vzácne ${RARE.length}, záhady ${STORIES.length}`);
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+console.log('Obsah je v poriadku.');

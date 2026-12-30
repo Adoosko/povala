@@ -704,7 +704,7 @@ const oddOf = i => { const [w, hint, f] = ODD[(turn() * 2 + i) % ODD.length]; re
 function odd() {
   const m = $('main'), y = Z.y;
   if (!y) {
-    m.innerHTML = `<p class="tag">Extra kolo</p><h2>Čo sem nepatrí?</h2><p class="how">Tri veci majú niečo spoločné, jedna nie. Ťukni na ňu. Máš dva pokusy.</p>
+    m.innerHTML = `<p class="tag">Hlavolam</p><h2>Čo sem nepatrí?</h2><p class="how">Tri veci majú niečo spoločné, jedna nie. Ťukni na ňu. Máš dva pokusy.</p>
      <div class="ex"><p>Príklad</p><div><b>Jablko, hruška, mrkva, slivka</b><span>mrkva</span></div></div><button id="gotit" class="wide">Začať</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
     $('gotit').onclick = () => { Z.y = {t: [], r: []}; SFX.open(); save(); render(true); };
     $('no').onclick = closePic; return;
@@ -728,7 +728,7 @@ let picks = [];
 function order() {
   const m = $('main'), y = Z.y, [q, w, cap, f] = ORD[turn() % ORD.length];
   if (!y) {
-    m.innerHTML = `<p class="tag">Extra kolo</p><h2>Zoraď to</h2><p class="how">Ťukaj na veci v správnom poradí. Ďalším ťuknutím sa vec vráti. Máš dva pokusy.</p>
+    m.innerHTML = `<p class="tag">Hlavolam</p><h2>Zoraď to</h2><p class="how">Ťukaj na veci v správnom poradí. Ďalším ťuknutím sa vec vráti. Máš dva pokusy.</p>
      <div class="ex"><p>Príklad: od najmenšieho</p><div><b>Myš, pes, slon</b></div></div><button id="gotit" class="wide">Začať</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
     $('gotit').onclick = () => { Z.y = {t: [], r: []}; picks = []; SFX.open(); save(); render(true); };
     $('no').onclick = closePic; return;
@@ -777,7 +777,7 @@ let rareGot = null;
 function rare() {
   const m = $('main'), y = Z.y;
   if (!y) {
-    m.innerHTML = `<p class="tag">Extra kolo</p><h2>Vzácna odpoveď</h2><p class="how">Napíš jednu správnu odpoveď. Čím menej ľudí by napadla, tým viac bodov.</p>
+    m.innerHTML = `<p class="tag">Hlavolam</p><h2>Vzácna odpoveď</h2><p class="how">Napíš jednu správnu odpoveď. Čím menej ľudí by napadla, tým viac bodov.</p>
      <div class="ex"><p>Príklad: ovocie</p><div><b>Jablko</b><span>+1</span></div><div><b>Dula</b><span>+3</span></div></div><button id="gotit" class="wide">Začať</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
     $('gotit').onclick = () => { Z.y = {t: [], r: []}; SFX.open(); save(); render(true); };
     $('no').onclick = closePic; return;
@@ -809,7 +809,7 @@ function picture() {
   if (kind() === 'rar') return rare();
   const m = $('main'), y = Z.y;
   if (!y) {
-    m.innerHTML = `<p class="tag">Extra kolo</p><h2>Dva obrázky, jedno slovo</h2><p class="how">Nájdi slovo, ktoré patrí k obom obrázkom. Na každý hlavolam máš tri pokusy.</p>
+    m.innerHTML = `<p class="tag">Hlavolam</p><h2>Dva obrázky, jedno slovo</h2><p class="how">Nájdi slovo, ktoré patrí k obom obrázkom. Na každý hlavolam máš tri pokusy.</p>
      <div class="ex"><p>Príklad</p><div><b class="em">🐦 + 🏗️</b><span>žeriav</span></div></div><button id="gotit" class="wide">Začať</button><p class="ct"><button id="no" class="t">Teraz nie</button></p>`;
     $('gotit').onclick = () => { Z.y = {t: [], r: []}; SFX.open(); save(); render(true); };
     $('no').onclick = closePic; return;
