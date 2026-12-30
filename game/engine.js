@@ -390,6 +390,7 @@ const L = {
   hi: ['Posvieť si a vyber si vec.', 'Prší. Na povalu ako stvorené!', 'Sneží. Poď hore, tu je teplo.'],
   miss: ['Ale kdeže!', 'Kto ti toto nahovoril?', 'To nie, zlatko. Skús ešte.', 'No, odvaha sa cení.', 'Tak to ani dedko nepovedal.'],
   yes: ['No vidíš! To je hlavička!', 'Presne tak! Prilož si koláč.', 'Áno! Hneď je tu veselšie.', 'Správne! Dedko by žasol.', 'Trafa! Ani okuliare som nepotrebovala.', 'No teda, máš to v malíčku!', 'Veru tak. To si zapíšem do kalendára.'],
+  fast: ['Tak čo?', 'Vieš?', 'No, na toto som zvedavá!'],
   open: ['Tak čo?', 'Vieš?', 'No, na toto som zvedavá!', 'Toto bude zaujímavé.', 'Pomaly, nikam sa neponáhľame.'],
   en: ['Very good! Aj ja sa učím.', 'Yes, yes! Pekne.', 'Perfect! To poviem susede.', 'Well done! Už môžeme do Londýna.'],
   give: ['Nevadí, odteraz to vieš.', 'Aj na to je povala, zlatko.', 'Nič to, aj ja som sa to raz učila.']
@@ -428,8 +429,8 @@ const byPlace = () => DAYS[dx].map((p, i) => i).sort((a, b) => OBJ[DAYS[dx][a].o
 const nextOne = () => byPlace().find(i => { const r = rec(i); return !(r.done && r.en !== null); });
 function forward() { const s = sel; sel = null; if (rolled && !late() || twisting() || allDone()) { sel = s; return back(); } open(nextOne()); }
 // Časomiera sa prvýkrát ukáže až na druhý deň, preto ju babka vtedy vysvetlí.
-function rush(i) { if (!timed(DAYS[dx][i]) || S.seen?.tm || rec(i).g.length) return ''; (S.seen ||= {}).tm = 1; return `Novinka: do ${limit(i)} sekúnd sú 2 body navyše. Potom hráš ďalej.`; }
-function open(i) { sel = i; help = false; draft = ''; const r = rec(i); SFX.open(); say(r.done ? 'Toto už máme za sebou.' : rush(i) || pick(L.open), 'calm'); ptr = null; render(!touch); }
+function rush(i) { if (trial() || !timed(DAYS[dx][i]) || S.seen?.tm || rec(i).g.length) return ''; (S.seen ||= {}).tm = 1; return `Do ${limit(i)} sekúnd +2 body!`; }
+function open(i) { sel = i; help = false; draft = ''; const r = rec(i); SFX.open(); say(r.done ? 'Toto už máme za sebou.' : rush(i) || pick(timed(DAYS[dx][i]) ? L.fast : L.open), 'calm'); ptr = null; render(!touch); }
 function back() { sel = null; help = false; if (rolled && !late()) return roll(); draft = ''; twDone = null; if (twisting()) { say(TWIST[dx].say, TWIST[dx].t === 'mouse' ? 'oh' : 'hmm'); twGo = 0; if (TWIST[dx].t === 'mouse') SFX[0](); return render(true); } const f = allDone(); if (f && !Z.fin) save(); if (!f) aim = look();
   if (!f || !present()) say(f ? pick(['Teraz je tu ako v obývačke!', 'To sme si dnes posvietili!']) : 'Čo ďalej?', f ? 'joy' : 'calm'); render(true); }
 const en = p => p.ask ? `${p.ask[3]} = ${p.ask[1]}` : p.e;
@@ -951,7 +952,8 @@ async function famLoad() { // pošle, čo treba, a načíta tabuľku
     b ||= await api('GET', '/' + F.c); if (same()) { fam.b = b; fam.err = ''; fam.wait = 0; }
   } catch (e) { if (same()) { fam.err = famMsg(e); fam.wait = Date.now() + 45e3; if (e.code === 'gone') { delete S.fam; fam.b = null; save(); } } }
   fam.busy = false;
-  if (old !== JSON.stringify([fam.b, fam.err]) && (dv?.v === 'fam' || $('fam') && !dv)) render();
+  const show = () => { if (dv?.v === 'fam' || $('fam') && !dv) render(); };
+  if (old !== JSON.stringify([fam.b, fam.err])) document.querySelector('.fl.go') ? setTimeout(show, 1700) : show(); // svetlá dňa sa nechajú dosvietiť
 }
 on('online', () => { fam.wait = 0; famLoad(); });
 async function famInit() { if (!LIVE) return; try { fam.on = (await api('GET')).on; } catch {} if (fam.on) { await famLoad(); if (document.body.dataset.m === 'end') render(); } }
@@ -1056,7 +1058,7 @@ let gifted = ''; // pri prvom otvorení sa začne od prvej stopy
 function early(s) {
   if (!s || demo || trial()) return s;
   const first = Math.min(...Object.keys(S.days).filter(k => S.days[k].fin).map(Number)), st = stState(s);
-  if (!Object.values(S.st || {}).some(z => z.p?.length || z.ok) && first > s.from && first < s.from + s.pieces.length && first === n) { st.p = s.pieces.map((_, i) => i).filter(i => s.from + i < first); gifted = s.id; save(); }
+  if (!Object.values(S.st || {}).some(z => z.p?.length || z.ok) && first > s.from && first < s.from + s.pieces.length && first <= n) { st.p = s.pieces.map((_, i) => i).filter(i => s.from + i < first); gifted = s.id; save(); }
   return s;
 }
 const foundIn = s => s.pieces.map((_, i) => i).filter(i => stState(s).p.includes(i) || dayDone(s.from + i));
