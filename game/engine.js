@@ -740,7 +740,7 @@ function end(D) {
   }
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${storyTile(gl)}${nextUp()}
-   ${ligaTile()}${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
+   ${LIGA && ligaTile() ? `<div class="half">${ligaTile()}${famTile()}</div>` : ''}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Poslať výsledok kamarátom</button>`}<p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${known(p)}${p.ask || !p.e ? '' : ` (${p.e})`}</span><span>+${pts(i)}</span></b>${p.ask ? `<em>Nové slovo: ${en(p)}</em>` : ''}${p.f}</li>`).join('')}${TWIST[dx] ? `<li><b><span>Zvrat dňa</span></b>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${Z.hid ? '' : '<p class="also">Poklad je ešte ukrytý. <button id="hnt" class="t">Hľadať</button></p>'}<p class="also">S ľuďmi: <button id="par" class="t">Impostor</button> <button id="mkr" class="t">Vlastná hádanka</button></p>${homeTile() || (n === today() ? '<p class="cd">Nová povala za <b id="cd"></b>' + (trial() ? '' : `<br><i>${tease(n + 1)}</i>`) + '</p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>')}`;
   if ($('hom')) { const off = () => { (S.seen ||= {}).home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
   if ($('hnt')) $('hnt').onclick = () => { hunt = true; SFX.open(); say(touch ? 'Ťahaj prstom po povale a na poklad ťukni.' : 'Svieť po povale a na poklad klikni.', 'hmm'); render(true); };
@@ -1121,7 +1121,7 @@ function famTile() {
   if (!fam.on || trial() || n !== today()) return '';
   if (S.fam && !fam.busy && Date.now() >= fam.wait && (!fam.b || famDue().length)) setTimeout(famLoad, 0);
   const b = fam.b, k = b ? b.members.filter(m => m.played).length : 0;
-  return `<button id="fam" class="sto due"><span><b>${S.fam ? 'Vaša povala' : 'Povala pre vašich'}</b><small>${!S.fam ? 'Rodina alebo partia, bez registrácie' : b ? `Dnes svieti ${k} ${zo(b.members.length)}${b.spolu > 1 ? `, spolu už ${b.spolu} ${b.spolu < 5 ? 'dni' : 'dní'}` : ''}` : fam.err || 'Načítavam'}</small></span><i aria-hidden="true">›</i></button>`;
+  return `<button id="fam" class="sto due"><span><b>${S.fam ? 'Vaša povala' : 'Vaša partia'}</b><small>${!S.fam ? 'Spolu s rodinou či kamarátmi' : b ? `Dnes svieti ${k} ${zo(b.members.length)}${b.spolu > 1 ? `, spolu už ${b.spolu} ${b.spolu < 5 ? 'dni' : 'dní'}` : ''}` : fam.err || 'Načítavam'}</small></span><i aria-hidden="true">›</i></button>`;
 }
 function openFam(join) { dv = {v: 'fam', tab: 'day', join}; sel = null; sv = null; draft = ''; SFX.open(); say(S.fam && !join ? 'Pozrime, kto dnes svieti.' : join ? 'Volajú ťa k sebe! Ako ťa majú volať?' : 'Všetci na jednej povale? To chcem vidieť!', 'joy'); render(true); $('panel').scrollTop = 0; if (S.fam) famLoad(); }
 function family() {
