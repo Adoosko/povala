@@ -24,7 +24,7 @@ export default function Povala() {
       <h3>Obtiažnosť</h3><div id="mlv"></div><div className="line"><h3>Zvuk</h3><button id="snd" className="soft"></button></div>
       <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line"><h3>Písmo</h3><button id="big" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>
       <div className="line" id="stl"><h3>Tajomstvo</h3><button id="sts" className="soft"></button></div>
-      <div className="line"><h3>Impostor</h3><button id="pam" className="soft">Hra pre partiu</button></div>
+      <div className="line"><h3>Partia</h3><button id="pam" className="soft">Impostor a Opíš to!</button></div>
       <div className="line"><h3>Hádanka</h3><button id="ram" className="soft">Vymyslieť vlastnú</button></div>
       <div className="line"><h3>Prezývka</h3><button id="nck" className="soft"></button></div>
       <div className="line" id="lgl"><h3>Rebríček</h3><button id="lgs" className="soft">Otvoriť</button></div>
