@@ -24,7 +24,7 @@ export const CHOICE = {
   '12-pc': {a: ['Phishing', 'Streaming', 'Roaming', 'Hosting'], e: ['fishing', 'finishing', 'swimming']},
   '12-skel': {a: ['Vysoký krvný tlak', 'Nízky krvný tlak', 'Vysoká horúčka', 'Vysoký cukor'], e: ['high blood pressure', 'high blood sugar', 'high temperature']},
   '13-pc': {a: ['Odkaz, teda adresu stránky', 'Heslo k účtu', 'Fotku obrazovky', 'Číslo na mobil'], e: ['address', 'dress', 'password']},
-  '13-skel': {a: ['Na hodinu', 'Na hodinu a pol', 'Na pol hodiny', 'Na tri hodiny'], e: ['pill', 'pillow', 'pencil']},
+  '13-skel': {a: ['O 60 minút', 'O 90 minút', 'O 30 minút', 'O 120 minút'], e: ['pill', 'pillow', 'pencil']},
   '14-pc': {a: ['Záloha', 'Poistka', 'Tvrdené sklo', 'Lietadlový režim'], e: ['backup', 'background', 'feedback']}
 };
 // Anglická otázka pri písaných úlohách: dve nesprávne možnosti k správnej odpovedi z days.js a data.js.
@@ -33,7 +33,7 @@ export const WRONG_EN = {
   '2-chest': ['list', 'lift'], '3-globe': ['Taiwan', 'Finland'], '3-ward': ['lights', 'thighs'], '3-chest': ['pencil / wing / string', 'paper / bird / screw'], '4-globe': ['grey', 'grain'],
   '4-radio': ['fear of moving out', 'fun of meeting others'], '4-ward': ['raincoat', 'apron'], '5-trap': ['cook', 'bus'], '5-chest': ['clue', 'kay'], '5-globe': ['tomato', 'pepper'],
   '5-radio': ['guest', 'goat'], '6-ward': ['glass', 'grass'], '6-globe': ['Gold Coast', 'Elephant Beach'], '6-chest': ['route', 'roof'], '7-trap': ['fabric', 'faculty'],
-  '7-radio': ['younger person', 'new boy'], '7-ward': ['bookcase', 'credit'], '8-globe': ['Jordan', 'Germany'], '8-ward': ['sandbag', 'handball'], '8-chest': ['nest / work', 'next / worm'],
+  '7-radio': ['younger person', 'older brother'], '7-ward': ['bookcase', 'credit'], '8-globe': ['Jordan', 'Germany'], '8-ward': ['sandbag', 'handball'], '8-chest': ['nest / work', 'next / worm'],
   '9-radio': ['to boil', 'to spill'], '9-trap': ['sensible', 'sensational'], '9-globe': ['driver', 'lake'], '10-ward': ['running shoes', 'wooden shoes'], '10-chest': ['look / cattle', 'clock / candle'],
   '10-radio': ['lots of luck', 'living on love'], '11-globe': ['Mauritania', 'Malta'], '11-trap': ['tall school', 'university'], '11-ward': ['shocks', 'sacks'], '11-chest': ['swing', 'king'],
   '12-globe': ['flat', 'flock'], '12-chest': ['fridge', 'bride'], '12-ward': ['warehouse', 'bathrobe'], '13-radio': ['delicious', 'superstitious'], '13-globe': ['Austria', 'Latvia'],

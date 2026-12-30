@@ -135,13 +135,13 @@ export const HIDDEN = [
 // ---------- chytáky (len niekedy) ----------
 // tr = odpovede, na ktoré chyták láka, tq = čo na to babka. Kto naň neskočí, má 2 body navyše.
 Object.assign(DAYS[1][2], {
-  q:'Lekár ti dá tri tabletky: „Berte jednu každú polhodinu.“ Na aký dlhý čas ti vystačia?',big:'',strict:true,
-  a:'Na hodinu',e:'pill',x:'hodina,hodinu,60 minut,60 min,1h,1 h,sestdesiat minut',en:'',
+  q:'Lekár ti dá tri tabletky: „Berte jednu každú polhodinu.“ O koľko minút po prvej prehltneš poslednú?',big:'',strict:true,
+  a:'O 60 minút',e:'pill',x:'60,hodina,hodinu,60 minut,60 min,1h,1 h,sestdesiat minut',en:'',
   tr:'hodina a pol,hodinu a pol,1 a pol hodiny,1 5 hodiny,1 5 h,1 5 hodina,poldruha hodiny,jeden a pol hodiny,90 minut,90 min,devatdesiat minut,3 polhodiny,tri polhodiny',
   tq:'Chyták! Prvú si predsa vezmeš hneď.',
   c:'2 hodiny,dve hodiny',w:'polhodina,polhodinu,pol hodiny,30 minut,3 hodiny,tri hodiny',n:['Ráta sa v polhodinách, to áno. Kedy si vezmeš prvú?','Si blízko, uber.'],
   ask:['Ako sa po anglicky povie tabletka?','pill','pill,tablet','tabletka'],
-  f:'Prvú berieš hneď, druhú o polhodinu a tretiu o hodinu.',
+  f:'Prvú berieš hneď, druhú o 30 minút a tretiu o 60. Prestávky sú len dve.',
   it:['Krabička na lieky','<rect x="4" y="12" width="32" height="18" rx="4" fill="#fff8e6" stroke="#2f8f9d" stroke-width="3"/><path stroke="#2f8f9d" stroke-width="2" d="M14 12v18M25 12v18"/><circle cx="9.5" cy="21" r="3" fill="#e8371f"/><circle cx="19.5" cy="21" r="3" fill="#ffcf4a"/>'],
   h:{hned:'Hneď? To by ti prišlo zle.'}});
 Object.assign(DAYS[2][0], {w:'sucasny,sucasna,terajsi,terajsia,dnesny,dnesna,novy',tr:'aktualny,aktualna,aktualne',ask:['Actual nie je aktuálny. Ako sa po anglicky povie aktuálny?','current','current,up to date','aktuálny'],tq:'Chyták! Aktuálny je po anglicky current.',n:['Smer sedí, hovorí sa o cene. Ale nie o tom, kedy platí.','Si blízko, hľadaj opak slova zdanlivý.']});
