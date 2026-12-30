@@ -3,7 +3,7 @@ import { CHOICE, WRONG_EN, WRONG_SK } from './content/choice.js';
 import './content/days2.js';
 import './content/days3.js';
 import { BLITZ } from './content/blitz.js';
-import { PICS, ODD } from './content/pics.js';
+import { PICS, ODD, ORD } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
 import { OBJ, DRAW, BULB, slot, buildScene, WX, babkaSvg, PROPS } from './scene.js';
 

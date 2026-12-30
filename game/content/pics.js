@@ -31,7 +31,7 @@ export const PICS = [
   ['♟️', '🗼', 'Veža, veže', 'Na šachovnici stojí v rohu.', 'Šachová veža a ozajstná veža. Tá na obrázku stojí v Tokiu.']
 ];
 // Zoraď to. [zadanie, štyri veci v správnom poradí, popisky do riešenia, vysvetlenie]
-const ORD = [
+export const ORD = [
   ['Od najstaršieho vynálezu', ['Telefón', 'Televízor', 'Webová stránka', 'iPhone'], ['1876', '1926', '1991', '2007'], 'Telefón je o desať rokov starší než prvé auto.'],
   ['Kadiaľ ide jedlo?', ['Ústa', 'Pažerák', 'Žalúdok', 'Črevo'], [], 'Cesta celým telom jedlu trvá zvyčajne jeden až tri dni.'],
   ['Od „nikdy“ po „vždy“', ['never', 'sometimes', 'often', 'always'], ['nikdy', 'niekedy', 'často', 'vždy'], 'Často sa dá povedať aj frequently, zriedka je rarely.'],
