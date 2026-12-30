@@ -34,12 +34,13 @@ const stem = w => w.replace(/^(.{4,}?)(ami|och|ach|iam|am|om|ou|ov|mi|ho|mu|ej|y
 // Preklepy a skloňovanie: porovnáva každý úsek vety s rovnakým počtom slov ako hľadaná odpoveď.
 // Skutočné slová, ktoré sa na odpoveď len podobajú. Nie sú to preklepy.
 const REAL = new Set('guest guess grass glass story stone score heartache headache passport password plants pants washing watching string spring stool stroj strop dieta potom handla strava strata straka brada bradka blanka kacka kopka zebrak stolovka hniezda moose house better bitter winner sitter plakat kupat hladky ziadny kobylka tuesday vcela vcera laska bride break physicist pridat'.split(' '));
+const fold = s => s.replace(/w/g, 'v').replace(/y/g, 'i').replace(/ij(?=[aeiou])/g, 'i'); // detské chyby: westa, nigerija
 const near = (t, w) => {
   if (w.length < 5) return false;
   const a = t.split(' '), n = w.split(' ').length, sw = w.split(' ').map(stem).join(' ');
   for (let i = 0; i <= Math.max(0, a.length - n); i++) {
     const s = a.slice(i, i + n).join(' ');
-    if (s.split(' ').map(stem).join(' ') === sw || (s[0] === w[0] && !REAL.has(s) && dist(s, w) <= (w.length >= 8 ? 2 : 1))) return true;
+    if (s.split(' ').map(stem).join(' ') === sw || ((s[0] === w[0] || fold(s[0]) === fold(w[0]) || /^[sz]{2}$/.test(s[0] + w[0])) && !REAL.has(s) && dist(fold(s), fold(w)) <= (w.length >= 8 ? 2 : 1))) return true;
   }
   return false;
 };
@@ -60,9 +61,9 @@ function judge(p, text) {
 // ---------- stav ----------
 // Deň sa mení o polnoci slovenského času. n = poradie dňa od 29. 12. 2026, sady otázok sa po vyčerpaní opakujú.
 const LV = {
-  1: {n: 'Ľahká', t: 6, ex: 4, s: '6 pokusov a prvé písmeno'},
-  2: {n: 'Stredná', t: 4, ex: 5, s: '4 pokusy a babkine rady'},
-  3: {n: 'Ťažká', t: 3, ex: 7, s: '3 pokusy, bez rád, viac bodov'}
+  1: {n: 'Ľahká', t: 6, ex: 4, s: 'Najviac pokusov a prvé písmeno'},
+  2: {n: 'Stredná', t: 4, ex: 5, s: 'Menej pokusov, babkine rady'},
+  3: {n: 'Ťažká', t: 3, ex: 7, s: 'Málo pokusov, bez rád, viac bodov'}
 };
 const fmtDay = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Bratislava', year: 'numeric', month: '2-digit', day: '2-digit'});
 const fmtTime = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Bratislava', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
@@ -317,6 +318,7 @@ function drawMouse(t) {
   cx.fillStyle = '#3b2a4a'; cx.beginPath(); cx.ellipse(x, y + 10 * q, 34 * q, 21 * q, 0, 0, 7); cx.fill();
   for (const s of [-1, 1]) { cx.fillStyle = '#57406b'; cx.beginPath(); cx.arc(x + s * 20 * q, y - 13 * q, 12 * q, 0, 7); cx.fill(); cx.fillStyle = '#ffe27a'; cx.beginPath(); cx.ellipse(x + s * 10 * q, y + 3 * q, 5 * q, Math.sin(t / 400) > .96 ? 1 : 7 * q, 0, 0, 7); cx.fill(); }
 }
+on('keydown', e => { if (e.key === ' ' && mousing() && M && document.activeElement !== $('no')) { e.preventDefault(); Math.abs(M.x - C.x) < W / C.k * .13 ? catchMouse(true) : tone(200, 0, .08, 'triangle'); } });
 function catchMouse(yes) {
   if (!mousing()) return;
   if (yes) burst(M.x, M.y); M = null; endTwist(yes);
@@ -406,7 +408,7 @@ function present() {
 }
 function greet() {
   const old = Object.keys(S.days).some(k => +k !== n && S.days[k].lv);
-  if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Novinka: ak si odpoveďou istý ako dedko, ťukni na Verím si. Body sú dvojnásobné.', 'joy'); }
+  if (old && !trial() && !S.seen?.bet) { (S.seen ||= {}).bet = 1; return say('Novinka: ak si odpoveďou istý ako dedko, ťukni na Verím si. Trafíš presne, body sú dvojnásobné. Inak nič.', 'joy'); }
   if (present()) return;
   if (allDone() && !blitzing()) return say('Dnes už máš hotovo. Pozri si, čo sme našli.', 'calm');
   const f = feast(), d = n === today() ? streakDays() : {};
@@ -450,8 +452,11 @@ function render(foc) {
   if (mode === 'task') { const p = D[sel], r = rec(sel); if (help || (!choices(p) && !r.g.length && !r.done && !Object.keys(S.seen || {}).some(k => HOW[k]))) howto(p); else task(p, sel, foc); } else if (mode === 'twist') twist(tw); else if (mode === 'end') end(D); else if (mode === 'blitz') blitz(); else if (mode === 'story') story(); else if (mode === 'duel') duel(); else if (mode === 'pic') picture(); else if (mode === 'start') intro(); else { m.innerHTML = ''; hub(D, mode); }
   const kb = own() && !!$('guess'); document.body.classList.toggle('kb', kb); $('kb').hidden = !kb;
   if (kb) { if (!$('kb').innerHTML) keys(); caret(); const f = $('f').getBoundingClientRect(), top = $('kb').getBoundingClientRect(); if (f.left < top.right && f.bottom > top.top - 6) P.scrollTop += f.bottom - top.top + 10; }
+  if (keyed && $('menu').hidden && (document.activeElement === document.body || !document.activeElement)) ($('gotit') || $('play') || $('next') || (mode === 'hub' ? document.querySelector('.th.nx') : mode === 'end' ? $('sto') : null))?.focus({preventScroll: true});
   view();
 }
+let keyed = false; // kto ovláda hru klávesnicou, má po každom kroku fokus na hlavnom tlačidle
+on('keydown', e => { if (/^(Tab|Enter| )$/.test(e.key)) keyed = true; }, true); on('pointerdown', () => { keyed = false; }, true);
 // Lišta s ikonami: päť vecí v poradí, v akom stoja na povale, a miesto na poklad.
 function hub(D, mode) {
   if (mode === 'mouse') { $('dock').innerHTML = timer(twSec(false)) + '<button id="no" class="soft">Vzdať to</button>'; $('no').onclick = () => catchMouse(false); return; }
@@ -526,12 +531,12 @@ function wireForm(ph, f) {
   $('go').onpointerdown = $('go').onmousedown = e => e.preventDefault(); // klávesnica ostane otvorená
   return inp;
 }
-const twSec = b => S.tm === false ? (b ? 0 : 60) : lvOf(null) === 1 ? (b ? 20 : 25) : b ? 12 : 15; // 0 = bez času
+const twSec = b => S.tm === false ? (b ? 0 : 60) : lvOf(null) === 1 ? (b ? 20 : 25) : 15; // 0 = bez času
 function twist(w) {
   const m = $('main'), q = w.t === 'bluff' ? w.s.split(' Ver')[0] : w.s.replace(/^.*hádankou: /, '');
   if (w.t !== 'riddle' && !twGo) {
     const b = w.t === 'bluff', sec = twSec(b);
-    m.innerHTML = `<p class="tag">Zvrat dňa, 3 body</p><h2>${w.h}</h2><p class="how">${b ? `Babka niečo povie. Rozhodni, či je to pravda.${sec ? ` Máš ${sec} sekúnd.` : ''}` : `V tme uvidíš jej svietiace oči. Ťukni na ne do ${sec} sekúnd.`}</p><button id="gotit" class="wide">${b ? 'Počúvam' : 'Chytiť myš'}</button>`;
+    m.innerHTML = `<p class="tag">Zvrat dňa, 3 body</p><h2>${w.h}</h2><p class="how">${b ? `Babka niečo povie. Rozhodni, či je to pravda.${sec ? ` Máš ${sec} sekúnd.` : ''}` : `V tme uvidíš jej svietiace oči. ${touch ? 'Ťukni na ne' : 'Klikni na ne, alebo stlač medzerník, keď sú v strede,'} do ${sec} sekúnd.`}</p><button id="gotit" class="wide">${b ? 'Počúvam' : 'Chytiť myš'}</button>`;
     $('gotit').onclick = () => { twGo = Date.now() + (sec || 1e6) * 1000; SFX.open(); if (!b) $('bub').classList.add('quiet'); render(true); };
     return;
   }
@@ -585,7 +590,7 @@ const lockLv = r => { Z.pl ??= plain(); if (r.lv || begun(sel)) return; const nx
 // Ľahká obtiažnosť: prvé písmeno a dĺžka. Písmeno s diakritikou berie zo zobrazenej odpovede, ak sedí.
 function letters(p) {
   const w = list(p.x)[0], o = p.a.split(' ').find(v => norm(v).slice(0, 3) === w.split(' ')[0].slice(0, 3)) || w, c = o.slice(0, w.startsWith('ch') ? 2 : 1), k = w.split(' ').length;
-  return /^\d/.test(w) ? 'Je to číslo.' : `Začína sa na ${c.toUpperCase()} a má ${k === 1 ? w.length + (w.length < 5 ? ' písmená' : ' písmen') : k + (k < 5 ? ' slová' : ' slov')}.`;
+  return /^\d/.test(w) ? 'Je to číslo.' : k === 1 && norm(p.a).split(' ').filter(v => v.length > 2).length > 1 ? `Hlavné slovo sa začína na ${c.toUpperCase()}.` : `Začína sa na ${c.toUpperCase()} a má ${k === 1 ? w.length + (w.length < 5 ? ' písmená' : ' písmen') : k + (k < 5 ? ' slová' : ' slov')}.`;
 }
 function guess(p, i, r, t, right) { // right = výsledok výberu, pri písaní nie je zadaný
   t = t.trim(); draft = ''; if (!norm(t)) return;
@@ -706,12 +711,12 @@ function odd() {
   }
   const i = shownPic ? y.r.length - 1 : y.r.length; if (i > 1) return closePic();
   const q = oddOf(i), a = q.w[0];
-  m.innerHTML = `<p class="tag">Štvorica ${i + 1} z 2</p>${shownPic ? `<div class="res"><h2>${a}</h2><b class="plus">+${y.r[i]}</b></div><p>${q.f}</p>` : `<h2>Čo sem nepatrí?</h2>${y.t.length ? `<p class="hint">${q.hint}</p>` : ''}`}<div id="opt" class="q4">${shuffled(q.w, n * 5 + i).map(t => `<button data-t="${t}" ${shownPic || y.t.includes(t) ? 'disabled' : ''} class="${shownPic && t === a ? 'good' : ''}">${t}</button>`).join('')}</div>${shownPic ? `<button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalšia štvorica'}</button>` : ''}`;
+  m.innerHTML = `<p class="tag">Štvorica ${i + 1} z 2</p>${shownPic ? `<div class="res"><h2>${a}</h2><b class="plus z">${y.r[i]} z 3</b></div><p>${q.f}</p>` : `<h2>Čo sem nepatrí?</h2>${y.t.length ? `<p class="hint">${q.hint}</p>` : ''}`}<div id="opt" class="q4">${shuffled(q.w, n * 5 + i).map(t => `<button data-t="${t}" ${shownPic || y.t.includes(t) ? 'disabled' : ''} class="${shownPic && t === a ? 'good' : ''}">${t}</button>`).join('')}</div>${shownPic ? `<button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalšia štvorica'}</button>` : ''}`;
   if (shownPic) { $('gotit').onclick = () => { shownPic = false; if (i) return closePic(); render(true); }; return; }
   const done = v => { y.r.push(v); y.t = []; shownPic = true; save(); render(true); refocus(); };
   $('opt').onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.t === a) { const v = y.t.length ? 1 : 3; SFX[3](); burst(600, 300); say(pick(L.yes), 'joy'); done(v); return pop('+' + v); }
+    if (b.dataset.t === a) { const v = y.t.length ? 1 : 3; SFX[3](); burst(600, 300); say(pick(L.yes), 'joy'); return done(v); }
     y.t.push(b.dataset.t); SFX[0](); buzz([60, 40, 60]); if (y.t.length > 1) { say(pick(L.give), 'calm'); return done(0); }
     say(pick(L.miss), 'oh'); save(); render(true); refocus(b.dataset.t);
   };
@@ -730,7 +735,7 @@ function order() {
   }
   if (y.r.length === 2 && !shownPic) return closePic();
   if (shownPic) {
-    m.innerHTML = `<p class="tag">Zoraď to</p><div class="res"><h2>${q}</h2><b class="plus">+${picSum()}</b></div><ol class="ord">${w.map((t, i) => `<li><b>${t}</b>${cap[i] ? `<span>${cap[i]}</span>` : ''}</li>`).join('')}</ol><p>${f}</p><button id="gotit" class="wide">Hotovo</button>`;
+    m.innerHTML = `<p class="tag">Zoraď to</p><div class="res"><h2>${q}</h2><b class="plus z">${picSum()} zo 6</b></div><ol class="ord">${w.map((t, i) => `<li><b>${t}</b>${cap[i] ? `<span>${cap[i]}</span>` : ''}</li>`).join('')}</ol><p>${f}</p><button id="gotit" class="wide">Hotovo</button>`;
     $('gotit').onclick = () => { shownPic = false; closePic(); }; return;
   }
   const first = /^[0-3]{4}$/.test(y.t[0]) && new Set(y.t[0]).size === 4 && y.t[0] !== '0123' ? [...y.t[0]].map(Number) : null, fix = first ? first.map((v, i) => v === i) : [];
@@ -747,7 +752,7 @@ function order() {
     if (!good && !first) { y.t = [o]; SFX[0](); buzz([60, 40, 60]); say(`Na správnom mieste: ${[...o].filter((v, i) => +v === i).length} zo 4. Skús ešte raz.`, 'hmm'); save(); render(true); return refocus(); }
     y.r = good ? first ? [2, 1] : [3, 3] : [0, 0]; y.t = []; shownPic = true;
     if (good) { SFX[3](); burst(600, 300); say(pick(L.yes), 'joy'); } else { SFX[0](); say(pick(L.give), 'calm'); }
-    save(); render(true); refocus(); if (good) pop('+' + picSum());
+    save(); render(true); refocus();
   };
 }
 // Vzácna odpoveď: veľa správnych odpovedí, menej bežná má viac bodov (1 až 3). Dva pokusy, chyba body neberie. Pravopis neprekáža, ale podobné názvy sa nesmú zameniť.
@@ -764,7 +769,7 @@ function rareFind(q, text) {
   for (const [w, m] of no) if (w.length > len && has(t, w)) { top = m; len = w.length; }
   if (top) return top.n ? {o: top} : {no: top};
   let d = 9, hit = []; // preklep: najbližší názov, pri zhode dvoch sa babka opýta
-  for (const o of q.all) for (const w of o.x) if (w.length > 4 && w[0] === t[0]) { const k = dist(t, w); if (k <= (w.length > 7 ? 2 : 1)) { if (k < d) { d = k; hit = [o]; } else if (k === d && !hit.includes(o)) hit.push(o); } }
+  for (const o of q.all) for (const w of o.x) if (w.length > 4 && fold(w[0]) === fold(t[0])) { const k = dist(fold(t), fold(w)); if (k <= (w.length > 7 ? 2 : 1)) { if (k < d) { d = k; hit = [o]; } else if (k === d && !hit.includes(o)) hit.push(o); } }
   for (const [w, m] of no) if (w.length > 4 && w[0] === t[0] && dist(t, w) < d && dist(t, w) <= (w.length > 7 ? 2 : 1)) return {no: m};
   return !hit.length ? null : hit.length > 1 ? {or: hit.slice(0, 2)} : {o: hit[0]};
 }
@@ -781,7 +786,7 @@ function rare() {
   const q = rareOf(i);
   if (shownPic) {
     const v = y.r[i], ex = shuffled(q.all.filter(o => o.v === 3 && o !== rareGot && o.n !== rareGot?.n), n * 3 + i).slice(0, 2).map(o => o.n);
-    m.innerHTML = `<p class="tag">${q.q}</p><div class="res"><h2>${rareGot ? rareGot.n : 'Nabudúce to vyjde'}</h2><b class="plus">+${v}</b></div>${v === 3 ? '<p>Vzácnejšie to už nejde!</p>' : `<p>Vzácne by bolo: <b>${ex.join(', ')}</b></p>`}<button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalšia otázka'}</button>`;
+    m.innerHTML = `<p class="tag">${q.q}</p><div class="res"><h2>${rareGot ? rareGot.n : 'Nabudúce to vyjde'}</h2><b class="plus z">${v} z 3</b></div>${v === 3 ? '<p>Vzácnejšie to už nejde!</p>' : `<p>Vzácne by bolo: <b>${ex.join(', ')}</b></p>`}<button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalšia otázka'}</button>`;
     $('gotit').onclick = () => { shownPic = false; rareGot = null; if (i) return closePic(); render(true); }; return;
   }
   const k = y.t.length;
@@ -789,7 +794,7 @@ function rare() {
   const done = (v, o) => { rareGot = o || null; y.r.push(v); y.t = []; draft = ''; shownPic = true; save(); render(true); refocus(); };
   const inp = wireForm('Jedna odpoveď', v => {
     const t = norm(v); if (!t) return; draft = ''; const f = rareFind(q, v);
-    if (f?.o) { SFX[f.o.v](); say(['Správne!', 'Pekne, to nenapadne každému.', 'Tak to by mi nenapadlo!'][f.o.v - 1], f.o.v > 1 ? 'joy' : 'calm'); if (f.o.v > 2) burst(600, 300); done(f.o.v, f.o); return pop('+' + f.o.v); }
+    if (f?.o) { SFX[f.o.v](); say(['Správne!', 'Pekne, to nenapadne každému.', 'Tak to by mi nenapadlo!'][f.o.v - 1], f.o.v > 1 ? 'joy' : 'calm'); if (f.o.v > 2) burst(600, 300); return done(f.o.v, f.o); }
     SFX[0]();
     if (f) { say(f.no || `Myslíš ${f.or[0].n}, alebo ${f.or[1].n}?`, 'hmm'); return render(true); } // pokus ostáva
     if (y.t.some(x => norm(x) === t)) { say('To už tu bolo.', 'hmm'); return render(true); }
@@ -813,7 +818,7 @@ function picture() {
   if (i > 1) return closePic();
   const q = picOf(i);
   if (shownPic) {
-    m.innerHTML = `<p class="tag">Hlavolam ${i + 1} z 2</p>${pair(q)}<div class="res"><h2>${q.x[0]}</h2><b class="plus">+${y.r[i]}</b></div><p>${q.f}</p><button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalší hlavolam'}</button>`;
+    m.innerHTML = `<p class="tag">Hlavolam ${i + 1} z 2</p>${pair(q)}<div class="res"><h2>${q.x[0]}</h2><b class="plus z">${y.r[i]} z 3</b></div><p>${q.f}</p><button id="gotit" class="wide">${i ? 'Hotovo' : 'Ďalší hlavolam'}</button>`;
     $('gotit').onclick = () => { shownPic = false; if (i) return closePic(); render(true); }; return;
   }
   const k = y.t.length, w = q.x[0];
@@ -821,7 +826,7 @@ function picture() {
   const done = v => { y.r.push(v); y.t = []; draft = ''; shownPic = true; save(); render(true); };
   const inp = wireForm('Čo ich spája', v => {
     const t = norm(v); if (!t) return; draft = '';
-    if (q.x.map(norm).some(s => has(t, s) || near(t, s))) { SFX[3](); burst(600, 300); say(pick(L.yes), 'joy'); done(3 - k); return pop('+' + (3 - k)); }
+    if (q.x.map(norm).some(s => has(t, s) || near(t, s))) { SFX[3](); burst(600, 300); say(pick(L.yes), 'joy'); return done(3 - k); }
     y.t.push(v); SFX[0](); buzz([60, 40, 60]); say(k < 2 ? pick(L.miss) : pick(L.give), k < 2 ? 'oh' : 'calm'); if (k >= 2) return done(0); save(); render(true);
   });
   sure($('give'), () => { say(pick(L.give), 'calm'); done(0); });
@@ -1036,7 +1041,7 @@ function storyTile() {
 }
 function openStory(s = storyNow()) {
   if (!s) return;
-  const f = foundIn(s); sel = null; draft = ''; sv = {s, v: stState(s).ok ? 'end' : 'board', k: f.length ? f[f.length - 1] : 0, q: 0, bad: 0};
+  const f = foundIn(s); sel = null; draft = ''; sv = {s, v: stState(s).ok ? 'end' : 'board', k: f.includes(0) ? f[f.length - 1] : 0, q: 0, bad: 0}; // bez prvej stopy by ďalšie nedávali zmysel
   SFX.open(); say(stState(s).ok ? s.end.b : f.length ? 'Pozri, čo som našla v krabici!' : 'Dohraj povalu a niečo ti ukážem.', 'calm'); render(true);
 }
 function closeStory() { sv = null; demo = null; draft = ''; if (rolled && !late()) return roll(); if (!twisting()) $('bub').classList.add('quiet'); render(true); }
@@ -1050,7 +1055,7 @@ function story() {
     const q = blitzQ(sv.q % XN, s.from + k);
     m.innerHTML = `<p class="tag">Odpovedz a stopa je tvoja</p><p class="how">${q.k}</p><h2>${q.q}</h2>${FORM}<div class="row"><button class="t" id="no">Späť</button><button class="t" id="give">Iná otázka</button></div>`;
     const inp = wireForm('Tvoja odpoveď', x => { const t = norm(x); if (!t) return; draft = '';
-      if (q.a.map(norm).some(w => has(t, w) || near(t, w))) { st.p.push(k); SFX.gem(); say('Tu je! Bola pod kobercom.', 'joy'); save(); return go({v: 'board'}); }
+      if (q.a.map(norm).some(w => has(t, w) || near(t, w))) { const more = s.pieces.findIndex((_, i) => i !== k && !f.includes(i) && s.from + i < n); st.p.push(k); if (more >= 0) st.p.push(more); SFX.gem(); say(more < 0 ? 'Tu je! Bola pod kobercom.' : 'Pod kobercom boli hneď dve!', 'joy'); save(); return go({v: 'board'}); }
       SFX[0](); buzz([50, 40, 50]); say('Vedľa, skús znova.', 'oh'); render(true); });
     $('give').onclick = () => go({q: sv.q + 1}); $('no').onclick = () => go({v: 'board', k: f[0] ?? 0}); if (!touch) inp.focus({preventScroll: true}); return;
   }
@@ -1118,9 +1123,11 @@ function menu(o) {
   $('mcol').textContent = `Zbierka ${S.col.length}`;
   $('mit').innerHTML = S.col.slice(-12).map(id => { const [d, k] = id.slice(1).split('-').map(Number), q = id[0] === 'h' ? [HIDDEN[d]?.n, HIDDEN[d]?.s] : DAYS[d]?.[k]?.it; return q ? `<svg viewBox="0 0 40 40" role="img" aria-label="${q[0]}"><title>${q[0]}</title>${q[1]}</svg>` : ''; }).join('') || '<p>Prvý kúsok získaš presnou odpoveďou.</p>';
   const L = words(); $('dic').hidden = !L.length; $('dic').open = false; $('dcs').textContent = `Slovníček ${L.length}`;
-  $('dcl').innerHTML = L.map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${p.a}</b> ${en(p)}${ok ? '' : '<i class="sr"> (nabudúce)</i>'}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span></li>`).join('');
+  $('dcl').innerHTML = L.map(([p, ok]) => `<li><svg viewBox="0 0 40 40" class="${ok ? '' : 'off'}" aria-hidden="true">${p.it[1]}</svg><span><b>${BASE[p.a] || p.a}</b> ${en(p)}${ok ? '' : '<i class="sr"> (nabudúce)</i>'}${/^(globe|chest)$/.test(p.o) ? '' : `<small>${p.q}</small>`}</span></li>`).join('');
 }
 // Všetko, čo hráč už stretol, od najnovšieho. Aj to, čo nevedel.
+// Slovníček ukazuje základný tvar, hoci odpoveď na otázku bola skloňovaná.
+const BASE = {'Na stolček': 'Stolček', 'Kožu': 'Koža', 'Vestu': 'Vesta', 'Kuchárom': 'Kuchár', 'V kuchynskej skrini': 'Kuchynská skriňa', 'V kabelke': 'Kabelka', 'V bruchu': 'Brucho', 'V telocvični': 'Telocvičňa', 'Do skrine': 'Skriňa', 'Odkaz, teda adresu stránky': 'Odkaz, teda adresa stránky', 'Záclonu alebo záves': 'Záclona alebo záves', 'V skrini': 'Skriňa', 'V župane': 'Župan', 'Sanitku': 'Sanitka', 'Šatku na hlavu': 'Šatka na hlavu', 'Do umývadla': 'Umývadlo', 'Z dôchodku': 'Dôchodok', 'Zásteru': 'Zástera', 'Atmosféru': 'Atmosféra', 'V hrnci': 'Hrniec', 'V komore': 'Komora', 'Skrutku': 'Skrutka', 'Do zásuvky': 'Zásuvka', 'V skrinke': 'Skrinka'};
 function words() {
   const seen = new Set(), out = [];
   for (const k of Object.keys(S.days).map(Number).filter(k => k > 0).sort((a, b) => b - a)) DAYS[(k - 1) % DAYS.length].forEach((p, i) => { const q = S.days[k].r?.[i]; if (q?.done && q.en !== null && q.en !== undefined && !seen.has(p)) { seen.add(p); out.push([p, best(q) === 3]); } });
@@ -1142,7 +1149,7 @@ $('big').onclick = () => { S.big = !S.big; save(); render(); menu(true); };
 $('snd').onclick = () => { S.snd = !S.snd; save(); menu(true); SFX[2](); };
 const jump = k => { menu(false); go(k); };
 $('prev').onclick = () => jump(n - 1); $('nxt').onclick = () => jump(n + 1); $('now').onclick = () => jump(today());
-$('again').onclick = () => { (trial() ? box : S.days)[n] = fresh(); save(); jump(n); };
+sure($('again'), () => { (trial() ? box : S.days)[n] = fresh(); save(); jump(n); });
 function start(h) {
   let s = h && h.S;
   if (!ok(s)) try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
