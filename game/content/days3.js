@@ -40,7 +40,7 @@ const N3 = [[ // 29
  ['pc','Účet v banke chce dvojstupňové overenie. Čo to je?','Heslo a ešte jeden dôkaz','code','','','','',0,'Ten druhý dôkaz býva kód v mobile. Nikomu ho nehovor, ani keď volá „banka“.',['Zámok na dva kľúče','shield'],{ch:['Dve rovnaké heslá','Heslo napísané dvakrát','Dva mobily vedľa seba'],we:['coat','cold'],ask:['Ako sa po anglicky povie kód?','code','code','kód']}],
  ['ward','„Lekvár je v špajzi.“ Kde ho nájdeš?','V komore','pantry','komora,komore,komory,sklad potravín,komôrka,komôrke','pantry,larder','pivnica,pivnici,sklad,kuchyňa,kuchyni,kredenc,chladnička,chladničke','skriňa,skrini,polica,polici,dom,miestnosť',['Smer sedí, býva tam jedlo.','Si blízko. Je to malá miestnosť pri kuchyni.'],'Z nemeckého Speise, teda jedlo. Kedysi to bola chladnička bez zásuvky.',['Pohár lekváru','jar'],{we:['party','pottery'],ws:['V pivničnom sude','V záhrade']}],
  ['skel','Sestrička ti zavádza infúziu. Kam?','Do žily','vein','','','','',0,'Tekutina ide rovno do krvi. Žila vedie krv do srdca, tepna zo srdca.',['Infúzny vak','drip'],{ch:['Do ucha','Do zuba','Do nechta'],we:['vine','vain']}],
- ['trap','„This jam has no preservatives.“ Čo v ňom nie je?','Konzervanty','preservatives','konzervanty,konzervant,konzervačné látky,konzervačná látka','','chémia,chemikálie,éčka,prísady,prídavné látky,umelé látky,aditíva','cukor,ovocie,farbivá,farbivo,jed,alkohol',['Smer sedí, píše sa to na obale.','Si blízko. Ktorá chémia predlžuje trvanlivosť?'],'Preserve znamená uchovať. Aj zavárať sa povie preserve.',['Etiketa z lekváru','tag'],{tr:'prezervatív,prezervatívy,kondóm,kondómy',tq:'Chyták! V lekvári? To by si babka všimla.',ask:['Preservative teda nie je to, čo sa zdá. Ako sa po anglicky povie ovocie?','fruit','fruit','ovocie'],we:['flute','suit'],ws:['Kôstky','Vitamíny']}]
+ ['trap','„This jam has no preservatives.“ Čo v ňom nie je?','Konzervanty','preservatives','konzervanty,konzervant,konzervačné látky,konzervačná látka','','chémia,chemikálie,éčka,prísady,prídavné látky,umelé látky,aditíva','cukor,ovocie,farbivá,farbivo,jed,alkohol',['Smer sedí, píše sa to na obale.','Si blízko. Ktorá chémia predlžuje trvanlivosť?'],'Preserve znamená uchovať. Aj zavárať sa povie preserve.',['Etiketa z lekváru','tag'],{tr:'prezervatív,prezervatívy,kondóm,kondómy',tq:'Chyták! V lekvári? To by si babka všimla.',ask:['Preservative nie je to, čo sa zdá. Ako sa po anglicky povie ovocie?','fruit','fruit','ovocie'],we:['flute','suit'],ws:['Kôstky','Vitamíny']}]
 ],[ // 30
  ['radio','„Dnes len chill.“ Aký bude deň?','Pohodový','relaxed','pohodový,pohoda,oddychový,oddych,kľudný,kľud,pokojný,pokoj,relax,relaxačný,leňošenie,odpočinok,oddychovať,odpočívať,bez stresu,voľno,lenivý,odpočinkový,uvoľnený','relaxed,relaxing,calm,easy','nudný,voľný,doma,nič nerobiť,nič','studený,chladný,zima,dobrý,pekný',['Smer sedí, nikam sa neponáhľaj.','Si blízko. A ako sa pri tom cítiš?'],'Chill je po anglicky aj chlad. Studená hlava, nijaký stres.',['Vankúš na gauč','cloud'],{we:['relative','released'],h:{chilovy:'To už vieme. A po slovensky?'},ws:['Mrazivý','Pracovný']}],
  ['pc','Čo robí doma na poličke router?','Rozdeľuje internet zariadeniam','network','','','','',0,'Meno má od slova route, teda trasa. Hľadá cestu pre každý kúsok dát.',['Kábel od routera','plug'],{ch:['Chladí počítač','Ukladá fotky','Nabíja telefóny'],we:['notebook','homework'],ask:['Ako sa po anglicky povie sieť?','network','network,net','sieť']}],
@@ -285,6 +285,8 @@ for (const [k, a] of Object.entries({
 Object.entries({
   '1-skel': ['Ako sa po anglicky povie zlomený?', 'broken', 'broken', 'zlomený', 'spoken', 'woken'],
   '3-chest': ['Pero v gauči je pružina. Ako je pružina po anglicky?', 'spring', 'spring,coil', 'pružina', 'string', 'spin'],
+  '2-chest': ['List príde v obálke. Ako je obálka po anglicky?', 'envelope', 'envelope', 'obálka', 'elephant', 'elevator'],
+  '10-chest': ['Zámok odomkne kľúč. Ako je kľúč po anglicky?', 'key', 'key', 'kľúč', 'knee', 'monkey'],
   '2-skel': ['Čaká ťa operácia. Ako je operácia po anglicky?', 'surgery', 'surgery,operation', 'operácia', 'sugar', 'surprise'],
   '8-skel': ['Ako sa po anglicky povie krv?', 'blood', 'blood', 'krv', 'flood', 'blond'],
   '10-pc': ['Ako sa po anglicky povie kráľ?', 'king', 'king', 'kráľ', 'kin', 'ring'],
@@ -302,3 +304,36 @@ Object.entries({
   const [d, o] = k.split('-'), p = DAYS[d - 1].find(x => x.o === o);
   p.ask = [q, a, w, sk]; if (CHOICE[k]) CHOICE[k].e = [a, ...no]; else WRONG_EN[k] = no;
 });
+
+// Doplnené po skúške očami staršieho hráča (dni 6 až 14).
+for (const [k, add] of Object.entries({
+  '6-ward': {x: 'ocuale,spekule,skla na oci'},
+  '6-globe': {x: 'pobrezie slonovej kosti,pobrezie slonov', c: 'burkina,togo,benin,sierra leone,senegal,nigeria'},
+  '6-chest': {c: 'korunka,kmen,zuby', w: 'vysledok,konar,vetva,adresar,folder'},
+  '7-trap': {c: 'satin,saten,flanel,plys,frote', w: 'sukna,nit'},
+  '7-radio': {x: 'stara generacia,generacia po vojne,generaciu po vojne', c: 'dospelych,staromodny,staromodneho,zaostaly,zaostaleho,ludi nad 50,babku'},
+  '7-ward': {x: 'almara,almare,kuchynsky nabytok,kuchynskom nabytku', c: 'sekretar,sekretari'},
+  '8-globe': {x: 'dzamajka', c: 'trinidad,dominika,grenada,portoriko,antily,karibske ostrovy'},
+  '8-ward': {x: 'damska taska,damskej taske,rucna taska,rucnej taske,taske na plece', c: 'mesci,mestek,mesteku,burze,sacok,sacku,etui,ruksak,ruksaku', w: 'kosik,kosiku'},
+  '8-chest': {x: 'sit', c: 'pletivo,udica,kabel'},
+  '9-radio': {x: 'kto je vinny,kto to spravil,kto zomrie,skonci film,dopadol film,vysledok', c: 'co bude dalej,ako to bude dalej,podrobnosti,detaily,o com to je,ukazka,posledny diel'},
+  '9-trap': {x: 'triezva,uvazujuca,premyslava,rozumova,pri zmysloch', c: 'seriozna,bystra,spolahliva,normalna,vyrovnana', w: 'poriadna,vychovana'},
+  '9-globe': {x: 'laoska,laotska', c: 'tailand,thajland,mjanmar,siam,kampucia,malajzia'},
+  '10-ward': {x: 'capicky,papuce z koze,kozene papuce', c: 'kapce,backory,valenky,snehule,tanecky', w: 'onucky'},
+  '10-chest': {x: 'zamka', c: 'zapadka,retiazka,zamknutie,uzamykanie'},
+  '10-radio': {x: 'rehni sa,rehli sa,vysmiaty,vysmiata,smieska,je mu to smiesne,posmieva sa', c: 'usmev,smajlik,raduje sa,zartuje,robi si srandu,zabava,je to smiesne,dobru naladu,vesely,pobavil sa', w: 'srandicky'},
+  '11-globe': {c: 'maledivy,maldivy'},
+  '11-trap': {x: 'cviciaren,sportova sala,sportovej sale,gymnastickej sale', c: 'tanecna sala,tanecnej sale,sale,sportove centrum,sportovom centre,sportcentrum', w: 'cviceni,wellness'},
+  '11-ward': {x: 'zoky', c: 'silonky,siltovky,pancuska,kapce'},
+  '11-chest': {c: 'trakt,pavilon,oddelenie,cast budovy,perie'},
+  '12-globe': {x: 'bangla des,bangla dess', c: 'bengalsko,indicky polostrov'},
+  '12-chest': {c: 'premostenie,spojenie'},
+  '12-ward': {x: 'satne skrine,kredenc na saty', c: 'satna,garderoba'},
+  '13-radio': {x: 'nedoveryhodny,pochybny,neda sa mu verit', c: 'nespolahlivy,zakerny,neseriozny,nieco skryva,tajnostkarsky,nemozem mu verit,lstivy,pokrytecky,podliak', w: 'nesympaticky,hrozny,otravny'},
+  '13-globe': {c: 'pobaltsky stat,litovsko'},
+  '13-chest': {x: 'mis', c: 'hrabos,hryzec,syslik'},
+  '14-trap': {x: 'realisticka,fakticka,pravdiva', c: 'plna,cista,zakladna,trhova', w: 'povodna,akciova,bez zlavy'},
+  '14-ward': {x: 'zavesovina,zavesovinu', c: 'paravan,zastena,markiza,clona,spanska stena'},
+  '14-globe': {c: 'bali', w: 'san marino'},
+  '14-chest': {c: 'obsah,bunka,orech'}
+})) { const [d, o] = k.split('-'), p = DAYS[d - 1].find(p => p.o === o); for (const f in add) p[f] = [p[f], add[f]].filter(Boolean).join(','); }

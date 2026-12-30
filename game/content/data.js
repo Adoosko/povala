@@ -144,7 +144,7 @@ Object.assign(DAYS[1][2], {
   f:'Prvú berieš hneď, druhú o polhodinu a tretiu o hodinu.',
   it:['Krabička na lieky','<rect x="4" y="12" width="32" height="18" rx="4" fill="#fff8e6" stroke="#2f8f9d" stroke-width="3"/><path stroke="#2f8f9d" stroke-width="2" d="M14 12v18M25 12v18"/><circle cx="9.5" cy="21" r="3" fill="#e8371f"/><circle cx="19.5" cy="21" r="3" fill="#ffcf4a"/>'],
   h:{hned:'Hneď? To by ti prišlo zle.'}});
-Object.assign(DAYS[2][0], {w:'sucasny,sucasna,terajsi,terajsia,dnesny,dnesna,novy',tr:'aktualny,aktualna,aktualne',ask:['Actual teda nie je aktuálny. Ako sa po anglicky povie aktuálny?','current','current,up to date','aktuálny'],tq:'Chyták! Aktuálny je po anglicky current.',n:['Smer sedí, hovorí sa o cene. Ale nie o tom, kedy platí.','Si blízko, hľadaj opak slova zdanlivý.']});
+Object.assign(DAYS[2][0], {w:'sucasny,sucasna,terajsi,terajsia,dnesny,dnesna,novy',tr:'aktualny,aktualna,aktualne',ask:['Actual nie je aktuálny. Ako sa po anglicky povie aktuálny?','current','current,up to date','aktuálny'],tq:'Chyták! Aktuálny je po anglicky current.',n:['Smer sedí, hovorí sa o cene. Ale nie o tom, kedy platí.','Si blízko, hľadaj opak slova zdanlivý.']});
 const RW = (CONT.azia + ',' + CONT.europa).split(',').filter(c => !['polsko','indonezia','monako'].includes(c)).join(',');
 Object.assign(DAYS[2][2], {
   svg:'<svg viewBox="0 0 96 64" role="img" aria-label="Dva vodorovné pruhy: horný červený, dolný biely"><path fill="#fff" d="M0 0h96v64H0z"/><path fill="#d8111e" d="M0 0h96v32H0z"/></svg>',
