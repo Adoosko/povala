@@ -275,3 +275,19 @@ for (const [k, a] of Object.entries({
   '41-pc': ['Dokument na čítanie a tlač', 'Pesničku na počúvanie', 'Video z mobilu', 'Hru, ktorá sa dá nainštalovať'],
   '42-pc': ['Ukazuje, ktorá je novšia', 'Ukazuje počet autorov', 'Je to cena v eurách', 'Je to najnižší vek hráčov']
 })) CHOICE[k].a = a;
+
+// Kde je anglické slovo skoro rovnaké ako slovo z otázky (fraktúra, Kuba), pýta sa doplnok na iné slovo z tej istej témy.
+Object.entries({
+  '1-skel': ['Ako sa po anglicky povie zlomený?', 'broken', 'broken,broke', 'zlomený', 'spoken', 'woken'],
+  '2-skel': ['Čaká ťa operácia. Ako je operácia po anglicky?', 'surgery', 'surgery,operation', 'operácia', 'sugar', 'surprise'],
+  '8-skel': ['Ako sa po anglicky povie krv?', 'blood', 'blood', 'krv', 'flood', 'blond'],
+  '11-globe': ['Maurícius je ostrov. Ako sa povie po anglicky ostrov?', 'island', 'island,isle', 'ostrov', 'Iceland', 'inland'],
+  '19-globe': ['Kolumbia je známa kávou. Ako sa povie po anglicky káva?', 'coffee', 'coffee', 'káva', 'coffin', 'copy'],
+  '25-globe': ['Na vlajke je hviezda. Ako je hviezda po anglicky?', 'star', 'star', 'hviezda', 'stair', 'scar'],
+  '28-globe': ['Rastú tam obrovské baobaby. Ako sa povie po anglicky strom?', 'tree', 'tree', 'strom', 'three', 'free'],
+  '33-globe': ['Pestujú tam cukrovú trstinu. Ako sa povie po anglicky cukor?', 'sugar', 'sugar', 'cukor', 'cigar', 'shower'],
+  '35-globe': ['Na juhu Maroka je púšť. Ako je púšť po anglicky?', 'desert', 'desert,dessert', 'púšť', 'dinner', 'forest']
+}).forEach(([k, [q, a, w, sk, ...no]]) => {
+  const [d, o] = k.split('-'), p = DAYS[d - 1].find(x => x.o === o);
+  p.ask = [q, a, w, sk]; if (CHOICE[k]) CHOICE[k].e = [a, ...no]; else WRONG_EN[k] = no;
+});
