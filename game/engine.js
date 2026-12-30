@@ -632,7 +632,7 @@ function week(st) {
 let inst = null;
 const onHome = () => LIVE && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
 if (LIVE) on('beforeinstallprompt', e => { e.preventDefault(); inst = e; if (document.body.dataset.m === 'end') render(); });
-const homeTile = () => inst && !S.home && played() > 2 && n === today() ? '<p class="also in">Povala na ploche telefónu, vždy poruke.<br><button id="hom" class="t">Pridať</button> <button id="hon" class="t">Teraz nie</button></p>' : '';
+const homeTile = () => inst && !S.seen?.home && played() > 2 && n === today() ? '<p class="also in">Povala na ploche telefónu, vždy poruke.<br><button id="hom" class="t">Pridať</button> <button id="hon" class="t">Teraz nie</button></p>' : '';
 // Po dohraní sa ponúkne jedna vec ako tlačidlo, zvyšné len ako odkaz. Hotové sa zhrnú do riadku.
 function nextUp() {
   const rep = repTile(), todo = [[rep, 'rem', 'Babka si pamätá', ''], [Z.y?.r.length !== 2, 'pics', KIND[kind()][0], 'hlavolam'], [!Z.x, 'xtra', 'Bleskovka', `${XT()} sekúnd`]].filter(t => t[0]);
@@ -646,7 +646,7 @@ function end(D) {
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div></div>${n === today() ? week(st) : ''}${storyTile()}${nextUp()}
    ${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${homeTile() || (n === today() ? '<p class="cd">Nová povala za <b id="cd"></b></p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>')}`;
-  if ($('hom')) { const off = () => { S.home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
+  if ($('hom')) { const off = () => { (S.seen ||= {}).home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
   if ($('bk')) $('bk').onclick = () => go(today());
   if ($('xtra')) $('xtra').onclick = () => { xv = 'in'; SFX.open(); say('Ešte máš silu? Tak rýchlo!', 'joy'); render(true); };
   if ($('sto')) $('sto').onclick = () => openStory();
