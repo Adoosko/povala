@@ -490,7 +490,8 @@ function howto(p) {
 const levels = lv => `<div class="lv" role="group" aria-label="Obtiažnosť">${[1, 2, 3].map(k => `<button data-lv="${k}" aria-pressed="${k === lv}">${LV[k].n}</button>`).join('')}</div><p class="lvs">${LV[lv].s}</p>`;
 const wireLevels = (el, f) => el.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { setLevel(+b.dataset.lv); f(); });
 function intro() {
-  $('main').innerHTML = `<div class="st"><div><svg viewBox="${CROP.globe}">${PLAIN('globe')}</svg><span>Vyber vec</span></div><div><em>abc</em><span>Napíš alebo vyber odpoveď</span></div><div>${bulbs(2)}<span>Čím bližšie, tým viac svetla</span></div></div>${levels(S.lv)}<button id="play" class="wide">Hrať</button>`;
+  $('main').innerHTML = `<div class="st"><div><svg viewBox="${CROP.globe}">${PLAIN('globe')}</svg><span>Vyber vec</span></div><div><em>abc</em><span>Napíš alebo vyber odpoveď</span></div><div>${bulbs(2)}<span>Čím bližšie, tým viac svetla</span></div></div>${levels(S.lv)}<button id="play" class="wide">Hrať</button>${onHome() ? '<p class="also in">Hralo sa už v prehliadači? <button id="mov" class="t">Vložiť kód</button></p>' : ''}`;
+  if ($('mov')) $('mov').onclick = () => { openDuel('code'); say('Kód nájdeš v prehliadači: menu, Záloha a kódy.', 'joy'); };
   wireLevels($('main'), render); $('play').onclick = () => { S.intro = true; aim = look(); save(); SFX.open(); greet(); render(); };
 }
 const FORM = '<form id="f"><input id="guess" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="60"><i id="car"></i><button id="go" class="ic" aria-label="Skúsiť">' + I.go + '</button></form>';
@@ -626,6 +627,12 @@ function week(st) {
   const d = streakDays(), mon = weekOf(n) * 7, days = [0, 1, 2, 3, 4, 5, 6].map(i => mon + i);
   return `<div class="wk"><span class="sr">Séria: ${st}</span>${days.map(k => `<i class="${S.days[k]?.fin ? 'on' : d[k] === 0 ? 'half' : ''} ${k === n ? 'now' : ''}">${WD[k % 7]}</i>`).join('')}<b>${st > 1 ? `Séria ${st} ${st < 5 ? 'dni' : 'dní'}` : 'Séria začína'}</b></div>`;
 }
+// Ikona na ploche: ponúkne sa raz, od tretieho dohraného dňa, a len keď prehliadač vie hru pridať sám (Android).
+// iPhone má na ploche vlastné prázdne úložisko, preto tam úvod ponúkne vloženie kódu.
+let inst = null;
+const onHome = () => LIVE && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+if (LIVE) on('beforeinstallprompt', e => { e.preventDefault(); inst = e; });
+const homeTile = () => inst && !S.home && played() > 2 && n === today() ? '<p class="also in">Povala na ploche telefónu, vždy poruke.<br><button id="hom" class="t">Pridať</button> <button id="hon" class="t">Teraz nie</button></p>' : '';
 // Po dohraní sa ponúkne jedna vec ako tlačidlo, zvyšné len ako odkaz. Hotové sa zhrnú do riadku.
 function nextUp() {
   const rep = repTile(), todo = [[rep, 'rem', 'Babka si pamätá', ''], [Z.y?.r.length !== 2, 'pics', KIND[kind()][0], 'hlavolam'], [!Z.x, 'xtra', 'Bleskovka', `${XT()} sekúnd`]].filter(t => t[0]);
@@ -638,7 +645,8 @@ function end(D) {
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div></div>${n === today() ? week(st) : ''}${storyTile()}${nextUp()}
    ${famTile()}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Vyzvať rodinu a priateľov</button>`}<p id="cp" role="status"></p>
-   <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${n === today() ? '<p class="cd">Nová povala za <b id="cd"></b></p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>'}`;
+   <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${p.a} (${en(p)})</span><span>+${pts(i)}</span></b>${p.f}</li>`).join('')}${TWIST[dx] ? `<li>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${homeTile() || (n === today() ? '<p class="cd">Nová povala za <b id="cd"></b></p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>')}`;
+  if ($('hom')) { const off = () => { S.home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
   if ($('bk')) $('bk').onclick = () => go(today());
   if ($('xtra')) $('xtra').onclick = () => { xv = 'in'; SFX.open(); say('Ešte máš silu? Tak rýchlo!', 'joy'); render(true); };
   if ($('sto')) $('sto').onclick = () => openStory();
