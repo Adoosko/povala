@@ -10,7 +10,7 @@ const modules = import.meta.glob('../convex/**/*.*s');
 export function setup() {
   const t = convexTest(schema, modules);
   registerCore(t); registerPassword(t); registerUsername(t);
-  registerRate(t, 'authPassword/rateLimiter');
+  registerRate(t, 'authPassword/rateLimiter'); registerRate(t);
   return t;
 }
 export { sessionIdentity };

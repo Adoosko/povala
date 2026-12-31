@@ -3,6 +3,7 @@ import { getAuthUserId } from '@convex-dev/auth/server';
 import { components, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { env, internalMutation, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { mayCreate } from './limit';
 import { nickError } from './nick';
 
 export const createUser = internalMutation({
@@ -10,8 +11,7 @@ export const createUser = internalMutation({
   returns: v.id('users'),
   handler: async (ctx) => {
     // Brzda proti hromadnému zakladaniu účtov.
-    const recent = await ctx.db.query('users').withIndex('by_creation_time', (q) => q.gt('_creationTime', Date.now() - 36e5)).take(300);
-    if (recent.length >= 300) throw new ConvexError('Priveľa nových hráčov naraz, skús to o hodinu.');
+    if (!(await mayCreate(ctx, 'users'))) throw new ConvexError('Priveľa nových hráčov naraz, skús to o hodinu.');
     return await ctx.db.insert('users', {});
   },
 });
@@ -55,6 +55,8 @@ export async function signOutEverywhere(ctx: MutationCtx, userId: Id<'users'>) {
 /** Zmaže účet, výsledky aj e-mail. */
 export async function erase(ctx: MutationCtx, userId: Id<'users'>) {
   await signOutEverywhere(ctx, userId);
+  // Knižnica nevie heslo zmazať, preto sa prepíše náhodným.
+  await ctx.runMutation(components.authPassword.public._internal_dangerous_setPassword, { userId, password: [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join(''), minimumLength: 10 });
   await ctx.runMutation(components.authUsername.public.deleteUsername, { userId });
   if (await ctx.db.get('users', userId)) await ctx.db.delete('users', userId);
   await ctx.runMutation(internal.users.eraseRows, { userId });

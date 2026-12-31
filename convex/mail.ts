@@ -5,7 +5,7 @@ import { action, env, internalMutation, mutation, type MutationCtx } from './_ge
 import { currentUser, mailOn, signOutEverywhere } from './users';
 
 // E-mail je dobrovoľný a slúži len na obnovu hesla. Kód platí 15 minút, dá sa skúsiť 5-krát, poslať sa dá 3-krát za hodinu.
-const TTL = 15 * 6e4, TRIES = 5, PER_HOUR = 3, PER_DAY = 90;
+const TTL = 15 * 6e4, TRIES = 5, PER_HOUR = 3, PER_DAY = 90, ADD_PER_DAY = 60; // zvyšok dňa ostáva na obnovu hesla
 const vKind = v.union(v.literal('add'), v.literal('reset'));
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 export const mailOk = (s: string) => s.length <= 254 && /^[^\s@<>",;]+@[^\s@<>",;[\]]+\.[^\s@<>",;.]{2,}$/.test(s) && /^[\x21-\x7e]+$/.test(s);
@@ -20,7 +20,8 @@ export const prepare = internalMutation({
     if (!user || !to) return { error: 'none' };
     const now = Date.now(), old = await ctx.db.query('codes').withIndex('by_user_kind', (q) => q.eq('user', user._id).eq('kind', kind)).order('desc').take(PER_HOUR);
     if (old.length === PER_HOUR && old[PER_HOUR - 1]._creationTime > now - 36e5) return { error: 'slow' };
-    if ((await ctx.db.query('codes').withIndex('by_creation_time', (q) => q.gt('_creationTime', now - 864e5)).take(PER_DAY)).length === PER_DAY) return { error: 'slow' };
+    const day = await ctx.db.query('codes').withIndex('by_creation_time', (q) => q.gt('_creationTime', now - 864e5)).take(PER_DAY);
+    if (day.length === PER_DAY || (kind === 'add' && day.filter((c) => c.kind === 'add').length >= ADD_PER_DAY)) return { error: 'slow' };
     for (const c of old) if (c.exp) await ctx.db.patch('codes', c._id, { exp: 0 }); // platí len posledný kód
     await ctx.db.insert('codes', { user: user._id, kind, email: to, hash: await sha(`${user._id}:${code}`), exp: now + TTL, tries: 0 });
     return { to };
