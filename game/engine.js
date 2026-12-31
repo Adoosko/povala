@@ -206,31 +206,16 @@ const SFX = {
   gem: () => [1319, 1568, 2093].forEach((f, i) => tone(f, i * .07, .35, 'sine', .05))
 };
 
-// Výslovnosť: na webe hrajú vlastné nahrávky z public/hlas (robí ich povala-hlas/), inak ju číta hlas v zariadení. Pri vypnutom zvuku sa reproduktor neukáže.
+// Výslovnosť číta hlas v zariadení, len na ťuknutie. Bez anglického hlasu alebo pri vypnutom zvuku sa reproduktor neukáže.
 // Britské hlasy majú prednosť, no iPhone medzi ne radí aj staré robotické (Eddy, Rocko, Grandpa a podobné). Tie sa použijú, len keď iný anglický hlas nie je.
 const synth = window.speechSynthesis, ROBO = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|espeak|english \(gr)|eloquence|espeak|speech\.synthesis/i;
 const vScore = v => { const n = `${v.name} ${v.voiceURI}`; return (ROBO.test(v.name) || /eloquence|espeak|synthesis\.voice/i.test(v.voiceURI) ? -100 : 0) + (/^en.GB/i.test(v.lang) ? 20 : /^en.(IE|AU|NZ)/i.test(v.lang) ? 4 : 0) + (/premium|natural|neural/i.test(n) ? 15 : /enhanced|vylepš|siri/i.test(n) ? 12 : 0) + (/google/i.test(n) ? 8 : 0) + (/serena|kate|stephanie|martha|sonia|libby|female/i.test(n) ? 5 : /daniel|arthur|oliver|jamie|ryan/i.test(n) ? 2 : 0) - (/compact/i.test(n) ? 1 : 0); };
 const voice = () => { try { return synth.getVoices().filter(v => /^en\b|^en_/i.test(v.lang)).map(v => [vScore(v), v]).sort((a, b) => b[0] - a[0])[0]?.[1]; } catch {} };
 voice(); // niektoré prehliadače načítajú hlasy až po prvom opýtaní
 try { synth.onvoiceschanged = () => { if (document.querySelector('#next') && !document.querySelector('#say')) render(); }; } catch {}
-const talks = () => S.snd && (LIVE || !!synth && !!voice());
+const talks = () => S.snd && !!synth && !!voice();
 const hear = (a, p) => `<button ${a} class="hear" aria-label="Vypočuť: ${esc(p.ask ? p.ask[1] : p.e)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>`;
-const spoken = t => t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ').trim();
-function robo(t) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice(); u.lang = 'en-GB'; u.rate = .85; synth.speak(u); } catch {} }
-// Meno nahrávky je odtlačok textu. Rovnaký výpočet má scripts/check.mjs, ktorý stráži, že nahrávka nechýba.
-function clip(t) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const x = t.charCodeAt(i); a = Math.imul(a ^ x, 2654435761); b = Math.imul(b ^ x, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
-let au, auN = 0; // jeden prehrávač na všetko, iPhone pustí ďalší zvuk len z toho, ktorý už raz hral po ťuknutí
-function hush() { auN++; try { au?.pause(); synth?.cancel(); } catch {} }
-function speak(...ts) {
-  ts = ts.filter(Boolean).map(spoken); hush(); if (!LIVE) return robo(ts.join('. '));
-  const n = auN; au ||= new Audio();
-  const next = () => {
-    if (n !== auN || !ts.length) return;
-    let ok = false; const bail = () => { if (ok || n !== auN) return; hush(); robo(ts.join('. ')); }; // bez signálu alebo bez nahrávky prečíta zariadenie
-    au.onended = () => { ts.shift(); setTimeout(next, 250); }; au.src = `/hlas/1/${clip(ts[0])}.mp3`; au.play().then(() => { ok = true; }, bail); setTimeout(bail, 3500);
-  };
-  next();
-}
+function speak(t) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ')); u.voice = voice(); u.lang = 'en-GB'; u.rate = .85; synth.speak(u); } catch {} }
 
 // ---------- svet a kamera ----------
 const stage = $('stage'), cv = $('cv'), cx = cv.getContext('2d'), world = $('world');
@@ -675,7 +660,7 @@ function task(p, i, foc) {
     const off = () => { if (ez) { (S.seen ||= {}).ez = 1; save(); } };
     if (ez) $('ezy').onclick = () => { setLevel(1); off(); say('Dobre. Dám ti viac pokusov a prvé písmeno.', 'joy'); render(true); }; $('next').onclick = () => { off(); forward(); };
   }
-  if (ph === 'x') { if (touch) document.activeElement?.blur?.(); if ($('say')) $('say').onclick = () => speak(enOf(p), EX[enOf(p)] && plain0(EX[enOf(p)][0])); if (foc && !touch) $('next').focus({preventScroll: true}); return; }
+  if (ph === 'x') { if (touch) document.activeElement?.blur?.(); if ($('say')) $('say').onclick = () => speak(enOf(p) + (EX[enOf(p)] ? '. ' + plain0(EX[enOf(p)][0]) : '')); if (foc && !touch) $('next').focus({preventScroll: true}); return; }
   if (C) {
     const o = ph === 'e' ? C.e : C.a, out = t => ph === 'g' && r.g.some(q => q.t === t);
     $('opt').innerHTML = shuffled(o, n * 31 + i * 7 + (ph === 'e')).map(t => `<button data-t="${esc(t)}" ${out(t) ? 'disabled' : ''}>${esc(t)}</button>`).join('');
@@ -1765,7 +1750,7 @@ $('lgs').onclick = () => { menu(false); demo = null; openLiga(); };
 $('nck').onclick = () => { menu(false); sv = null; demo = null; openDuel('nick', n, true); };
 $('kbs').onclick = () => { S.kb = own() ? 'sys' : 'own'; save(); render(); menu(true); };
 $('big').onclick = () => { S.big = !S.big; save(); render(); menu(true); };
-$('snd').onclick = () => { S.snd = !S.snd; hush(); save(); menu(true); SFX[2](); };
+$('snd').onclick = () => { S.snd = !S.snd; save(); menu(true); SFX[2](); };
 const jump = k => { menu(false); go(k); };
 $('prev').onclick = () => jump(n - 1); $('nxt').onclick = () => jump(n + 1); $('now').onclick = () => jump(today());
 sure($('again'), () => { (trial() ? box : S.days)[n] = fresh(); save(); jump(n); });
@@ -1787,5 +1772,5 @@ function start(h) {
 }
 start();
 
-return () => { stopped = true; ctl.abort(); clearInterval(clockId); clearTimeout(rep); clearInterval(rep); clearTimeout(say.t); iz?.stop(); ro.disconnect(); hush(); ac?.close(); };
+return () => { stopped = true; ctl.abort(); clearInterval(clockId); clearTimeout(rep); clearInterval(rep); clearTimeout(say.t); iz?.stop(); ro.disconnect(); ac?.close(); };
 }

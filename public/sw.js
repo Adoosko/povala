@@ -1,4 +1,4 @@
-// Stránka ide najprv zo siete, bez internetu z poslednej uloženej kópie. Rebríček (/api) a nahrávky (/hlas) sa neukladajú.
+// Stránka ide najprv zo siete, bez internetu z poslednej uloženej kópie. Rebríček (/api) sa neukladá.
 const CACHE = 'povala-1';
 // Kópia stránky sa vymení až vtedy, keď sú uložené aj všetky jej súbory. Inak by sa bez internetu otvorila prázdna.
 async function keep(r) {
@@ -11,7 +11,7 @@ self.addEventListener('install', (e) => e.waitUntil(fetch('/', { cache: 'no-stor
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/hlas/')) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
   if (e.request.mode === 'navigate') {
     if (u.pathname !== '/') return;
     const old = () => caches.match('/'), net = fetch(e.request);
