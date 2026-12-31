@@ -207,7 +207,10 @@ const SFX = {
 };
 
 // Výslovnosť číta hlas v zariadení, len na ťuknutie. Bez anglického hlasu alebo pri vypnutom zvuku sa reproduktor neukáže.
-const synth = window.speechSynthesis, voice = () => { try { const v = synth.getVoices().filter(v => /^en\b|^en_/i.test(v.lang)); return v.find(v => /^en.GB/i.test(v.lang)) || v[0]; } catch {} };
+// Britské hlasy majú prednosť, no iPhone medzi ne radí aj staré robotické (Eddy, Rocko, Grandpa a podobné). Tie sa použijú, len keď iný anglický hlas nie je.
+const synth = window.speechSynthesis, ROBO = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|espeak|english \(gr)|eloquence|espeak|speech\.synthesis/i;
+const vScore = v => { const n = `${v.name} ${v.voiceURI}`; return (ROBO.test(v.name) || /eloquence|espeak|synthesis\.voice/i.test(v.voiceURI) ? -100 : 0) + (/^en.GB/i.test(v.lang) ? 20 : /^en.(IE|AU|NZ)/i.test(v.lang) ? 4 : 0) + (/premium|natural|neural/i.test(n) ? 15 : /enhanced|vylepš|siri/i.test(n) ? 12 : 0) + (/google/i.test(n) ? 8 : 0) + (/serena|kate|stephanie|martha|sonia|libby|female/i.test(n) ? 5 : /daniel|arthur|oliver|jamie|ryan/i.test(n) ? 2 : 0) - (/compact/i.test(n) ? 1 : 0); };
+const voice = () => { try { return synth.getVoices().filter(v => /^en\b|^en_/i.test(v.lang)).map(v => [vScore(v), v]).sort((a, b) => b[0] - a[0])[0]?.[1]; } catch {} };
 voice(); // niektoré prehliadače načítajú hlasy až po prvom opýtaní
 try { synth.onvoiceschanged = () => { if (document.querySelector('#next') && !document.querySelector('#say')) render(); }; } catch {}
 const talks = () => S.snd && !!synth && !!voice();
