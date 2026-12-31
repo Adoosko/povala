@@ -1,13 +1,15 @@
 import { v, type Infer } from 'convex/values';
 import type { Doc } from './_generated/dataModel';
+import { internal } from './_generated/api';
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
 import { today } from './day';
+import { mayCreate } from './limit';
 import { nickError } from './nick';
 
 // Rodina alebo partia: uzavretá skupina do 12 ľudí, vstup len s kódom, bez účtu a bez hesla.
 // Ukladá sa prezývka, svetlá za deň a odtlačok tajného kľúča. Kód, id a kľúč vyrobí prehliadač, lebo mutácia nemá bezpečnú náhodu.
 // Skupina bez hry zmizne po 120 dňoch, výsledky po 30.
-const MAX = 12, NEW_PER_HOUR = 200, GROUP_DAYS = 120, KEEP = 30, DAY = 864e5;
+const MAX = 12, GROUP_DAYS = 120, KEEP = 30, DAY = 864e5;
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 const vKey = { code: v.string(), id: v.string(), token: v.string() };
@@ -44,7 +46,7 @@ export const join = mutation({
     let g = await group(ctx, a.code);
     if (make) {
       if (g) return { error: 'Skús to ešte raz.' };
-      if ((await ctx.db.query('families').withIndex('by_creation_time', (q) => q.gt('_creationTime', Date.now() - 36e5)).take(NEW_PER_HOUR)).length === NEW_PER_HOUR) return { error: 'Zakladá sa priveľa partií naraz. Skús to o hodinu.' };
+      if (!(await mayCreate(ctx, 'families'))) return { error: 'Zakladá sa priveľa partií naraz. Skús to o hodinu.' };
       g = await ctx.db.get('families', await ctx.db.insert('families', { code: a.code, seen: today(), days: [] }));
     }
     if (!g) return GONE;
@@ -133,8 +135,11 @@ async function drop(ctx: MutationCtx, g: Doc<'families'>) {
 export const sweep = internalMutation({
   args: {}, returns: v.null(),
   handler: async (ctx) => {
-    for (const r of await ctx.db.query('lights').withIndex('by_creation_time', (q) => q.lt('_creationTime', Date.now() - KEEP * DAY)).take(2000)) await ctx.db.delete('lights', r._id);
-    for (const g of await ctx.db.query('families').withIndex('by_seen', (q) => q.lt('seen', today() - GROUP_DAYS)).take(50)) await drop(ctx, g);
+    const old = await ctx.db.query('lights').withIndex('by_creation_time', (q) => q.lt('_creationTime', Date.now() - KEEP * DAY)).take(2000);
+    for (const r of old) await ctx.db.delete('lights', r._id);
+    const left = old.length < 2000 ? await ctx.db.query('families').withIndex('by_seen', (q) => q.lt('seen', today() - GROUP_DAYS)).take(20) : [];
+    for (const g of left) await drop(ctx, g);
+    if (old.length === 2000 || left.length === 20) await ctx.scheduler.runAfter(0, internal.family.sweep, {}); // plná dávka, zvyšok hneď
     return null;
   },
 });

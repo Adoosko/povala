@@ -73,7 +73,7 @@ Japan|Trains in {Japan} are almost never late.|Vlaky v Japonsku takmer nikdy nem
 computer|I work on a {computer} all day.|Celý deň pracujem na počítači.
 bruise|I have a big {bruise} on my leg.|Mám na nohe veľkú modrinu.
 to show off|He just wants to {show off} his new car.|Len sa chce pochváliť novým autom.
-tongue / language|I burnt my {tongue} on the soup.|Popálenina na jazyku je od horúcej polievky.
+tongue / language|I burnt my {tongue} on the soup.|Jazyk ma páli od horúcej polievky.
 toilet|Excuse me, where is the {toilet}?|Prepáčte, kde je záchod?
 potatoes|I'd like fish with {potatoes}.|Dám si rybu so zemiakmi.
 spider|Are you afraid of {spiders}?|Bojíš sa pavúkov?
@@ -131,7 +131,7 @@ current / stream|Be careful, the {current} is strong here.|Pozor, prúd je tu si
 Armenia|{Armenia} is a country with old churches.|Arménsko je krajina so starými kostolmi.
 carter|The {carter} looked after his horses.|Furman sa staral o svoje kone.
 window|Can I sit by the {window}?|Môžem si sadnúť k oknu?
-slipper / clamp|I can only find one {slipper}.|Viem nájsť len jednu papuču.
+slipper / clamp|I can only find one {slipper}.|Nachádzam len jednu papuču.
 check|Let me {check} the time.|Skontrolujem čas.
 tree|We sat under an old {tree}.|Sedeli sme pod starým stromom.
 tinker|A {tinker} used to repair pots.|Drotár kedysi opravoval hrnce.
@@ -161,7 +161,7 @@ burn|Cool the {burn} under running water.|Popáleninu chlaď pod tečúcou vodou
 toothpaste|I forgot my {toothpaste} at home.|Zubná pasta mi ostala doma.
 print|Can you {print} my ticket?|Môžete mi vytlačiť lístok?
 drawer|The scissors are in the top {drawer}.|Nožnice sú v hornej zásuvke.
-quick|Can I ask a {quick} question?|Môžem mať rýchlu otázku?
+quick|Can I ask a {quick} question?|Môžem sa rýchlo niečo opýtať?
 exercise|You need more {exercise}.|Potrebuješ viac pohybu.
 away|I'll be {away} until Monday.|Budem preč do pondelka.
 forehead / cello|Her {forehead} feels hot.|Má horúce čelo.
@@ -207,13 +207,13 @@ Poland|My neighbour is from {Poland}.|Môj sused je z Poľska.
 message|I'll send you a {message} when I arrive.|Keď dorazím, pošlem ti správu.
 peak|We reached the {peak} before noon.|Na vrchol sme prišli pred obedom.
 shoulder|My {shoulder} hurts when I lift my arm.|Keď zdvihnem ruku, bolí ma rameno.
-newsstand|I bought a magazine at the {newsstand}.|Časopis je z novinového stánku.
+newsstand|I bought a magazine at the {newsstand}.|Časopis mám zo stánku, kde sa predávajú noviny.
 Ireland|It often rains in {Ireland}.|V Írsku často prší.
 suit|Do I have to wear a {suit}?|Musím mať oblek?
 dot|Put a {dot} at the end.|Na koniec daj bodku.
 sheep|There are more {sheep} than people here.|Je tu viac oviec než ľudí.
 record|Keep a {record} of your expenses.|Veď si záznam o výdavkoch.
-knee|I hurt my {knee} playing football.|Pri futbale mi odišlo koleno.
+knee|I hurt my {knee} playing football.|Poranenie kolena mám z futbalu.
 delay|There is a two-hour {delay}.|Je tam dvojhodinové meškanie.
 eyelash|You have an {eyelash} on your cheek.|Máš na líci mihalnicu.
 work|I start {work} at eight.|Do práce nastupujem o ôsmej.
@@ -232,7 +232,7 @@ help|Excuse me, I need some {help}.|Prepáčte, potrebujem pomoc.
 soon|See you {soon}!|Do skorého videnia!
 tin|There is one {tin} of beans left.|Zostala jedna plechovka fazule.
 Austria|We go skiing in {Austria} every winter.|Každú zimu lyžujeme v Rakúsku.
-wheel / round|The front {wheel} is flat.|Predné koleso je prázdne.
+wheel / round|The front {wheel} is loose.|Predné koleso je uvoľnené.
 cave|It's dark inside the {cave}.|V jaskyni je tma.
 charm|This old town has a lot of {charm}.|Toto staré mesto má veľa šarmu.
 scrub|You need to {scrub} this pan.|Túto panvicu treba vydrhnúť.

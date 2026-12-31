@@ -36,7 +36,7 @@ export const top = query({
 /** Najviac bodov, ktoré sa s takýmito svetlami dajú získať. Hrubá brzda proti vymysleným číslam. */
 export function cap(lights: string) {
   const full = [...lights].filter((c) => c === '3').length, rest = [...lights].reduce((a, c) => a + (c === '3' ? 0 : +c), 0);
-  return full * 7 + rest + (full ? 7 : 0) + 5 /* angličtina */ + 4 /* rýchlosť */ + 4 /* chytáky */ + 20 /* zvrat dňa */;
+  return full * 7 + rest + (full ? 7 : 0) + 5 /* angličtina */ + 4 /* rýchlosť */ + 4 /* chytáky */ + 3 /* zvrat dňa */;
 }
 
 /** Zapíše dohraný deň. Berie dnešok a včerajšok, každý len raz. */
