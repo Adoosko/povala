@@ -58,10 +58,9 @@ export function izba(G) {
     if (p === 'osum') { SFX[0](); buzz([200, 80, 200]); say('Čas! Kto má bod navyše?', 'oh'); }
     if (p === 'oend') { SFX[3](); burst(600, 300, 60); say('To bol výkon!', 'joy'); }
   }
-  /** Pošle ťuknutie. Obrazovku zmení až odpoveď servera, preto druhé ťuknutie počas čakania nič nerobí. */
+  /** Pošle ťuknutie. Žiadne sa nezahadzuje, dvojité rozozná server podľa seq, teda obrazovky, na ktorej hráč ťukol. */
   async function call(f) {
-    if (busy) return; busy = true;
-    try { const r = await f(); if (r?.error) say(r.error, 'hmm'); return r; } catch { say(offline, 'hmm'); } finally { busy = false; }
+    try { const r = await f(); if (r?.error) say(r.error, 'hmm'); return r; } catch { say(offline, 'hmm'); }
   }
   const act = (a, x = {}) => call(() => net.act(key, {a, seq: v.seq, ...x}));
   const click = (id, f) => { if ($(id)) $(id).onclick = f; };
@@ -132,7 +131,7 @@ export function izba(G) {
       <p class="izs">${flag ? 'Ktorej krajine patrí?' : esc(q.k)}</p><h2 class="${flag ? 'izfl' : ''}">${esc(q.q)}</h2>
       <div class="iza">${q.a.map((a, i) => `<button data-a="${i}" ${open || !q.inn || mine !== undefined ? 'disabled' : ''} class="${open ? i === q.r ? 'ok' : i === mine ? 'no' : 'dim' : i === mine ? 'my' : ''}">${esc(a)}${open && q.ans.some(x => x.to === i) ? `<small>${q.ans.filter(x => x.to === i).map(x => name(x.by, q.ps)).join(', ')}</small>` : ''}</button>`).join('')}</div>
       ${open ? `${host() ? '<button id="gotit" class="wide">Ďalej</button>' : ''}${table(rank.map(p => [esc(p.k), p.p, p.id === key.id]))}` : `<p class="how sm" id="izn" role="status">${counter()}</p>`}`;
-    m.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const i = +b.dataset.a; if (tapped >= 0) return; tapped = i; tone(440, 0, .1, 'triangle'); buzz(15); m.querySelectorAll('[data-a]').forEach(x => { x.disabled = true; }); b.classList.add('my'); const s = v.seq; busy = false; if (await act('ans', {i}) === undefined && v?.seq === s) { tapped = -1; if (here()) draw(); } });
+    m.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const i = +b.dataset.a; if (tapped >= 0) return; tapped = i; tone(440, 0, .1, 'triangle'); buzz(15); m.querySelectorAll('[data-a]').forEach(x => { x.disabled = true; }); b.classList.add('my'); const s = v.seq; if (await act('ans', {i}) === undefined && v?.seq === s) { tapped = -1; if (here()) draw(); } });
     click('gotit', () => act('next')); tick();
   }
 
