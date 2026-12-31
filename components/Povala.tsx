@@ -17,9 +17,11 @@ export default function Povala() {
       <h1 className="sr">Povala</h1>
       <div id="logo" aria-hidden="true">Povala<small>denná hra</small></div><div id="pop" aria-hidden="true"></div>
       <div id="bar"><button id="pill" aria-label="Deň a obtiažnosť"><span id="dn"></span><span id="ln"></span></button><div><b id="sc" aria-label="Body"></b><button id="mb" className="ic" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
+      <button id="nyc" hidden></button>
       <div id="dock"></div>
       <div id="panel" hidden><div id="main"></div><button id="x" className="ic" aria-label="Späť na povalu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
       <div id="kb" hidden role="group" aria-label="Klávesnica"></div>
+      <div id="ny" hidden role="dialog" aria-label="Odpočet do nového roka"><canvas id="nyv" aria-hidden="true"></canvas><button id="nyx" className="ic" aria-label="Zavrieť"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div id="nyt"></div><div id="nygo"></div><p id="nycp" role="status"></p><div id="nybab" aria-hidden="true"></div></div>
       <div id="menu" hidden role="dialog" aria-label="Menu"><div><h2>Povala</h2><button id="mx" className="ic" aria-label="Zavrieť"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <h3>Obtiažnosť</h3><div id="mlv"></div><div className="line"><h3>Zvuk</h3><button id="snd" className="soft"></button></div>
       <div className="line"><h3>Časomiera</h3><button id="tms" className="soft"></button></div><div className="line"><h3>Písmo</h3><button id="big" className="soft"></button></div><div className="line" id="kbl"><h3>Klávesnica</h3><button id="kbs" className="soft"></button></div>

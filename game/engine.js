@@ -523,6 +523,7 @@ function render(foc) {
     const l = m.querySelector('.tries li')?.getBoundingClientRect(), g = (m.querySelector('#pq .hint') || $('f')).getBoundingClientRect(); // posledná odpoveď má byť nad klávesnicou, políčko však ostane vidno
     if (l && l.left < top.right && l.bottom > top.top - 6) P.scrollTop += Math.min(l.bottom - top.top + 8, Math.max(0, g.top - P.getBoundingClientRect().top - 8)); }
   if (keyed && $('menu').hidden && (document.activeElement === document.body || !document.activeElement)) ($('gotit') || $('play') || $('next') || (mode === 'hub' ? document.querySelector('.th.nx') || $('no') : mode === 'end' ? $('sto') : null))?.focus({preventScroll: true});
+  if ($('nyc').hidden !== !((eve() || newy()) && (mode === 'hub' || mode === 'start'))) setTimeout(nyChip);
   view();
 }
 let keyed = false; // kto ovláda hru klávesnicou, má po každom kroku fokus na hlavnom tlačidle
@@ -744,7 +745,7 @@ function end(D) {
     $('sto').onclick = () => { (S.seen ||= {}).f1 = 1; save(); openStory(); }; if ($('duo')) $('duo').onclick = () => openDuel('board', +$('duo').dataset.k || n); if ($('fam')) $('fam').onclick = () => openFam(); return tick();
   }
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak();
-  $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${eve() && n === today() ? '<button id="svp" class="wide">Silvester s partiou: zahrajte sa</button>' : ''}${trainTile()}${storyTile(gl)}${nextUp()}
+  $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${eve() && n === today() || newy() ? `<button id="svp" class="wide">${eve() ? `Do roku ${nyYear()}: ` : ''}<b id="nyend"></b></button>` : ''}${trainTile()}${storyTile(gl)}${nextUp()}
    ${LIGA && ligaTile() ? `<div class="half">${ligaTile()}${famTile()}</div>` : ''}${duelTile()}${fam.on && S.fam ? '' : `<button id="copy" class="wide ${$('main').more ? 'alt' : ''}">Poslať výsledok kamarátom</button>`}<p id="cp" role="status"></p>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${known(p)}${p.ask || !p.e ? '' : ` (${p.e})`}</span><span>+${pts(i)}</span></b>${p.ask ? `<em>Nové slovo: ${en(p)}</em>` : ''}${p.f}</li>`).join('')}${TWIST[dx] ? `<li><b><span>Zvrat dňa</span></b>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${Z.hid ? '' : '<p class="also">Poklad je ešte ukrytý. <button id="hnt" class="t">Hľadať</button></p>'}<p class="also">S ľuďmi: <button id="par" class="t">Hry pre partiu</button> <button id="mkr" class="t">Vlastná hádanka</button></p>${homeTile() || (n === today() ? '<p class="cd">Nová povala za <b id="cd"></b>' + (trial() ? '' : `<br><i>${tease(n + 1)}</i>`) + '</p>' : '<button id="bk" class="wide alt">Na dnešnú povalu</button>')}`;
   if ($('hom')) { const off = () => { (S.seen ||= {}).home = 1; save(); render(); }; $('hon').onclick = off; $('hom').onclick = () => { const e = inst; inst = null; off(); e.prompt(); }; }
@@ -755,7 +756,7 @@ function end(D) {
   if ($('pics')) $('pics').onclick = () => { pv = true; draft = ''; SFX.open(); picks = []; say(KIND[kind()][1], 'hmm'); render(true); if (!touch) $('gotit')?.focus({preventScroll: true}); };
   if ($('rep')) $('rep').onclick = () => send(`Povala, deň ${n}, neuznané:\n` + miss.map(([p, t]) => `${p.a}: ${t}`).join('\n'));
   if ($('copy')) $('copy').onclick = () => S.nick === undefined ? openDuel('nick') : challenge();
-  if ($('svp')) $('svp').onclick = () => openParty(); $('par').onclick = () => openParty(); $('mkr').onclick = openMake;
+  if ($('svp')) { $('svp').onclick = nyShow; nyChip(); } $('par').onclick = () => openParty(); $('mkr').onclick = openMake;
   if ($('trn')) $('trn').onclick = () => openTrain();
   if ($('fam')) $('fam').onclick = () => openFam();
   if ($('lig')) $('lig').onclick = () => openLiga();
@@ -1094,7 +1095,7 @@ async function openCode(t) {
   openDuel('board', m.n); if (!dayDone(m.n)) say(`Vyzýva ťa ${m.q.k}!`, 'joy');
 }
 // Odkaz s výzvou: #v=kód. Z adresy sa hneď odstráni.
-function fromLink() { const t = location.hash; if (t === '#impostor' || t === '#opis') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} return openParty(t === '#opis' ? 'op' : 'im'); } if (/^#h=P3/.test(t)) { const q = rOpen(t); try { history.replaceState(null, '', location.pathname + location.search); } catch {} return q ? openRid(q) : say('Tento odkaz je neúplný. Skopíruj ho celý.', 'hmm'); } const r = /^#r=([A-Za-z2-9]{10})$/.exec(t); if (!r && !/^#v=P1/.test(t)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (r) return !LIVE ? 0 : S.fam?.c !== r[1].toUpperCase() ? openFam(r[1].toUpperCase()) : openFam(); if (S.intro === false || S.intro === undefined) { const m = accept(t); if (m && m.q) say(`Vyzýva ťa ${m.q.k}! Ukáž, čo vieš.`, 'joy'); return; } openCode(t); }
+function fromLink() { const t = location.hash; if (/^#20\d\d$/.test(t) && (eve() || newy())) { try { history.replaceState(null, '', location.pathname + location.search); } catch {} return nyShow(); } if (t === '#impostor' || t === '#opis') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} return openParty(t === '#opis' ? 'op' : 'im'); } if (/^#h=P3/.test(t)) { const q = rOpen(t); try { history.replaceState(null, '', location.pathname + location.search); } catch {} return q ? openRid(q) : say('Tento odkaz je neúplný. Skopíruj ho celý.', 'hmm'); } const r = /^#r=([A-Za-z2-9]{10})$/.exec(t); if (!r && !/^#v=P1/.test(t)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (r) return !LIVE ? 0 : S.fam?.c !== r[1].toUpperCase() ? openFam(r[1].toUpperCase()) : openFam(); if (S.intro === false || S.intro === undefined) { const m = accept(t); if (m && m.q) say(`Vyzýva ťa ${m.q.k}! Ukáž, čo vieš.`, 'joy'); return; } openCode(t); }
 on('hashchange', () => fromLink());
 // ---------- rodina online ----------
 // Beží len vo verzii na webe s databázou Convex, cez lib/liga.ts. Netreba účet, stačí prezývka a kód. S.fam = {c: kód rodiny, id, t: tajný kľúč}.
@@ -1614,9 +1615,62 @@ function go(k, hello = true) { loadDay(k); sel = null; M = null; twDone = null; 
 function roll() { go(today(), false); say('Polnoc odbila a na povale sú nové veci!', 'joy'); }
 // Polnoc na Silvestra: ohňostroj a prípitok, aj uprostred hry pre partiu.
 function newYear() { SFX[3](); buzz([60, 60, 60, 60, 200]); [0, 500, 1000, 1600, 2300, 3000].forEach(w => setTimeout(() => burst(250 + Math.random() * 700, 90 + Math.random() * 220, 40), w)); setTimeout(() => say('Šťastný nový rok! Na zdravie!', 'joy'), 50); }
-const eve = () => dateOf(today()) === '31. 12.';
+const eve = () => dateOf(today()) === '31. 12.', newy = () => dateOf(today()) === '1. 1.';
+// Odpočet do nového roka: 31. 12. visí čas hore na povale, po ťuknutí sa otvorí veľký. Poslednú minútu sa otvorí aj sám, ak hráč práve nič nerieši.
+// Polnoc je slovenská, teda 23:00 svetového času. Počas 1. 1. ostáva oslava.
+const nyYear = () => +fmtDay.format(new Date()).slice(0, 4) + (eve() ? 1 : 0), nyLeft = () => eve() ? Math.max(0, Date.UTC(nyYear() - 1, 11, 31, 23) - Date.now()) : 0;
+const two2 = v => String(v).padStart(2, '0'), nyHms = ms => { const s = Math.ceil(ms / 1000); return [s / 3600 | 0, (s / 60 | 0) % 60, s % 60]; };
+const nyOpen = () => !$('ny').hidden;
+let nyF = [], nyLast = '', nyNext = 0, nyAuto = false, nyRaf = 0, nyWl = null, nyMood = '';
+function nyChip() {
+  const on = eve() || newy(), md = mode(); $('nyc').hidden = !on || !['hub', 'start'].includes(md);
+  const s = eve() ? nyHms(nyLeft()).map(two2).join(':') : ''; if (on) $('nyc').innerHTML = eve() ? `<span>Do roku ${nyYear()}</span><b>${s}</b>` : `<span>Šťastný rok</span><b>${nyYear()}</b>`;
+  if ($('nyend')) $('nyend').textContent = s || 'Šťastný nový rok!';
+  if (eve() && nyLeft() < 60000 && !nyAuto && !nyOpen() && ['hub', 'start', 'end'].includes(md) && $('menu').hidden) { nyAuto = true; nyShow(); }
+}
+function nyShow() {
+  menu(false); $('ny').hidden = false; nyLast = ''; nyF = []; nyNext = 0; if (nyLeft() < 60000) nyAuto = true;
+  for (const e of ['stage', 'bar', 'dock', 'panel', 'kb', 'nyc']) $(e).inert = true;
+  $('nyx').focus({preventScroll: true}); navigator.wakeLock?.request('screen').then(w => nyOpen() ? nyWl = w : w.release()).catch(() => {}); cancelAnimationFrame(nyRaf); nyDraw();
+}
+function nyHide() { $('ny').hidden = true; cancelAnimationFrame(nyRaf); nyWl?.release?.().catch(() => {}); nyWl = null; for (const e of ['stage', 'bar', 'dock', 'panel', 'kb', 'nyc']) $(e).inert = false; }
+function nyBoom(x, y, big) { const c = pick(['#ffcf4a', '#ff6b4a', '#6fe0cf', '#f7a1c4', '#a9c7ff', '#fff3d3']), n = big ? 70 : 38, v0 = big ? 5.2 : 3.4; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * .1, v = v0 * (.55 + Math.random() * .5); nyF.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: 1, c: i % 5 ? c : '#fff'}); } }
+function nyDraw() {
+  if (!nyOpen() || !$('ny').isConnected) return; nyRaf = requestAnimationFrame(nyDraw);
+  const party0 = !eve(), ms = nyLeft(), [h, m, s] = nyHms(ms), last = !party0 && ms <= 10000, key = party0 ? 'ny' : last ? 'l' + s : `${h}:${m}:${s}`;
+  if (key !== nyLast) {
+    const first = !nyLast, was = nyLast; nyLast = key; const F = $('nyt'), full = party0 ? 'p' : last ? 'l' : 'c';
+    $('ny').dataset.p = full;
+    if (first || full !== nyMood) { nyMood = full; $('nybab').innerHTML = babkaSvg(full === 'c' ? 'calm' : full === 'l' ? 'oh' : 'joy'); }
+    if (party0) {
+      F.innerHTML = `<p>Šťastný nový rok!</p><div class="nyb">${nyYear()}</div><p class="nys">Nech ti to celý rok svieti.</p>`;
+      $('nygo').innerHTML = '<button id="nysend" class="wide">Poslať prianie</button><button id="nypl" class="wide alt">Na novú povalu</button>';
+      if (was) { SFX[3](); [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .16, .5, 'triangle')); for (let i = 0; i < 4; i++) nyBoom(innerWidth * (.2 + .2 * i), innerHeight * (.15 + .1 * (i % 2)), true); }
+    } else if (last) { F.innerHTML = `<p>Rok ${nyYear()} o</p><div class="nyb" role="timer">${s}</div>`; $('nygo').innerHTML = ''; tone(s < 4 ? 880 : 660, 0, .16, 'triangle'); buzz(30); }
+    else {
+      const L = [[h, 'hod'], [m, 'min'], [s, 'sek']];
+      if (first || !F.querySelector('.nyd')) { F.innerHTML = `<p>Do roku ${nyYear()} ostáva</p><div class="nyd" role="timer">${L.map(([v, k]) => `<div><b>${two2(v)}</b><span>${k}</span></div>`).join('')}</div>`; $('nygo').innerHTML = '<button id="nyp" class="wide">Zahrať sa s partiou</button><button id="nysend" class="wide alt">Poslať odpočet kamarátom</button>'; }
+      else F.querySelectorAll('.nyd b').forEach((b, i) => { const v = two2(L[i][0]); if (b.textContent !== v) { b.textContent = v; b.classList.remove('fl'); void b.offsetWidth; b.classList.add('fl'); } });
+    }
+    if ($('nyp')) $('nyp').onclick = () => { nyHide(); openParty(); };
+    if ($('nypl')) $('nypl').onclick = () => { nyHide(); if (sel === null && !sv && n !== today() && !Object.values(box).length && !late()) roll(); };
+    if ($('nysend')) $('nysend').onclick = () => send((eve() ? `Do roku ${nyYear()} ostáva už len ${h ? h + ' h ' : ''}${m} min! Odpočítavaj so mnou:` : `Šťastný nový rok ${nyYear()}! Nech ti celý rok svieti.`) + (LIVE ? `\n${location.origin}/#${nyYear()}` : ''), 'nycp');
+    $('nycp').textContent = '';
+  }
+  const C = $('nyv'), W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1); if (C.width !== W * d || C.height !== H * d) { C.width = W * d; C.height = H * d; }
+  const g = C.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { g.globalAlpha = .35 + (calm ? .3 : .35 * Math.sin(Date.now() / 700 + i * 2)); g.fillStyle = '#fff3d3'; g.fillRect((i * 137.5) % W, (i * 71.3) % (H * .75), i % 7 ? 1.5 : 2.5, i % 7 ? 1.5 : 2.5); }
+  if (!calm) {
+    if (performance.now() > nyNext) { if (nyNext) nyBoom(W * (.1 + Math.random() * .8), H * (.08 + Math.random() * .4), party0 && Math.random() < .5); nyNext = performance.now() + (party0 ? 350 + Math.random() * 500 : last ? 900 : 2600 + Math.random() * 2500); }
+    for (let i = nyF.length; i--;) { const q = nyF[i]; q.x += q.vx; q.y += q.vy; q.vx *= .975; q.vy = q.vy * .975 + .045; q.a -= .012; if (q.a <= 0) { nyF.splice(i, 1); continue; } g.globalAlpha = q.a; g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, 2.3, 0, 6.3); g.fill(); }
+    if (nyF.length > 900) nyF.splice(0, nyF.length - 900);
+  }
+  g.globalAlpha = 1;
+}
+$('nyc').onclick = nyShow; $('nyx').onclick = nyHide; $('ny').onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); nyHide(); } };
 let shown = today();
 function tick() {
+  setTimeout(nyChip);
   if ($('cd')) $('cd').textContent = left();
   const t = today(); if (t === shown) return;
   const was = shown; shown = t; if (n !== was) return;
