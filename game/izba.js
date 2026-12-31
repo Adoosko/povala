@@ -69,7 +69,7 @@ export function izba(G) {
   function tick() { // čas na obrazovke, odpočítava podľa hodín servera
     clearTimeout(tm); if (!here() || !v) return;
     const e = $('izt'), end = v.phase === 'oplay' ? v.op.end : v.phase === 'kq' ? v.kv.end : 0; if (!e || !end) return;
-    const s = Math.min(v.phase === 'kq' ? 15 : 60, secs(end)); if (e.textContent !== `${s}`) { e.textContent = s; e.classList.toggle('hot', s <= (v.phase === 'kq' ? 5 : 10)); if (s && s <= (v.phase === 'kq' ? 3 : 5)) tone(660, 0, .08, 'triangle'); }
+    const s = Math.min(v.phase === 'kq' ? 15 : v.op.secs, secs(end)); if (e.textContent !== `${s}`) { e.textContent = s; e.classList.toggle('hot', s <= (v.phase === 'kq' ? 5 : 10)); if (s && s <= (v.phase === 'kq' ? 3 : 5)) tone(660, 0, .08, 'triangle'); }
     if (s) tm = setTimeout(tick, 200);
   }
 
@@ -164,11 +164,11 @@ export function izba(G) {
     const mt = o.teams.findIndex(x => x.includes(key.id)), team = i => two ? TEAM[i] : name(o.teams[i][0], o.ps), inn = mt >= 0, verb = o.uk ? 'ukazuje' : 'opisuje';
     const pts = () => table(o.pts.map((x, i) => [team(i), x, i === mt, two ? o.teams[i].map(id => name(id, o.ps)).join(', ') : '']));
     if (p === 'oready') {
-      m.innerHTML = `<p class="tag">Kolo ${o.turn + 1} z ${o.turns}</p><h2>${me ? `Teraz ${o.uk ? 'ukazuješ' : 'opisuješ'} ty` : `Teraz ${verb} ${who}`}</h2><p class="how">${me ? o.uk ? 'Bez slov a bez zvukov. Len rukami a nohami.' : 'Hovor čokoľvek, len nie to slovo ani jeho časť.' : !inn ? 'Zapojíš sa v ďalšej hre.' : two && mt !== t ? `Hádajú ${TEAM[t]}. Ty uvidíš slová a dávaš pozor, či ${o.uk ? 'nehovorí' : 'nepovie zakázané slovo'}.` : 'Hádaj nahlas, čo to je.'}</p>${me ? '<button id="gotit" class="wide">Štart, 60 sekúnd</button>' : wait(`Čakáme, kým ${who} odštartuje.`)}${pts()}${h && !me ? '<p class="ct"><button class="t" id="izz">Preskočiť hráča</button></p>' : ''}${foot()}`;
+      m.innerHTML = `<p class="tag">Kolo ${o.turn + 1} z ${o.turns}</p><h2>${me ? `Teraz ${o.uk ? 'ukazuješ' : 'opisuješ'} ty` : `Teraz ${verb} ${who}`}</h2><p class="how">${me ? o.uk ? 'Bez slov a bez zvukov. Len rukami a nohami.' : 'Hovor čokoľvek, len nie to slovo ani jeho časť.' : !inn ? 'Zapojíš sa v ďalšej hre.' : two && mt !== t ? `Hádajú ${TEAM[t]}. Ty uvidíš slová a dávaš pozor, či ${o.uk ? 'nehovorí' : 'nepovie zakázané slovo'}.` : 'Hádaj nahlas, čo to je.'}</p>${me ? `<button id="gotit" class="wide">Štart, ${o.secs === 60 ? '60 sekúnd' : '2 minúty'}</button>` : wait(`Čakáme, kým ${who} odštartuje.`)}${pts()}${h && !me ? '<p class="ct"><button class="t" id="izz">Preskočiť hráča</button></p>' : ''}${foot()}`;
       click('gotit', () => act('go')); if ($('izz')) sure($('izz'), () => act('skip')); return;
     }
     if (p === 'oplay') {
-      m.innerHTML = `<p class="tag opl"><span>${me ? o.uk ? 'Ukazuješ ty' : 'Opisuješ ty' : `${o.uk ? 'Ukazuje' : 'Opisuje'} ${who}`}</span><b id="izt" role="timer">${Math.min(60, secs(o.end))}</b><span>${o.good} b</span></p>${o.cur ? `<div class="sec">${me ? '' : '<small>Toto hádajú súperi</small>'}<b>${esc(o.cur.w)}</b>${o.cur.mean ? `<span>${esc(o.cur.mean)}</span>` : ''}</div>` : `<div class="sec"><b>${inn ? 'Hádaj nahlas!' : 'Práve sa hrá'}</b><span>${two ? `Hrajú ${TEAM[t]}` : 'Hádajú všetci'}</span></div>`}${me ? '<div class="two opb"><button id="no" class="soft">Preskočiť</button><button id="ya">Uhádnuté</button></div>' : ''}`;
+      m.innerHTML = `<p class="tag opl"><span>${me ? o.uk ? 'Ukazuješ ty' : 'Opisuješ ty' : `${o.uk ? 'Ukazuje' : 'Opisuje'} ${who}`}</span><b id="izt" role="timer">${Math.min(o.secs, secs(o.end))}</b><span>${o.good} b</span></p>${o.cur ? `<div class="sec">${me ? '' : '<small>Toto hádajú súperi</small>'}<b>${esc(o.cur.w)}</b>${o.cur.mean ? `<span>${esc(o.cur.mean)}</span>` : ''}</div>` : `<div class="sec"><b>${inn ? 'Hádaj nahlas!' : 'Práve sa hrá'}</b><span>${two ? `Hrajú ${TEAM[t]}` : 'Hádajú všetci'}</span></div>`}${me ? '<div class="two opb"><button id="no" class="soft">Preskočiť</button><button id="ya">Uhádnuté</button></div>' : ''}`;
       const nx = ok => { tone(ok ? 880 : 300, 0, .1, 'triangle'); buzz(ok ? 20 : 10); act('word', {i: o.i, ok}); };
       click('ya', () => nx(true)); click('no', () => nx(false)); tick(); return;
     }

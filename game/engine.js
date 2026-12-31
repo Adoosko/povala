@@ -6,7 +6,7 @@ import './content/days4.js';
 import { BLITZ } from './content/blitz.js';
 import { PICS, ODD, ORD, RARE, TIP, TEASE } from './content/pics.js';
 import { MEN, STORIES } from './content/story.js';
-import { PARTY } from './content/party.js';
+import { PARTY, UKAZ } from './content/party.js';
 import { EX } from './content/examples.js';
 import { SITS } from './content/situations.js';
 import { NEWS } from './content/news.js';
@@ -1600,12 +1600,13 @@ function party() { awake(true); if (eve()) setTimeout(tick);
   m.innerHTML = `<p class="tag">${r.win === 'all' ? 'Vyhrala partia' : 'Vyhral impostor'}</p><h2>${r.imps.length > 1 ? 'Impostori' : 'Impostor'}: ${im}</h2><p class="how">Tajné slovo: <b>${r.w}</b>${r.mean ? `, ${r.mean}` : ''}</p><ul class="pts">${par.names.map((_, i) => [pName(i), par.pts[i] || 0]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><span>${esc(k)}</span><b>${v}</b></li>`).join('')}</ul><button id="gotit" class="wide">Ďalšie kolo</button><p class="ct"><button class="t" id="pch">Zmeniť hráčov</button> <button class="t" id="pen">Koniec</button></p>`;
   $('gotit').onclick = () => { deal(); SFX.open(); say('Pozeraj len na svoje slovo!', 'hmm'); go('deal'); }; $('pch').onclick = () => { par.r = null; go('set'); }; $('pen').onclick = () => { par.r = null; par.p = 'set'; closeDuel(); };
 }
-// ---------- Opíš to!: dva tímy, minúta na čo najviac slov ----------
-const OPT = ['Mačky', 'Myši'], OPS = 60, OPR = 3, OPM = {op: ['Opisuj', 'Hovor čokoľvek, len nie to slovo ani jeho časť.'], uk: ['Ukazuj', 'Bez slov a bez zvukov. Len rukami a nohami.']};
+// ---------- Opíš to!: dva tímy, čo najviac slov, kým beží čas ----------
+const OPT = ['Mačky', 'Myši'], OPR = 3, OPM = {op: ['Opisuj', 'Hovor čokoľvek, len nie to slovo ani jeho časť.', 60], uk: ['Ukazuj', 'Bez slov a bez zvukov. Len rukami a nohami.', 120]};
+const opMode = () => OPM[par.md === 'st' ? (par.o.turn >> 1) % 2 ? 'uk' : 'op' : par.md];
 let opT = 0;
 function opNew() { par.o = {turn: 0, pts: [0, 0], list: []}; }
 function opWord() {
-  const o = par.o, pool = par.on.flatMap(k => PARTY[k].w.split(';').map(s => s.split('|'))); let fr = pool.filter(q => !par.used.includes(q[0]));
+  const o = par.o, pool = opMode() === OPM.uk ? UKAZ.map(w => [w]) : par.on.flatMap(k => PARTY[k].w.split(';').map(s => s.split('|'))); let fr = pool.filter(q => !par.used.includes(q[0]));
   if (!fr.length) { par.used = []; fr = pool.filter(q => !o.list.some(l => l.w === q[0])); if (!fr.length) fr = pool; }
   const q = fr[dice(fr.length)]; par.used.push(q[0]); o.cur = {w: q[0], mean: q[2], ok: false};
 }
@@ -1617,10 +1618,10 @@ function opTick() {
   opT = setTimeout(opTick, 200);
 }
 function opis(m, go) {
-  const o = par.o, t = o.turn % 2, md = OPM[par.md === 'st' ? (o.turn >> 1) % 2 ? 'uk' : 'op' : par.md];
+  const o = par.o, t = o.turn % 2, md = opMode();
   if (par.p === 'oready') {
-    m.innerHTML = `<p class="tag">Kolo ${(o.turn >> 1) + 1} z ${OPR}</p><h2>Hrajú ${OPT[t]}</h2><p class="how"><b>${md[0]}.</b> ${md[1]}</p>${o.turn ? opPts() : ''}<p class="how sm">Telefón si vezme ten, kto bude ${md === OPM.uk ? 'ukazovať' : 'opisovať'}. Ostatní z tímu hádajú.</p><button id="gotit" class="wide">Štart, ${OPS} sekúnd</button>`;
-    $('gotit').onclick = () => { o.list = []; opWord(); o.end = Date.now() + OPS * 1000; SFX.open(); say(`${OPT[t]}, do toho!`, 'joy'); go('oplay'); opTick(); }; return;
+    m.innerHTML = `<p class="tag">Kolo ${(o.turn >> 1) + 1} z ${OPR}</p><h2>Hrajú ${OPT[t]}</h2><p class="how"><b>${md[0]}.</b> ${md[1]}</p>${o.turn ? opPts() : ''}<p class="how sm">Telefón si vezme ten, kto bude ${md === OPM.uk ? 'ukazovať' : 'opisovať'}. Ostatní z tímu hádajú.</p><button id="gotit" class="wide">Štart, ${md[2] === 60 ? '60 sekúnd' : '2 minúty'}</button>`;
+    $('gotit').onclick = () => { o.list = []; opWord(); o.end = Date.now() + md[2] * 1000; SFX.open(); say(`${OPT[t]}, do toho!`, 'joy'); go('oplay'); opTick(); }; return;
   }
   if (par.p === 'oplay') {
     m.innerHTML = `<p class="tag opl"><span>${md[0]}</span><b id="opt" role="timer">${opLeft()}</b><span>${o.list.filter(l => l.ok).length} b</span></p><div class="sec"><b>${o.cur.w}</b>${o.cur.mean ? `<span>${o.cur.mean}</span>` : ''}</div><div class="two opb"><button id="no" class="soft">Preskočiť</button><button id="ya">Uhádnuté</button></div>`;

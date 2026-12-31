@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { api, internal } from '../convex/_generated/api';
 import { options, POOL, quiz } from '../convex/quiz';
+import { UKAZ } from '../game/content/party.js';
 import { setup } from './setup.mjs';
 
 beforeEach(() => { vi.useFakeTimers(); });
@@ -83,6 +84,13 @@ test('Opíš to! vo dvojici, odchod opisujúceho a upratovanie', async () => {
   const s = setup(); await room(s, 6, { game: 'op' }); await act(s, 1, 'start'); const w = (await view(s, 1)).op.who, n = +w.slice(-2); await act(s, n, 'go'); await s.mutation(api.room.leave, key(n));
   const y = await view(s, n === 1 ? 2 : 1); expect(y.phase).toBe('oready'); expect(y.op.who).not.toBe(w);
   vi.advanceTimersByTime(13 * 36e5); await s.finishInProgressScheduledFunctions(); await s.mutation(internal.room.sweep, {}); expect(await s.run(async (c) => [(await c.db.query('rooms').collect()).length, (await c.db.query('players').collect()).length])).toEqual([0, 0]);
+});
+
+test('ukazovanie má dve minúty a len ukázateľné slová', async () => {
+  const t = setup(); await room(t, 2, { game: 'op', md: 'uk' }); await act(t, 1, 'start'); const n = +(await view(t, 1)).op.who.slice(-2); expect((await view(t, 1)).op.secs).toBe(120); await act(t, n, 'go');
+  for (let i = 0; i < 5; i++) { expect(UKAZ).toContain((await view(t, n)).op.cur.w); await act(t, n, 'word', { i, ok: true }); }
+  vi.advanceTimersByTime(119000); await t.finishInProgressScheduledFunctions(); expect((await view(t, n)).phase).toBe('oplay');
+  vi.advanceTimersByTime(1001); await t.finishInProgressScheduledFunctions(); expect((await view(t, n)).phase).toBe('osum');
 });
 
 test('otázky majú štyri rôzne možnosti a neopakujú sa', () => {

@@ -1,5 +1,5 @@
 import { v, type Infer } from 'convex/values';
-import { PARTY } from '../game/content/party.js';
+import { PARTY, UKAZ } from '../game/content/party.js';
 import { internal } from './_generated/api';
 import type { Doc } from './_generated/dataModel';
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
@@ -11,7 +11,7 @@ import { vGame, vMode } from './schema';
 // Tajné slovo a rolu dostane len ten, komu patria. O všetkom rozhoduje server, mobil len ukazuje stav a posiela ťuknutia.
 // Miestnosť bez hry zmizne po 12 hodinách.
 export const MAX = 10;
-const NEW_PER_HOUR = 300, KEEP = 12 * 36e5, SECS = 60, QN = 10, QSECS = 15, SHOW = 6;
+const NEW_PER_HOUR = 300, KEEP = 12 * 36e5, QN = 10, QSECS = 15, SHOW = 6;
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const T = PARTY as Record<string, { n: string; w: string }>;
 
@@ -36,8 +36,8 @@ const put = (ctx: MutationCtx, g: Room, p: Partial<Room>) => ctx.db.patch('rooms
 const lobby = { phase: 'lobby', q: undefined, r: undefined, o: undefined };
 
 /** Slovo, ktoré dnes večer ešte nebolo. Vráti aj nový zoznam použitých. */
-function draw(on: string[], used: string[], now: string[] = []) {
-  const pool = on.flatMap((k) => T[k].w.split(';').map((s) => { const [w, hint, mean] = s.split('|'); return { topic: k, w, hint: hint ?? '', mean: mean ?? '' }; }));
+function draw(on: string[], used: string[], now: string[] = [], mime = false) {
+  const pool = mime ? (UKAZ as string[]).map((w) => ({ topic: '', w, hint: '', mean: '' })) : on.flatMap((k) => T[k].w.split(';').map((s) => { const [w, hint, mean] = s.split('|'); return { topic: k, w, hint: hint ?? '', mean: mean ?? '' }; }));
   let fresh = pool.filter((q) => !used.includes(q.w));
   if (!fresh.length) { used = [...now]; fresh = pool.filter((q) => !used.includes(q.w)); if (!fresh.length) fresh = pool; }
   const q = fresh[dice(fresh.length)];
@@ -85,7 +85,7 @@ const vView = v.object({
     voted: v.number(), mine: v.optional(v.string()), out: v.optional(v.string()), imps: v.optional(v.array(v.string())), win: v.optional(v.string()), votes: v.optional(v.array(v.object({ by: v.string(), to: v.string() }))),
   })),
   op: v.optional(v.object({
-    ps: v.array(vWho), teams: v.array(v.array(v.string())), turn: v.number(), turns: v.number(), who: v.string(), pts: v.array(v.number()), end: v.number(), uk: v.boolean(),
+    ps: v.array(vWho), teams: v.array(v.array(v.string())), turn: v.number(), turns: v.number(), who: v.string(), pts: v.array(v.number()), end: v.number(), uk: v.boolean(), secs: v.number(),
     i: v.number(), good: v.number(), cur: v.optional(v.object({ w: v.string(), mean: v.string() })), list: v.optional(v.array(vWord)),
   })),
 });
@@ -119,7 +119,7 @@ export const view = query({
       // Slovo vidí ten, kto opisuje, a súperi, aby mohli dávať pozor. Kto háda, vidí len čas.
       const sees = g.phase === 'oplay' && (o.who === a.id || (o.teams.length === 2 && o.ps.length > 3 && o.ps.some((p) => p.id === a.id) && !team.includes(a.id)));
       res.op = {
-        ps: o.ps, teams: o.teams, turn: o.turn, turns: o.turns, who: o.who, pts: o.pts, end: o.end, uk: miming(g), i: o.list.length, good: o.list.filter((l) => l.ok).length,
+        ps: o.ps, teams: o.teams, turn: o.turn, turns: o.turns, who: o.who, pts: o.pts, end: o.end, uk: miming(g), secs: length(g), i: o.list.length, good: o.list.filter((l) => l.ok).length,
         ...(sees && o.cur && { cur: { w: o.cur.w, mean: o.cur.mean } }), ...(g.phase === 'osum' && { list: o.list }),
       };
     }
@@ -128,6 +128,8 @@ export const view = query({
 });
 /** Pri striedaní sa jedno kolo opisuje a ďalšie ukazuje. */
 const miming = (g: Room) => g.md === 'uk' || (g.md === 'st' && !!g.o && Math.floor(g.o.turn / g.o.teams.length) % 2 === 1);
+/** Ukazovanie je pomalšie, má dve minúty. */
+const length = (g: Room) => (miming(g) ? 120 : 60);
 
 /** Nastavenie hry mení len ten, kto miestnosť vedie. */
 export const set = mutation({
@@ -233,12 +235,12 @@ export const act = mutation({
     if (o) {
       const mine = o.who === me.mid;
       if (a === 'go' && mine && phase === 'oready') {
-        const { q: w, used } = draw(g.on, g.used), end = Date.now() + SECS * 1000;
+        const { q: w, used } = draw(g.on, g.used, [], miming(g)), end = Date.now() + length(g) * 1000;
         await put(ctx, g, { phase: 'oplay', used, o: { ...o, list: [], cur: { w: w.w, mean: w.mean, ok: false }, end } });
         await ctx.scheduler.runAt(end, internal.room.ring, { room: g._id, seq: g.seq + 1 });
       }
       if (a === 'word' && mine && phase === 'oplay' && o.cur && i === o.list.length && Date.now() < o.end) {
-        const list = [...o.list, { ...o.cur, ok: !!ok }], { q: w, used } = draw(g.on, g.used, list.map((l) => l.w));
+        const list = [...o.list, { ...o.cur, ok: !!ok }], { q: w, used } = draw(g.on, g.used, list.map((l) => l.w), miming(g));
         await ctx.db.patch('rooms', g._id, { used, o: { ...o, list, cur: { w: w.w, mean: w.mean, ok: false } } });
       }
       if (a === 'flip' && (mine || host) && phase === 'osum' && i !== undefined && o.list[i]) await ctx.db.patch('rooms', g._id, { o: { ...o, list: o.list.map((l, j) => (j === i ? { ...l, ok: !!ok } : l)) } });
