@@ -274,7 +274,7 @@ function hole(x, y, r, a = 1) {
 function frame(t) {
   if (stopped) return;
   requestAnimationFrame(frame);
-  if (document.hidden || W < 2) return;
+  if (document.hidden || W < 2 || iz && dv?.v === 'izba') return;
   if (ptr && sel === null) aim = {x: (ptr.x - W / 2) / C.k + C.x, y: (ptr.y - H / 2) / C.k + C.y};
   else if (!calm && !S.intro && sel === null && !dv && !sv) aim = {x: 600 - Math.cos(t / 4200) * 470, y: 400 + Math.sin(t / 2100) * 50}; // pred prvou hrou baterka sama ukáže povalu
   if (fin0) aim = {x: 290 + 670 * clamp((Date.now() - fin0 - 300) / 1200, 0, 1), y: 275}; // na mobile pohľad prejde popri žiarovkách
@@ -290,7 +290,7 @@ function frame(t) {
   }
   if (mousing()) r = 0;
   T.x += (to.x - T.x) * (calm ? 1 : .16); T.y += (to.y - T.y) * (calm ? 1 : .16); T.r += (r - T.r) * (calm ? 1 : .1);
-  lamp += ((allDone() && sel === null && !fin0 ? 1 : 0) - lamp) * .04;
+  lamp += ((allDone() && sel === null && !fin0 ? 1 : !S.intro && !dv ? !calm && t < 2600 ? 1 : .3 : 0) - lamp) * .04; // pri prvom vstupe sa povala na chvíľu rozsvieti, nech je vidieť, čo hráč rozsvecuje
   cx.clearRect(0, 0, W, H);
   cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(20,8,32,${Math.max(.13, (sel === null ? .84 : .9) - litN() * .025 - lamp * .8)})`; cx.fillRect(0, 0, W, H);
   cx.globalCompositeOperation = 'destination-out';
@@ -587,9 +587,9 @@ function howto(p) {
 const levels = lv => `<div class="lv" role="group" aria-label="Obtiažnosť">${[1, 2, 3].map(k => `<button data-lv="${k}" aria-pressed="${k === lv}">${LV[k].n}</button>`).join('')}</div><p class="lvs">${LV[lv].s}</p>`;
 const wireLevels = (el, f) => el.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { setLevel(+b.dataset.lv); f(); });
 function intro() {
-  $('main').innerHTML = `<div class="st"><div><svg viewBox="${CROP.globe}">${PLAIN('globe')}</svg><span>Vyber vec</span></div><div><em>abc</em><span>Napíš alebo vyber odpoveď</span></div><div>${bulbs(2)}<span>Čím bližšie, tým viac svetla</span></div></div><p class="ct five">5 vecí denne, zajtra nové.</p><button id="play" class="wide">Hrať</button><p class="also in">Je vás viac? <button id="par" class="t">Hry pre partiu</button></p>${onHome() ? '<p class="also in">Hralo sa už v prehliadači? <button id="mov" class="t">Vložiť kód</button></p>' : ''}`;
+  $('main').innerHTML = `<div class="st"><div><svg viewBox="${CROP.globe}">${PLAIN('globe')}</svg><span>Vyber vec</span></div><div><em>abc</em><span>Napíš alebo vyber odpoveď</span></div><div>${bulbs(2)}<span>Čím bližšie, tým viac svetla</span></div></div><p class="ct five">5 vecí denne, zajtra nové.</p><button id="play" class="wide">Hrať</button>${IZBA ? `<button id="spo" class="wide due spl">${spolu()}</button><p class="also in">Máte len jeden mobil? <button id="par" class="t">Hry pre partiu</button></p>` : '<p class="also in">Je vás viac? <button id="par" class="t">Hry pre partiu</button></p>'}${onHome() ? '<p class="also in">Hralo sa už v prehliadači? <button id="mov" class="t">Vložiť kód</button></p>' : ''}`;
   if ($('mov')) $('mov').onclick = () => { openDuel('code'); say('Kód nájdeš v prehliadači: menu, Záloha a kódy.', 'joy'); };
-  $('par').onclick = () => openParty(); $('play').onclick = () => { S.intro = true; aim = look(); save(); SFX.open(); greet(); render(); };
+  if ($('spo')) $('spo').onclick = () => openIzba(); $('par').onclick = () => openParty(); $('play').onclick = () => { S.intro = true; aim = look(); save(); SFX.open(); greet(); render(); };
 }
 const FORM = '<form id="f"><input id="guess" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="60"><i id="car"></i><button id="go" class="ic" aria-label="Skúsiť">' + I.go + '</button></form>';
 // Na dotykových zariadeniach sa píše klávesnicou v hre: nevysúva sa, nič nezakrýva a nehýbe obrazovkou.
@@ -774,7 +774,7 @@ function end(D) {
   const sc = total(), miss = D.flatMap((p, i) => rec(i).g.filter(g => !g.l && !g.tr && !g.c).map(g => [p, g.t])), st = streak(), mates = !!(S.fam || lg.on), ppl = LIGA && ligaTile() ? `<div class="half">${ligaTile()}${famTile()}</div>` : ''; // kto má partiu alebo účet, vidí ich hneď
   $('main').innerHTML = `<div class="fin"><p class="big">${lights()}</p><div><h2>z 15 svetiel</h2><p>${sc} ${word(sc)}</p></div><span class="fl ${gl ? 'go' : ''}" aria-hidden="true">${byPlace().map(i => `<i class="lb l${light(i)}"></i>`).join('')}</span></div>${n === today() ? week(st) : ''}${eve() && n === today() || newy() ? `<button id="svp" class="wide">${eve() ? `Do roku ${nyYear()}: ` : ''}<b id="nyend"></b></button>` : ''}${trainTile()}${storyTile(gl)}${mates ? ppl : ''}${duelTile()}<button id="copy" class="wide alt">Poslať výsledok kamarátom</button><p id="cp" role="status"></p>
    ${n === today() ? `<p class="cd"><b>Na dnes hotovo.</b> Nová povala za <b id="cd"></b>${trial() ? '' : `<br><i>${tease(n + 1)}</i>`}</p>` : '<button id="bk" class="wide alt">Na dnešnú povalu</button>'}${homeTile()}
-   <details id="mor" ${moreOpen ? 'open' : ''}><summary>Chcem ešte hrať</summary>${nextUp()}${mates ? '' : ppl}<p class="also">S ľuďmi: <button id="par" class="t">Hry pre partiu</button> <button id="mkr" class="t">Vlastná hádanka</button></p></details>
+   <details id="mor" ${moreOpen ? 'open' : ''}><summary>Chcem ešte hrať</summary>${nextUp()}${mates ? '' : ppl}<p class="also">S ľuďmi: ${IZBA ? `<button id="spo" class="t">${spolu()}</button> ` : ''}<button id="par" class="t">Hry pre partiu</button> <button id="mkr" class="t">Vlastná hádanka</button></p></details>
    <details><summary>Dnešné odpovede</summary><ul class="learn">${D.map((p, i) => `<li><b><span>${known(p)}${p.ask || !p.e ? '' : ` (${p.e})`}</span><span>+${pts(i)}</span></b>${p.ask ? `<em>Nové slovo: ${en(p)}</em>` : ''}${p.f}</li>`).join('')}${TWIST[dx] ? `<li><b><span>Zvrat dňa</span></b>${TWIST[dx].f}</li>` : ''}</ul>${miss.length ? `<p>Hra neuznala: ${miss.map(m => esc(m[1])).join(', ')}.</p><button class="soft" id="rep">Poslať autorovi</button>` : ''}</details>${Z.hid ? '' : '<p class="also">Poklad je ešte ukrytý. <button id="hnt" class="t">Hľadať</button></p>'}`;
   $('mor').ontoggle = () => { moreOpen = !!$('mor')?.open; };
   if ($('hoc')) $('hoc').onclick = async () => { try { send(await backup()); } catch {} };
@@ -786,7 +786,7 @@ function end(D) {
   if ($('pics')) $('pics').onclick = () => { pv = true; draft = ''; SFX.open(); picks = []; say(KIND[kind()][1], 'hmm'); render(true); if (!touch) $('gotit')?.focus({preventScroll: true}); };
   if ($('rep')) $('rep').onclick = () => send(`Povala, deň ${n}, neuznané:\n` + miss.map(([p, t]) => `${p.a}: ${t}`).join('\n'));
   if ($('copy')) $('copy').onclick = () => S.nick === undefined ? openDuel('nick') : challenge();
-  if ($('svp')) { $('svp').onclick = nyShow; nyChip(); } $('par').onclick = () => openParty(); $('mkr').onclick = openMake;
+  if ($('svp')) { $('svp').onclick = nyShow; nyChip(); } if ($('spo')) $('spo').onclick = () => openIzba(); $('par').onclick = () => openParty(); $('mkr').onclick = openMake;
   if ($('trn')) $('trn').onclick = () => openTrain();
   if ($('fam')) $('fam').onclick = () => openFam();
   if ($('lig')) $('lig').onclick = () => openLiga();
@@ -1550,6 +1550,7 @@ const pName = i => par.names[i] || `Hráč ${i + 1}`;
 const dice = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 // Každý na svojom mobile: miestnosť s kódom, odkazom a QR. Po znovunačítaní stránky sa hráč vráti tam, kde bol.
 let iz = null;
+const spolu = () => { try { const o = JSON.parse(localStorage.getItem('povala-izba')); if (/^[A-Z2-9]{5}$/.test(o.code) && Date.now() - o.at < 432e5) return `Späť do miestnosti ${o.code}`; } catch {} return 'Hrať spolu'; };
 async function openIzba(join) {
   if (!IZBA) return; menu(false); dv = {v: 'izba', join}; sel = null; sv = null; pv = false; hunt = false; draft = ''; SFX.open(); say(join ? 'Volajú ťa k sebe! Ako ťa majú volať?' : 'Všetci na jednej povale? To chcem vidieť!', 'joy'); render(true); $('panel').scrollTop = 0;
   try {
@@ -1569,7 +1570,7 @@ const awake = on => { if (!on) { wl?.release?.().catch(() => {}); wl = null; } e
 function party() { awake(true); if (eve()) setTimeout(tick);
   const m = $('main'), r = par.r, N = par.names.length, go = p => { par.p = p; render(true); $('panel').scrollTop = 0; };
   const op = par.g === 'op'; if (op && par.o && par.p[0] === 'o') return opis(m, go);
-  const tabs = `<p class="tag">${eve() ? 'Do polnoci <b id="cd"></b>' : 'Stačí jeden telefón'}</p>${IZBA ? '<button id="izt0" class="sto due"><span><b>Každý na svojom mobile</b><small>Kvíz z povaly, Impostor aj Opíš to! cez kód</small></span><i aria-hidden="true">›</i></button>' : ''}<div class="two gms" role="group" aria-label="Hra">${[['im', 'Impostor'], ['op', 'Opíš to!']].map(([k, v]) => `<button data-g="${k}" aria-pressed="${par.g === k}">${v}</button>`).join('')}</div>`;
+  const tabs = `<p class="tag">${eve() ? 'Do polnoci <b id="cd"></b>' : 'Stačí jeden telefón'}</p>${IZBA ? `<button id="izt0" class="sto due"><span><b>${spolu() === 'Hrať spolu' ? 'Každý na svojom mobile' : spolu()}</b><small>Kvíz, Impostor aj Opíš to! cez kód</small></span><i aria-hidden="true">›</i></button>` : ''}<div class="two gms" role="group" aria-label="Hra">${[['im', 'Impostor'], ['op', 'Opíš to!']].map(([k, v]) => `<button data-g="${k}" aria-pressed="${par.g === k}">${v}</button>`).join('')}</div>`;
   const T = Object.keys(PARTY).length, topics = `<details class="tps" ${par.tp ? 'open' : ''}><summary>Témy: ${par.on.length === T ? 'všetky' : `${par.on.length} z ${T}`}</summary><div class="chs" role="group" aria-label="Témy">${Object.entries(PARTY).map(([k, q]) => `<button data-t="${k}" aria-pressed="${par.on.includes(k)}">${q.n}</button>`).join('')}</div></details>`;
   const wire = (keep, re) => {
     if ($('izt0')) $('izt0').onclick = () => { keep(); openIzba(); };
