@@ -35,3 +35,12 @@ Uzavretá skupina do 12 ľudí bez registrácie: prezývka, svetlá za deň a sp
 - ukladá sa prezývka, svetlá za deň a odtlačok tajného kľúča, nič viac
 - `server/` a `app/api/family/` sú stará verzia nad Upstash, hra ju už nevolá
 
+## Hra na viacerých mobiloch
+
+Miestnosť až pre desať ľudí s päťznakovým kódom, odkazom `/#i=KÓD` a QR. Hrá sa kvíz z obsahu povaly, Impostor alebo Opíš to!, prípadne hru vyberie náhoda.
+
+- `convex/room.ts` pravidlá a stav, `convex/quiz.ts` výber otázok, `tests/room.test.mjs` testy
+- `game/izba.js` obrazovky, `lib/izba.ts` živé spojenie. Tieto dva súbory sa upravujú priamo tu
+- tajné slovo, rolu impostora a riešenie kvízu pošle server len tomu, kto ich má vidieť
+- nová hra potrebuje vlastnú fázu v `room.ts` a obrazovku v `izba.js`
+

@@ -16,6 +16,8 @@ import type * as day from "../day.js";
 import type * as family from "../family.js";
 import type * as mail from "../mail.js";
 import type * as nick from "../nick.js";
+import type * as quiz from "../quiz.js";
+import type * as room from "../room.js";
 import type * as users from "../users.js";
 
 import type {
@@ -33,11 +35,36 @@ declare const fullApi: ApiFromModules<{
   family: typeof family;
   mail: typeof mail;
   nick: typeof nick;
+  quiz: typeof quiz;
+  room: typeof room;
   users: typeof users;
 }>;
 
-export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
-export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
 
 export declare const components: {
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
