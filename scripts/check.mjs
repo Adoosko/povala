@@ -2,7 +2,7 @@
 import '../game/content/days2.js';
 import '../game/content/days3.js';
 import '../game/content/days4.js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { DAYS, HIDDEN, START, TWIST } from '../game/content/days.js';
 import { CHOICE, WRONG_EN, WRONG_SK } from '../game/content/choice.js';
 import { BLITZ } from '../game/content/blitz.js';
@@ -79,6 +79,14 @@ TIP.forEach(([q, , lo, hi, a, f]) => bad(lo < a && a < hi && f && q.endsWith('?'
 
 // Server si počíta deň sám, začiatok musí byť rovnaký ako v hre.
 bad(readFileSync('convex/day.ts', 'utf8').includes('START = Date.UTC(2026, 11, 29)') && START === Date.UTC(2026, 11, 29), 'začiatok hry v convex/day.ts nesedí s game/content/days.js');
+
+// Všetko, čo hra vie prečítať po anglicky, má nahrávku. Nové urobí povala-hlas/ (README tam). Bez nej by hra čítala hlasom zariadenia.
+const engine = readFileSync('game/engine.js', 'utf8'), clip = new Function(`${/function clip\(t\) \{.*\}$/m.exec(engine)[0]} return clip;`)();
+const traps = Object.values(new Function(`return ${/const TRAPW = (\{.*?\});/.exec(engine)[1]}`)()).map((x) => x.split(' = ')[0]);
+const plain = (s) => s.replace(/[{}]/g, '');
+const spoken = new Set([...DAYS.flat().flatMap((p) => [p.ask?.[1], p.e]), ...traps, ...Object.values(EX).map((x) => plain(x[0])), ...SITS.flatMap((s) => s.l.flatMap((l) => [l.o, l.a])), ...NEWS.map((n) => plain(n.e))].filter(Boolean).map((t) => t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ').trim()));
+const silent = [...spoken].filter((t) => !existsSync(`public/hlas/1/${clip(t)}.mp3`));
+if (silent.length) console.log(`POZOR, chýba ${silent.length} nahrávok: ${silent.slice(0, 5).join(' | ')}`);
 
 console.log(`Dni ${DAYS.length}, Bleskovka ${BLITZ.reduce((n, b) => n + b.q.length, 0)}, obrázky ${PICS.length}, štvorice ${ODD.length}, poradia ${ORD.length}, vzácne ${RARE.length}, čísla ${TIP.length}, záhady ${STORIES.length}`);
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
