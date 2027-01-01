@@ -11,6 +11,7 @@ import { STORIES } from '../game/content/story.js';
 import { EX } from '../game/content/examples.js';
 import { SITS } from '../game/content/situations.js';
 import { NEWS } from '../game/content/news.js';
+import { VOCAB } from '../game/content/english.js';
 
 // Tu je podobné slovo zámer: phishing z fishing, čelo je po anglicky forehead aj cello.
 const MEANT = new Set(['12-pc', '34-chest']);
@@ -66,6 +67,11 @@ for (const s of SITS) s.l.forEach((l, i) => {
 });
 NEWS.forEach((q, i) => bad(q.q && q.o.every(Boolean) && q.f && /\{.+\}/.test(q.e) && q.s && q.w.every(Boolean), `novinka ${i + 1}: niečo chýba`));
 
+// Slovíčka do rýchlych hier: slovo aj význam sú len raz, inak by dvojica mala dve správne riešenia.
+const vocab = VOCAB.flatMap((t) => t.w);
+bad(vocab.every((w) => w.length === 2 && w.every(Boolean) && /^[a-z]+( [a-z]+)*$/.test(w[0])), 'slovíčka: zlý zápis v english.js');
+for (const i of [0, 1]) bad(new Set(vocab.map((w) => w[i])).size === vocab.length, 'slovíčka: opakované slovo alebo význam v english.js');
+
 // Záhady na seba nadväzujú a majú práve jedného správneho.
 STORIES.forEach((s, i) => {
   const next = STORIES[i + 1];
@@ -84,7 +90,7 @@ bad(readFileSync('convex/day.ts', 'utf8').includes('START = Date.UTC(2026, 11, 2
 const engine = readFileSync('game/engine.js', 'utf8'), clip = new Function(`${/function clip\(t\) \{.*\}$/m.exec(engine)[0]} return clip;`)();
 const traps = Object.values(new Function(`return ${/const TRAPW = (\{.*?\});/.exec(engine)[1]}`)()).map((x) => x.split(' = ')[0]);
 const plain = (s) => s.replace(/[{}]/g, '');
-const spoken = new Set([...DAYS.flat().flatMap((p) => [p.ask?.[1], p.e]), ...traps, ...Object.values(EX).map((x) => plain(x[0])), ...SITS.flatMap((s) => s.l.flatMap((l) => [l.o, l.a])), ...NEWS.map((n) => plain(n.e))].filter(Boolean).map((t) => t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ').trim()));
+const spoken = new Set([...DAYS.flat().flatMap((p) => [p.ask?.[1], p.e]), ...traps, ...Object.values(EX).map((x) => plain(x[0])), ...SITS.flatMap((s) => s.l.flatMap((l) => [l.o, l.a])), ...NEWS.map((n) => plain(n.e)), ...vocab.map((w) => w[0])].filter(Boolean).map((t) => t.replace(/\(.*?\)/g, '').replace(/ \/ /g, ', ').trim()));
 const silent = [...spoken].filter((t) => !existsSync(`public/hlas/1/${clip(t)}.mp3`));
 if (silent.length) console.log(`POZOR, chýba ${silent.length} nahrávok: ${silent.slice(0, 5).join(' | ')}`);
 
