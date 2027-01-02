@@ -40,6 +40,7 @@ Uzavretá skupina do 12 ľudí bez registrácie: prezývka, svetlá za deň a sp
 Miestnosť až pre desať ľudí s päťznakovým kódom, odkazom `/#i=KÓD` a QR. Hrá sa kvíz z obsahu povaly, Impostor alebo Opíš to!, prípadne hru vyberie náhoda.
 
 - `convex/room.ts` pravidlá a stav, `convex/quiz.ts` výber otázok, `tests/room.test.mjs` testy
+- `convex/otazky.ts` otázky do kvízu: základné vedomosti, ktoré by mal vedieť každý. Nepatria sem rekordy, letopočty vynálezov ani málo známe mená, tie môžu byť v zaujímavosti po odpovedi
 - `game/izba.js` obrazovky, `lib/izba.ts` živé spojenie. Tieto dva súbory sa upravujú priamo tu
 - tajné slovo, rolu impostora a riešenie kvízu pošle server len tomu, kto ich má vidieť
 - nová hra potrebuje vlastnú fázu v `room.ts` a obrazovku v `izba.js`
